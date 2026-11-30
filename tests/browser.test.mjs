@@ -67,6 +67,10 @@ async function clipWalk(viewport, touch) {
   await step('Join a Game', () => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="mp"]').click(); document.querySelector('.hm-tile[data-sub="join"]').click(); });
   await step('Your Crews', () => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="crew"]').click(); }, 1500);
   await step('new crew', () => document.getElementById('crewNew').click());
+  // the name is picked at random, so check the widest word in each box too (30 Nov 2026: "Lighthouse" didn't fit on a small phone)
+  await step('new crew, widest words', () => { const cx = document.createElement('canvas').getContext('2d');
+    [0, 1, 2].forEach((i) => { const sel = document.getElementById('crewW' + i); cx.font = getComputedStyle(sel).font; let best = 0, w = -1;
+      [...sel.options].forEach((o, k) => { const m = cx.measureText(o.text).width; if (m > w) { w = m; best = k; } }); sel.selectedIndex = best; }); }, 300);
   await step('crew page', async () => { document.getElementById('crewMake').click(); for (let i = 0; i < 40 && !/[A-Z0-9]{6}/.test(document.querySelector('#crewOpen .cc')?.textContent || ''); i++) await new Promise((r) => setTimeout(r, 200)); }, 1200);
   await step('Weekly page', () => { window.bloppitHome(); document.querySelector('[data-go="daily"]').click(); }, 1500);
   await step('Weekly build', () => document.getElementById('dyGo').click(), 3500);
@@ -1904,14 +1908,14 @@ test('launch screen: Play Bloppit on the website brings it in (once a visit: not
   await ctx.close();
 });
 
-test('launch screen: the boys say "Bloppit" as Bloppit winks, and not when the sound is off', { skip: skip() }, async () => {
+test('launch screen: "Bloppit" is said as Bloppit winks, and not when the sound is off', { skip: skip() }, async () => {
   for (const off of [false, true]) {
     const ctx = await browser.newContext(); const page = await ctx.newPage();
     if (off) await page.addInitScript(() => localStorage.setItem('bloppit-sound', 'off'));
     await page.goto(BASE + '?lite3d=1&films=0', { waitUntil: 'load' }); await page.waitForTimeout(150);
     const r = await page.evaluate(() => window.bloppitWinkSound && window.bloppitWinkSound());
     assert.ok(r, 'the launch screen showed');
-    if (off) assert.equal(r.src, null); else assert.match(r.src, /\/sound\/bloppit\.m4a\?v=2$/);
+    if (off) assert.equal(r.src, null); else assert.match(r.src, /\/sound\/bloppit\.m4a\?v=3$/);
     const res = off ? null : await page.request.get(`http://localhost:${PORT}/sound/bloppit.m4a`);
     if (res) assert.equal(res.status(), 200);
     await ctx.close();

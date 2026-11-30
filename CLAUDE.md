@@ -256,12 +256,13 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   website's front page and the game's home page, not deeper pages. Bloppit always holds the red 2-stud brick; outside
   gameplay use the signature Bloppit picture. Audience wording: "enthusiastic brick builders", not "for kids"; Steff's "for kids and grown-ups who love
   bricks" (front page) is fine.
-- **Launch screen**: winking Bloppit plus the "Bloppit" voice (Steff's two boys, mixed 50:50), on the website and the app.
+- **Launch screen**: winking Bloppit plus the "Bloppit" voice, on the website and the app. From 30 Nov 2026 only Steff's youngest
+  says it (his own recording, cleaned and matched in loudness; his "-pit!" lands at the same moment as the old one); before, both boys, mixed 50:50.
 - **About us** is Steff's own text: light edits only.
 - **Bloppit is made for Steff's youngest son** (Steff, 30 Nov 2026: he is making a separate game for his older son). Public
   text says "a dad for his youngest son" (front page, About us, press release headline and quote), never "two boys", and
   that Bloppit was inspired by his son's much-loved plush otter. The son is never named in public. The launch voice is
-  still both boys saying "Bloppit" (kept on purpose).
+  his alone from 30 Nov 2026 too.
 - **Website text runs the full width of its box** (Steff, 17 Nov 2026: the 76-character reading width of 9 Nov left the
   right side of the cards looking empty). Don't add a `max-width` to text inside a card.
 - **Contractions** (it's, don't, can't): the game and website use them for a friendly tone with kids, which Steff
@@ -282,7 +283,7 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   creation story (About us, the website) is welcome (Steff, 9 Nov).
 - **Not in the App Store Kids category** (4+). Links out of the app go through the grown-ups gate (our choice).
 - **Music** only in Bloppitopia; gameplay is silent apart from sound effects. The launch screen plays the "Bloppit"
-  voice (Steff's two boys).
+  voice (Steff's youngest).
 - **Chapter 2 character note (Steff, 21 Nov 2026):** Bugsy the Ladybug, whose unique puzzle is spot the difference. Not
   yet placed against the earlier "one new character" plan (the Boston lobster, mend builds); see the Project doc
   `claude/chapter-2-draft-vision-2026-11-12.md`, section 4. Story design only, nothing in the game yet.
