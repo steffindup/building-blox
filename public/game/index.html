@@ -8827,7 +8827,7 @@ $('#trIsland').onclick=()=>{ trLeave(); finishMainGo(); };
 $('#trNext').onclick=()=>{ if(finishNew()){ track('finish_next:island'); trLeave(); setTab('island'); return; } const n=nextBuild(); track('finish_next:play'); trLeave(); if(n) n.go(); else homeGo('quick'); };
 $('#trDone').onclick=()=>{ if(trialDone&&trialDone.quick){ $('#trialDlg').close(); return; }
   if(trialDone&&trialDone.crew){ $('#trialDlg').close(); crewBackTo(trialDone.crew); return; }   // Pass the Puzzle in a crew: back to that crew, not the Blitz page (Steff, 19 Nov 2026)
-  $('#trialDlg').close(); const weekly=cpu&&cpu.trial&&cpu.trial.kind==='weekly', rel=trialDone&&(trialDone.relay||trialDone.card===false); if(rel){ setTab('blitz'); renderChMine(true); return; } mpLeave(); setTab(weekly?'daily':'blitz'); };
+  $('#trialDlg').close(); const weekly=cpu&&cpu.trial&&cpu.trial.kind==='weekly', rel=trialDone&&(trialDone.relay||trialDone.card===false); if(rel){ setTab('blitz'); renderChMine(true); return; } mpLeave(); setTab(weekly?'home':'blitz'); };   // a finished Weekly's Done goes to the home page, where its tile says done (Steff, 30 Nov 2026; it used to stay on the Weekly page)
 
 // Make a challenge: build the chosen puzzle against the clock, then get a code
 $('#bzChMake').onclick=async()=>{

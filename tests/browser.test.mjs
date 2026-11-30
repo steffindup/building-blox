@@ -97,6 +97,18 @@ for (const [label, vp, touch] of [['a phone', { width: 390, height: 844 }, true]
   });
 }
 
+test('a finished Weekly: Done on its card goes to the home page, where the Weekly tile says done (30 Nov 2026)', { skip: skip() }, async () => {
+  const t = await open('?nosplash=1&welcome=0', { viewport: { width: 390, height: 844 }, touch: true, init: { fn: () => { localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })); localStorage.setItem('bloppit-ev-v1', JSON.stringify({ started: 2, finished: 2, welcome: 1 })); } } });
+  await t.page.evaluate(() => { window.bloppitHome(); document.querySelector('[data-go="daily"]').click(); }); await t.page.waitForTimeout(1200);
+  await t.page.evaluate(() => document.getElementById('dyGo').click()); await t.page.waitForFunction(() => document.getElementById('mpBar') && !document.getElementById('mpBar').hidden, null, { timeout: 15000 });
+  for (let i = 0; i < 80; i++) { if (await t.page.evaluate(() => document.getElementById('trialDlg').open)) break; await t.page.evaluate(() => window.bloppitPlaceRight()); await t.page.waitForTimeout(250); }
+  await t.page.waitForFunction(() => document.getElementById('trialDlg').open && !document.getElementById('trDone').hidden, null, { timeout: 20000 });
+  await t.page.evaluate(() => document.getElementById('trDone').click());
+  await t.page.waitForFunction(() => !document.getElementById('view-home').hidden, null, { timeout: 5000 });
+  assert.match(await t.text('#view-home'), /: (done|clean) ✓/);
+  assert.deepEqual(t.errors, []); await t.ctx.close();
+});
+
 test('a half-built Weekly stays a Weekly: Frog Forest goes back to its page, with Back to the build and Start again, and never a clock (21 Nov 2026)', { skip: skip() }, async () => {
   const t = await open('?nosplash=1&welcome=0', { viewport: { width: 390, height: 844 }, touch: true, init: { fn: () => { localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })); localStorage.setItem('bloppit-ev-v1', JSON.stringify({ started: 2, finished: 2, welcome: 1 })); } } });
   await t.page.evaluate(() => { window.bloppitHome(); document.querySelector('[data-go="daily"]').click(); }); await t.page.waitForTimeout(1200);
