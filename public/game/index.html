@@ -54,13 +54,17 @@
 .splash .sp-tag span:nth-child(1){background:#F4BC22;color:#142022;animation-delay:.4s}
 .splash .sp-tag span:nth-child(2){background:#fff;color:#0369BD;animation-delay:.6s}
 .splash .sp-tag span:nth-child(3){background:#D62F2A;color:#fff;animation-delay:.8s}
+.splash .sp-for{position:absolute;right:15px;bottom:calc(75px + env(safe-area-inset-bottom));width:42vw;max-width:220px;transform:rotate(-5deg);transform-origin:100% 100%}   /* "for Elmar", written by hand while Bloppit winks (Steff, 30 Nov 2026) */
+.splash .sp-for path{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-write .42s ease-in-out .5s forwards}
+.splash .sp-for path+path{animation-duration:.65s;animation-delay:1s}
+@keyframes sp-write{to{stroke-dashoffset:0}}
 .splash.out{opacity:0;transition:opacity .3s ease;pointer-events:none}
 @keyframes sp-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes sp-up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @keyframes sp-wink{0.00%{background-position:0.0% 0}17.31%{background-position:12.5% 0}24.04%{background-position:25.0% 0}31.73%{background-position:37.5% 0}41.35%{background-position:50.0% 0}52.88%{background-position:62.5% 0}62.50%{background-position:75.0% 0}70.19%{background-position:87.5% 0}78.85%{background-position:100.0% 0}100%{background-position:0 0}}
 @keyframes sp-fail{to{opacity:0;visibility:hidden}}
 @keyframes sp-blink{0%,100%{transform:none}50%{transform:scaleY(.1)}}
-@media (prefers-reduced-motion: reduce){.splash *{animation:none!important}}
+@media (prefers-reduced-motion: reduce){.splash *{animation:none!important}.splash .sp-for path{stroke-dashoffset:0}}
 </style>
 <title>Play · Bloppit</title>
 </head>
@@ -99,6 +103,7 @@
   <span class="sp-head"><i class="sp-face"></i></span>
   <div class="sp-word">Bloppit</div>
   <div class="sp-tag" aria-label="World of Bricks"><span>World</span><span>of</span><span>Bricks</span></div>
+  <svg class="sp-for" viewBox="0 0 380 150" role="img" aria-label="for Elmar"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M10 90 C 30 70, 52 40, 50 22 C 48 8, 34 10, 34 30 L 34 118 C 34 132, 22 130, 24 118 C 26 104, 46 94, 60 88 C 66 70, 92 66, 92 82 C 92 96, 70 98, 68 86 C 66 76, 82 70, 94 74 C 96 70, 98 64, 100 62 L 101 90 C 103 74, 110 64, 122 67"/><path pathLength="1" d="M 196 38 C 186 26, 160 28, 162 46 C 164 58, 182 60, 186 60 C 166 60, 156 72, 162 84 C 168 98, 196 94, 206 82 C 216 66, 232 40, 226 24 C 220 10, 206 28, 210 60 C 212 80, 214 92, 226 90 C 234 88, 238 72, 238 64 C 240 80, 240 88, 240 90 C 242 70, 262 60, 262 76 L 262 90 C 264 70, 286 60, 286 76 C 286 86, 288 92, 296 90 C 302 88, 314 64, 300 64 C 286 64, 282 90, 298 90 C 308 90, 316 70, 316 64 C 314 80, 314 90, 324 90 C 328 84, 330 68, 332 62 L 333 90 C 335 74, 342 64, 354 67"/></g></svg>
 </div>
 <script>
 // Sound plays alongside the player's own music (Music, Spotify): the game's sounds are "ambient", so they mix in and follow
