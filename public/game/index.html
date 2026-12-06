@@ -1643,6 +1643,9 @@ body.end-on .the-end{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))
 .the-end .te-fin p{margin:6px 0 18px;font-size:18px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
 .the-end .te-fin p.te-next{font-size:15px;opacity:.9;max-width:34em;margin:0 auto 18px}
 .the-end .te-fin .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.the-end .te-fin .te-note{margin-top:16px;background:none;border:0;color:#fff;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9;padding:8px}
+#noteDlg .note{text-align:left;margin:0 0 12px}
+#noteDlg textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit;font-size:16px;line-height:1.4;min-height:110px}
 .the-end .te-fin .ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.6)}
 @keyframes te-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes te-roll{from{transform:translateY(100vh)}to{transform:translateY(-100%)}}
@@ -2719,6 +2722,13 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
   <p class="mq-fb" id="mqFb" aria-live="polite"></p>
   <div class="win-btns"><button class="ghost" id="mqLater" type="button">Not now</button><button class="primary sm" id="mqGo" type="button">Check</button></div>
 </dialog>
+<dialog class="windlg" id="noteDlg" aria-labelledby="noteTitle">
+  <div class="mq-head"><div><div class="tag">For grown-ups</div><h2 id="noteTitle">Send Steff a note</h2></div></div>
+  <p class="note">A comment, an idea or something that went wrong: it goes to hello@bloppit.com. Please don’t include names or other personal details. If you’d like a reply, email hello@bloppit.com instead.</p>
+  <textarea class="inp" id="noteText" rows="5" maxlength="1500" aria-label="Your comment or idea" placeholder="What did you think of Bloppit?"></textarea>
+  <p class="mq-fb" id="noteFb" aria-live="polite"></p>
+  <div class="win-btns"><button class="ghost" id="noteNo" type="button">Cancel</button><button class="primary sm" id="noteGo" type="button">Send</button></div>
+</dialog>
 <dialog class="windlg mathdlg" id="gateDlg" aria-labelledby="gateTitle">
   <div class="mq-head"><div><div class="tag">Ask a grown-up</div><h2 id="gateTitle">For grown-ups</h2></div></div>
   <p class="note" id="gateWhy">This opens something outside Bloppit.</p>
@@ -2843,8 +2853,8 @@ const gate=(()=>{
   function fresh(msg){ want=200+Math.floor(Math.random()*780); if(want%100<10) want+=13; document.getElementById('gateNum').textContent=words(want); const i=document.getElementById('gateIn'); i.value=''; document.getElementById('gateFb').textContent=msg||''; }
   function finish(ok){ const f=done; done=null; if(d().open) d().close(); if(f) f(ok); }
   function check(){ const v=document.getElementById('gateIn').value.replace(/\D/g,''); if(!v) return; if(+v===want) finish(true); else fresh('That’s not it. Here’s a new one.'); }
-  function ask(why){
-    if(!APP) return Promise.resolve(true);
+  function ask(why,always){
+    if(!APP&&!always) return Promise.resolve(true);
     return new Promise(res=>{ done=res; document.getElementById('gateWhy').textContent=why||'This opens something outside Bloppit.'; fresh(); d().showModal(); document.getElementById('gateIn').focus(); });
   }
   document.getElementById('gateGo').onclick=check;
@@ -7688,7 +7698,7 @@ $('#whoForm').addEventListener('submit',e=>{ e.preventDefault();
 // Everything a player keeps on this device. A key read or written with pkey(…) must be in this list (a test checks it).
 // The first player's keys have no player id in them, so they can only be cleared by name; the others end in ":" + id.
 function playerWipe(id){
-  const keys=[GAME_KEY,SAVE_KEY,DAILY_KEY,WEEKLY_KEY,WORLD_KEY,MYS_SAVE_KEY,INTRO_KEY,PACE_KEY,BZ_LEVEL_KEY,CH_KEY,SEEN_KEY,REALM_KEY,LUFU_HI_KEY,LASTSEEN_KEY,BOARD_KEY,NEXT_KEY,CH_SEEN];
+  const keys=[GAME_KEY,SAVE_KEY,DAILY_KEY,WEEKLY_KEY,WORLD_KEY,MYS_SAVE_KEY,INTRO_KEY,PACE_KEY,BZ_LEVEL_KEY,CH_KEY,SEEN_KEY,REALM_KEY,LUFU_HI_KEY,LASTSEEN_KEY,BOARD_KEY,NEXT_KEY,CH_SEEN,END_SENT_KEY];
   try{ for(const k of keys) localStorage.removeItem(keyFor(id,k));
     if(id!=='p1') for(const k of Object.keys(localStorage)) if(k.endsWith(':'+id)) localStorage.removeItem(k); }catch(e){}
 }
@@ -9617,7 +9627,7 @@ function renderHomeWorld(){
   el.hidden=false; el.classList.add('lead');
   el.setAttribute('aria-label',`Bloppitopia. ${nm||'Your otter'}, Level ${otterLevel(o)} ${PUP_STAGES[ps].name}, ${n} build${n===1?'':'s'}, ${islandsOpen(o).length} of ${ISLE_TOTAL} islands.`);
   // A compact tile (Steff, 5 Nov 2026): the island fills it, one strip for the otter, chips for My films and the postcard
-  el.innerHTML=`<span class="hw-isle">${isle}<span class="hw-tag">🏝️ Bloppitopia · ${ISL3.ok?islandsOpen(o).length+' of '+ISLE_TOTAL+' islands':ISLAND_STAGES[is].name}</span>
+  el.innerHTML=`<span class="hw-isle">${isle}<span class="hw-tag">${ISL3.ok&&isleComplete('moonstone',o)?'🌙 Chapter 1 complete · lufu’s world':'🏝️ Bloppitopia · '+(ISL3.ok?islandsOpen(o).length+' of '+ISLE_TOTAL+' islands':ISLAND_STAGES[is].name)}</span>
       <span class="hw-chips">${is>=3?'<span class="hw-chip" id="hwCard" role="button" tabindex="0">📮 Postcard</span>':''}<span class="hw-chip" id="hmFilms" role="button" tabindex="0" hidden>🎬 My films <i class="n" id="hmFilmsN"></i><small class="sr-only" id="hmFilmsS">Watch your films again</small></span></span></span>
     <span class="hw-strip"><span class="pup ps-${PUP_STAGES[ps].name.toLowerCase()}">${pupFig(o,{vb:PUP_ROUND,par:'xMidYMid slice'})}</span>
       <span class="wt">${nm?`<b>${escapeHTML(nm)} <span class="sub">· Level ${otterLevel(o)}</span></b>`:`<span class="wname" id="wName" role="button" tabindex="0">Name your otter</span>`}<span class="bar" title="${next?`Grows into a ${next.name} at Level ${next.lvl}`:'Legend of Bloppitopia'}"><i style="width:${Math.max(4,pct)}%"></i></span></span>
@@ -11791,7 +11801,7 @@ function lufuBuild(o,W,add){ ISL3.lufu=1;
   // the sky: a galaxy band and a huge moon, low behind the cliffs
   W.add(lufuSky3());
   ISL3.labels.push({id:'land:lufu',name:'lufu’s world',sub:'Chapter 2 · coming soon',x:-7.5,z:6.2,y:.9,home:1});
-  ISL3.labels.push({id:'ship',name:'⛵ Sail to Bloppitopia',sub:'on the Galaxy Ship',x:sx+1.5,z:sz+1.2,y:3.2,act:()=>realmGo('bloppitopia')});
+  ISL3.labels.push({id:'ship',name:'The Galaxy Ship',sub:'beached on the shore',x:sx+1.5,z:sz+1.2,y:3.2});   // a plain label: the Sail button does the sailing, in the same place in both worlds (Steff, 6 Dec 2026: two Sail buttons)
 }
 // The views of lufu's world: the whole shore, the ship, the old arch
 function lufuViews(){ const v=[{id:'world',name:'lufu’s world'},{id:'ship',name:'The Galaxy Ship',x:LUFU_AT.ship[0]-.5,z:LUFU_AT.ship[1]-1,y:1.4,R:6.4},{id:'friends',name:'Bloppit & '+(pupName(worldStore())||'your otter'),x:0,z:LUFU_AT.pup[1]-.4,y:TOP3+1.1,R:4.6},{id:'ruin',name:'The old moon arch',x:LUFU_AT.arch[0],z:LUFU_AT.arch[1],y:1.6,R:5}];
@@ -11972,6 +11982,34 @@ function isl3WorldFinale(next){
    finds lufu) this plays once after the finale: each island friend thanks the child for what THEY did there, their
    creations roll by as credits, the numbers, then the pup and lufu by the campfire on Home Island: The end. Nothing is
    locked or reset afterwards, and it can be watched again from Moonstone Isle. Tap to go on; Skip goes to the end. */
+// "A player reached the end" (Steff, 6 Dec 2026): when the "The end of Chapter 1" card first shows for a player, a note
+// goes to Steff through a Netlify form ("the-end", defined in /forms.html; Netlify emails each one). Nothing personal: no
+// names, only where they played and their totals. Once per player on this device.
+const END_SENT_KEY='bloppit-end-sent';
+// "Send us a comment" on the last card (Steff, 6 Dec 2026): behind the grown-ups gate on the website and in the app, since
+// Bloppit is for children; the note goes to the Netlify form "feedback" (emailed to hello@bloppit.com). No name, no email.
+async function noteOpen(){
+  if(!await gate.ask('This sends a note to the people who make Bloppit.',true)) return;
+  const d=document.getElementById('noteDlg'), t=document.getElementById('noteText'), fb=document.getElementById('noteFb'), go=document.getElementById('noteGo');
+  t.value=''; fb.textContent=''; go.disabled=false; go.textContent='Send'; d.showModal(); t.focus();
+  document.getElementById('noteNo').onclick=()=>d.close();
+  go.onclick=async()=>{ const msg=t.value.trim(); if(!msg){ fb.textContent='Write something first.'; return; }
+    go.disabled=true; go.textContent='Sending…';
+    const f={'form-name':'feedback',message:msg,where:'The end of Chapter 1',platform:APP?(evAndroid()?'Android app':'iPhone/iPad app'):'Website'};
+    try{ const r=await fetch(API_BASE+'/forms.html',{method:'POST',mode:APP?'no-cors':'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(f).toString()});
+      if(!APP&&!r.ok) throw 0;
+      fb.textContent='Thank you! Steff will read it.'; go.textContent='Sent'; setTimeout(()=>{ if(d.open) d.close(); },1800);
+    }catch(e){ fb.textContent='That didn’t send. Check the connection and try again, or email hello@bloppit.com.'; go.disabled=false; go.textContent='Send'; }
+  };
+}
+function endPing(o,days,since){
+  try{ if(localStorage.getItem(pkey(END_SENT_KEY))) return; localStorage.setItem(pkey(END_SENT_KEY),String(Date.now())); }catch(e){ return; }
+  if(/^(localhost|127\.)/.test(location.hostname)&&!APP&&!window.bloppitFormTest) return;   // not from the test server (a browser test sets bloppitFormTest)
+  const B=Object.values(o.builds), f={'form-name':'the-end',platform:APP?(evAndroid()?'Android app':'iPhone/iPad app'):'Website',
+    reached:new Date().toISOString().slice(0,16).replace('T',' ')+' UTC',builds:String(worldCount(o)),bricks:String(B.reduce((a,b)=>a+(b.n||0),0)),
+    days:String(days),started:since?since.toISOString().slice(0,10):'',otter_level:String(otterLevel(o))};
+  try{ fetch(API_BASE+'/forms.html',{method:'POST',mode:APP?'no-cors':'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(f).toString()}).catch(()=>{}); }catch(e){}
+}
 function theEnd(then){
   if(!ISL3.on||!ISL3.box){ if(then) then(); return; }
   track('the_end'); const o=worldStore(), B=Object.entries(o.builds), nf=n=>n.toLocaleString(), who=pupName(o)||'your otter';
@@ -12002,9 +12040,11 @@ function theEnd(then){
     // The end: the whole of Bloppitopia under the stars
     isl3FlyHome(2600);   // the whole of Bloppitopia at night, every island lit (a close-up of Home Island is too busy on a full island)
     el.className='the-end final';
-    el.innerHTML=`<div class="te-fin"><h2>The end of Chapter 1.</h2><p>${escapeHTML(who)} and lufu have found each other.<br>Bloppitopia is yours. Keep building.</p><p class="te-next">Chapter 2: lufu’s world is waiting to be rebuilt. The Galaxy Ship will take you there and back.</p><div class="row"><button class="primary" type="button" data-te="lufu">✨ Sail to lufu’s world</button><button class="ghost" type="button" data-te="keep">Stay in Bloppitopia</button></div></div>`;
+    { const ts=B.map(([,b])=>b.t).filter(t=>t>0); endPing(o,new Set(ts.map(t=>new Date(t).toDateString())).size,ts.length?new Date(Math.min(...ts)):null); }
+    el.innerHTML=`<div class="te-fin"><h2>The end of Chapter 1.</h2><p>${escapeHTML(who)} and lufu have found each other.<br>Bloppitopia is yours. Keep building.</p><p class="te-next">Chapter 2: lufu’s world is waiting to be rebuilt. The Galaxy Ship will take you there and back.</p><div class="row"><button class="primary" type="button" data-te="lufu">✨ Sail to lufu’s world</button><button class="ghost" type="button" data-te="keep">Stay in Bloppitopia</button></div><button class="te-note" type="button" data-te="note">💬 Grown-ups: send us a comment or idea</button></div>`;
     el.querySelector('[data-te="lufu"]').onclick=e=>{ e.stopPropagation(); then=null; ISL3.finales=[]; ISL3.ending=false; ISL3.hold=false; done(); realmGo('lufu'); };
     el.querySelector('[data-te="keep"]').onclick=e=>{ e.stopPropagation(); done(); };
+    el.querySelector('[data-te="note"]').onclick=e=>{ e.stopPropagation(); noteOpen(); };
   };
   el.onclick=e=>{ if(e.target.closest('button')||steps[i]&&steps[i].fin) return; go(i+1); };
   isl3FlyHome(1600); setTimeout(()=>go(0),reduceMotion?200:900);
@@ -12586,7 +12626,7 @@ function renderIsland(){
   if(isl3Init()) isl3Show($('#isWorld'),o); else { $('#isWorld').innerHTML=islandSVG(o,{pop}); islandDrag(); }
   renderIslandIntro(o);
   if(ISL3.ok&&inLufu()){ const lb=Object.values(o.builds).filter(b=>b.realm==='lufu').length;
-    $('#isStage').innerHTML=`lufu’s world<small>Chapter 2 · coming soon · ${lb} build${lb===1?'':'s'} here so far</small>`; isProgRender(o);
+    $('#isStage').innerHTML=`lufu’s world<small>Chapter 2 · coming soon · ${lb} build${lb===1?'':'s'} here so far</small>`; { const ip=$('#isProg'); if(ip) ip.hidden=true; }   // Bloppitopia's progress bar doesn't belong here (Steff, 6 Dec 2026)
     $('#isNext').innerHTML='<span>🌙 Chapter 2: Bloppit builds lufu’s world · coming soon. Until then, build anything you like here.</span>'; }
   else if(ISL3.ok){ const g=worldNextGoal(o), lv=otterLevel(o);
     $('#isStage').innerHTML=`${escapeHTML(pupName(o)||'Your otter')} · Level ${lv} ${PUP_STAGES[pupStage(o)].name}<small>${n} build${n===1?'':'s'} finished · ${islandsOpen(o).length} of ${ISLE_TOTAL} islands · ${gbN(worldStars(o))} to spend</small>`;

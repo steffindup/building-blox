@@ -1691,7 +1691,8 @@ test('Chapter 2: the ten mystery chapters end with the Galaxy ship; then lufu’
   assert.equal(r.lufu, 0); assert.ok(!r.cast.includes('lufu')); assert.equal(r.hidden, false); assert.match(r.btn, /Sail to lufu’s world/); assert.ok(r.models.includes('m:Home:9') && !r.models.includes('m:Here:9'));
   await t.page.evaluate(() => document.querySelector('.is3-realm').click()); await t.page.waitForTimeout(1500);
   r = await t.page.evaluate(() => { const I = window.bloppitIsland3(); return { lufu: I.lufu, cast: Object.keys(I.cast).sort(), ship: !!I.world.children.find((x) => x.userData.ship), btn: document.querySelector('.is3-realm').textContent, play: document.querySelector('.is3-play').textContent, models: I.shown.list.map((m) => m.key), views: document.querySelector('.v-name').textContent, b: !!I.bloppit, p: !!I.pupG, l: !!I.longtail }; });
-  assert.equal(r.lufu, 1); assert.deepEqual(r.cast, ['bibi', 'lufu', 'nora', 'pippa', 'tiny']); assert.ok(r.ship && r.b && r.p && r.l); assert.match(r.btn, /Sail to Bloppitopia/); assert.match(r.play, /Build here/); assert.deepEqual(r.models, ['m:Here:9']); assert.equal(r.views, 'lufu’s world');
+  assert.equal(r.lufu, 1); assert.deepEqual(r.cast, ['bibi', 'lufu', 'nora', 'pippa', 'tiny']); assert.ok(r.ship && r.b && r.p && r.l); assert.match(r.btn, /Sail to Bloppitopia/); assert.match(r.play, /Build here/);
+  assert.equal(await t.page.evaluate(() => { const p = document.getElementById('isProg'); return !p || p.hidden; }), true, 'no Bloppitopia progress bar in lufu’s world'); assert.deepEqual(r.models, ['m:Here:9']); assert.equal(r.views, 'lufu’s world');
   // the first time there: the welcome (Chapter 1 done, Chapter 2 being made, what to do meanwhile)
   await t.page.waitForFunction(() => document.getElementById('lufuHiDlg').open, null, { timeout: 5000 });
   assert.match(await t.text('#lhTxt'), /Chapter 1 is complete/); assert.equal(await t.page.evaluate(() => document.querySelectorAll('#lufuHiDlg [data-lh]').length), 6);
@@ -1705,6 +1706,9 @@ test('Chapter 2: the ten mystery chapters end with the Galaxy ship; then lufu’
   assert.equal(await t.page.evaluate(() => window.bloppitIsland3().lufu), 0);
   await t.page.evaluate(() => document.querySelector('.is3-realm').click()); await t.page.waitForTimeout(2200);
   assert.equal(await t.page.evaluate(() => document.getElementById('lufuHiDlg').open), false, 'only the first time');
+  // the home page's Bloppitopia tile says Chapter 1 is done (6 Dec 2026)
+  await t.page.evaluate(() => window.bloppitHome()); await t.page.waitForTimeout(1200);
+  assert.match(await t.text('#hmWorld .hw-tag'), /Chapter 1 complete/);
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
@@ -1962,6 +1966,8 @@ test('the last build: Moonstone complete, the Moonstone crown, then The End; sai
     localStorage.setItem('bloppit-ev-v1', JSON.stringify({ started: 5, finished: 5, welcome: 1 })); } };
   const t = await open('?nosplash=1&films=0#island', { init: seed });
   await t.page.waitForFunction(() => window.bloppitIsland3().ctl, null, { timeout: 90000 }); await t.page.waitForTimeout(3000);
+  const forms = []; await t.page.route('**/forms.html', (r) => { if (r.request().method() === 'POST') { forms.push(r.request().postData()); return r.fulfill({ status: 200, body: 'ok' }); } return r.continue(); });
+  await t.page.addInitScript(() => { window.bloppitFormTest = true; });
   // the last chapter is built
   await t.page.evaluate(() => { const o = JSON.parse(localStorage.getItem('bloppit-world-v1')); o.builds['m:Galaxy ship:28'] = { n: 28, s: 3, t: 2e12, c: 1 }; o.log.push('m:Galaxy ship:28'); localStorage.setItem('bloppit-world-v1', JSON.stringify(o)); document.querySelectorAll('dialog[open]').forEach((d) => d.close()); });
   await t.page.reload({ waitUntil: 'load' });
@@ -1978,14 +1984,33 @@ test('the last build: Moonstone complete, the Moonstone crown, then The End; sai
     assert.ok(r.top <= 0 && r.h >= r.vh - 1 && !r.header, 'The End fills the screen, with no top bar over it: ' + JSON.stringify(r)); }
   await t.page.evaluate(() => document.querySelector('.the-end .te-skip').click());
   await t.page.waitForFunction(() => document.querySelector('.the-end [data-te="lufu"]'), null, { timeout: 15000, polling: 200 });
+  // a note to Steff when the last card first shows (6 Dec 2026): no names, once per player
+  for (let i = 0; i < 50 && !forms.some((f) => f.includes('form-name=the-end')); i++) await t.page.waitForTimeout(100);
+  { const f = forms.find((x) => x.includes('form-name=the-end')) || '';
+    assert.match(f, /platform=Website/); assert.match(f, /builds=\d+/); assert.doesNotMatch(f, /(^|&)(name|player|pup)=/i, 'no names in the note: ' + f); }
+  // "send us a comment": behind the grown-ups gate on the website too, then a box that posts to the feedback form
+  await t.page.evaluate(() => document.querySelector('.the-end [data-te="note"]').click());
+  await t.page.waitForFunction(() => document.getElementById('gateDlg').open, null, { timeout: 5000 });
+  await t.page.evaluate(() => { const W = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+    let n = 0; for (const w of document.getElementById('gateNum').textContent.replace(/ and /g, ' ').split(/[ -]/)) { if (w === 'hundred') n *= 100; else n += W[w]; }
+    document.getElementById('gateIn').value = String(n); document.getElementById('gateGo').click(); });
+  await t.page.waitForFunction(() => document.getElementById('noteDlg').open, null, { timeout: 5000 });
+  await t.page.evaluate(() => document.getElementById('noteGo').click());
+  assert.match(await t.text('#noteFb'), /Write something first/);
+  await t.page.evaluate(() => { document.getElementById('noteText').value = 'Loved the otter!'; document.getElementById('noteGo').click(); });
+  await t.page.waitForFunction(() => /Thank you/.test(document.getElementById('noteFb').textContent), null, { timeout: 5000 });
+  { const f = forms.find((x) => x.includes('form-name=feedback')) || '';
+    assert.match(f, /message=Loved\+the\+otter/); }
+  await t.page.waitForFunction(() => !document.getElementById('noteDlg').open, null, { timeout: 5000 });
   await t.page.evaluate(() => document.querySelector('.the-end [data-te="lufu"]').click()); await t.page.waitForTimeout(2500);
   assert.equal(await t.page.evaluate(() => document.getElementById('accDlg').open || document.getElementById('trialDlg').open), false, 'nothing pops up over the voyage');
   assert.equal(await t.page.evaluate(() => window.bloppitIsland3().lufu), 1, 'in lufu’s world');
-  // the Galaxy Ship's label there is a button that sails back
-  await t.page.waitForFunction(() => !window.bloppitIsland3().revealing && document.querySelector('.is3-label.is3-act'), null, { timeout: 15000, polling: 200 });
-  assert.match(await t.text('.is3-label.is3-act'), /Sail to Bloppitopia/);
+  // one Sail button there (6 Dec 2026): the Galaxy Ship's label is a plain label, and the Sail button sails back
+  await t.page.waitForFunction(() => !window.bloppitIsland3().revealing && [...document.querySelectorAll('.is3-label')].some((l) => /Galaxy Ship/.test(l.textContent)), null, { timeout: 15000, polling: 200 });
+  assert.equal(await t.page.evaluate(() => document.querySelectorAll('.is3-label.is3-act').length), 0);
   await t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
-  await t.page.evaluate(() => document.querySelector('.is3-label.is3-act').click()); await t.page.waitForTimeout(1500);
+  assert.match(await t.text('.is3-realm'), /Sail to Bloppitopia/);
+  await t.page.evaluate(() => document.querySelector('.is3-realm').click()); await t.page.waitForTimeout(1500);
   assert.equal(await t.page.evaluate(() => window.bloppitIsland3().lufu), 0, 'back in Bloppitopia');
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });

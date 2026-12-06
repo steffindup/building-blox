@@ -363,6 +363,15 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   Back again to leave the room" and the second leaves. Before this, Back from Your Crews, a crew or an open card left
   Bloppit on the website, and in the app every page went straight to the menu. Two browser tests ("Back on the
   website…", "Back in the app…") walk the journeys; the in-game ‹ buttons go to the page above.
+- **The end of Chapter 1 (Steff, 6 Dec 2026):** the home tile says "Chapter 1 complete · lufu's world" once Moonstone
+  is complete; in lufu's world the Galaxy Ship's label is a plain label (the Sail button does the sailing, one per world)
+  and Bloppitopia's progress bar is hidden. The last card ("The end of Chapter 1.") sends Steff a note through the Netlify
+  form `the-end` the first time it shows for a player (`endPing`, `bloppit-end-sent` per player: date, app or website,
+  builds, bricks, days of building, otter level; never a name), and has "Grown-ups: send us a comment or idea"
+  (`noteOpen`): the grown-ups gate on the website too (`gate.ask(why, true)`), then a box posted to the form `feedback`.
+  Both forms are defined in `public/forms.html` (Netlify finds them at deploy; the game posts there, the app with
+  `no-cors`). Netlify emails each submission to the addresses set in the site's form notifications (Steff's job). Not
+  from the test server unless `window.bloppitFormTest`. The privacy policy says both (6 Dec 2026).
 - **My films**: an island's arrival film is listed once the island is found, even if it played on setting off.
 - **Play now on an island's page (Steff, 24 Nov 2026):** under the character banner of Tiny's and Nora's Trails, Pippa's
   puzzles, Blitz with Swoop and Build Anything, a red "Play now" starts that island's next build, the same one its Play
