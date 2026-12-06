@@ -1644,7 +1644,7 @@ body.end-on .the-end{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))
 .the-end .te-fin p.te-next{font-size:15px;opacity:.9;max-width:34em;margin:0 auto 18px}
 .the-end .te-fin .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .the-end .te-fin .te-note{margin-top:16px;background:none;border:0;color:#fff;font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;opacity:.9;padding:8px}
-#noteDlg .note{text-align:left;margin:0 0 12px}
+#noteDlg .note{margin:6px 0 12px}
 #noteDlg textarea{width:100%;box-sizing:border-box;resize:vertical;font:inherit;font-size:16px;line-height:1.4;min-height:110px}
 .the-end .te-fin .ghost{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.6)}
 @keyframes te-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -2722,9 +2722,9 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
   <p class="mq-fb" id="mqFb" aria-live="polite"></p>
   <div class="win-btns"><button class="ghost" id="mqLater" type="button">Not now</button><button class="primary sm" id="mqGo" type="button">Check</button></div>
 </dialog>
-<dialog class="windlg" id="noteDlg" aria-labelledby="noteTitle">
-  <div class="mq-head"><div><div class="tag">For grown-ups</div><h2 id="noteTitle">Send Steff a note</h2></div></div>
-  <p class="note">A comment, an idea or something that went wrong: it goes to hello@bloppit.com. Please don’t include names or other personal details. If you’d like a reply, email hello@bloppit.com instead.</p>
+<dialog class="windlg mathdlg" id="noteDlg" aria-labelledby="noteTitle">
+  <div class="mq-head"><div><div class="tag">For grown-ups</div><h2 id="noteTitle">Send me a note</h2></div></div>
+  <p class="note">Hi, I’m Steff, the dad who made Bloppit. A comment, an idea or something that went wrong: it comes straight to me. Please don’t include names or other personal details. If you’d like a reply, email hello@bloppit.com instead.</p>
   <textarea class="inp" id="noteText" rows="5" maxlength="1500" aria-label="Your comment or idea" placeholder="What did you think of Bloppit?"></textarea>
   <p class="mq-fb" id="noteFb" aria-live="polite"></p>
   <div class="win-btns"><button class="ghost" id="noteNo" type="button">Cancel</button><button class="primary sm" id="noteGo" type="button">Send</button></div>
@@ -11989,7 +11989,7 @@ const END_SENT_KEY='bloppit-end-sent';
 // "Send us a comment" on the last card (Steff, 6 Dec 2026): behind the grown-ups gate on the website and in the app, since
 // Bloppit is for children; the note goes to the Netlify form "feedback" (emailed to hello@bloppit.com). No name, no email.
 async function noteOpen(){
-  if(!await gate.ask('This sends a note to the people who make Bloppit.',true)) return;
+  if(!await gate.ask('This sends a note to Steff, who made Bloppit.',true)) return;
   const d=document.getElementById('noteDlg'), t=document.getElementById('noteText'), fb=document.getElementById('noteFb'), go=document.getElementById('noteGo');
   t.value=''; fb.textContent=''; go.disabled=false; go.textContent='Send'; d.showModal(); t.focus();
   document.getElementById('noteNo').onclick=()=>d.close();
@@ -11998,7 +11998,7 @@ async function noteOpen(){
     const f={'form-name':'feedback',message:msg,where:'The end of Chapter 1',platform:APP?(evAndroid()?'Android app':'iPhone/iPad app'):'Website'};
     try{ const r=await fetch(API_BASE+'/forms.html',{method:'POST',mode:APP?'no-cors':'same-origin',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(f).toString()});
       if(!APP&&!r.ok) throw 0;
-      fb.textContent='Thank you! Steff will read it.'; go.textContent='Sent'; setTimeout(()=>{ if(d.open) d.close(); },1800);
+      fb.textContent='Thank you! I read every one. Steff'; go.textContent='Sent'; setTimeout(()=>{ if(d.open) d.close(); },1800);
     }catch(e){ fb.textContent='That didn’t send. Check the connection and try again, or email hello@bloppit.com.'; go.disabled=false; go.textContent='Send'; }
   };
 }
@@ -12041,7 +12041,7 @@ function theEnd(then){
     isl3FlyHome(2600);   // the whole of Bloppitopia at night, every island lit (a close-up of Home Island is too busy on a full island)
     el.className='the-end final';
     { const ts=B.map(([,b])=>b.t).filter(t=>t>0); endPing(o,new Set(ts.map(t=>new Date(t).toDateString())).size,ts.length?new Date(Math.min(...ts)):null); }
-    el.innerHTML=`<div class="te-fin"><h2>The end of Chapter 1.</h2><p>${escapeHTML(who)} and lufu have found each other.<br>Bloppitopia is yours. Keep building.</p><p class="te-next">Chapter 2: lufu’s world is waiting to be rebuilt. The Galaxy Ship will take you there and back.</p><div class="row"><button class="primary" type="button" data-te="lufu">✨ Sail to lufu’s world</button><button class="ghost" type="button" data-te="keep">Stay in Bloppitopia</button></div><button class="te-note" type="button" data-te="note">💬 Grown-ups: send us a comment or idea</button></div>`;
+    el.innerHTML=`<div class="te-fin"><h2>The end of Chapter 1.</h2><p>${escapeHTML(who)} and lufu have found each other.<br>Bloppitopia is yours. Keep building.</p><p class="te-next">Chapter 2: lufu’s world is waiting to be rebuilt. The Galaxy Ship will take you there and back.</p><div class="row"><button class="primary" type="button" data-te="lufu">✨ Sail to lufu’s world</button><button class="ghost" type="button" data-te="keep">Stay in Bloppitopia</button></div><button class="te-note" type="button" data-te="note">💬 Grown-ups: send me a comment or idea</button></div>`;
     el.querySelector('[data-te="lufu"]').onclick=e=>{ e.stopPropagation(); then=null; ISL3.finales=[]; ISL3.ending=false; ISL3.hold=false; done(); realmGo('lufu'); };
     el.querySelector('[data-te="keep"]').onclick=e=>{ e.stopPropagation(); done(); };
     el.querySelector('[data-te="note"]').onclick=e=>{ e.stopPropagation(); noteOpen(); };
