@@ -1,4 +1,5 @@
-// Captures raw screens for the App Store at iPhone 6.9" (440×956 @3x) and iPad 13" (1032×1376 @2x)
+// Captures raw screens for the App Store at iPhone 6.9" (440×956 @3x) and iPad 13" (1032×1376 @2x), and wide
+// 1280×720 press screenshots (@2x, scaled down by tests/press-wide.py; SHOTS=wide for those alone)
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 import path from 'node:path'; import { fileURLToPath } from 'node:url';
@@ -11,15 +12,16 @@ const b = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIU
 // so a Trail level finishes clean with three stars
 const clean = async (p,n)=>{ for(let i=0;i<n;i++){ await p.evaluate(()=>window.bloppitPlaceRight()); await p.waitForTimeout(1100); } };
 const auto = async (p,n)=>{ for(let i=0;i<n;i++){ await p.evaluate(()=>document.getElementById('autoBtn')?.click()); await p.waitForTimeout(1100); } };
-for (const [tag, vp, dsf] of [['iphone',{width:440,height:956},3],['ipad',{width:1032,height:1376},2]]) {
-  const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: dsf, isMobile: true, hasTouch: true });
+const SIZES=[['iphone',{width:440,height:956},3,true],['ipad',{width:1032,height:1376},2,true],['wide',{width:1280,height:720},2,false]];
+for (const [tag, vp, dsf, mob] of SIZES.filter(([t])=>(process.env.SHOTS||'iphone,ipad').split(',').includes(t))) {
+  const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: dsf, isMobile: mob, hasTouch: mob });
   await ctx.route('**/*', r => { const u=r.request().url(); if (/three\.min|OrbitControls|BufferGeometryUtils/.test(u) && !u.includes('/vendor/')) return r.fulfill({status:302,headers:{location:'http://localhost:8788/vendor/'+u.split('/').pop()}});
     // The app's fonts (Lilita One, Nunito) from the @fontsource packages, so the screenshots match the real thing offline
     if (/fonts\.googleapis\.com/.test(u)) return r.fulfill({status:200,contentType:'text/css',body:FONT_CSS});
     const f=u.match(/^http:\/\/fonts\.local\/(.+)$/); if (f) return r.fulfill({status:200,contentType:'font/woff2',body:fs.readFileSync(path.join(FONTS,f[1]))});
     r.continue(); });
   const page = await ctx.newPage(); page.setDefaultTimeout(180000); page.on('pageerror', e => console.log('ERR', e.message));
-  await page.goto('http://localhost:8788/game/?nosplash=1&hour=11',   // late morning, whatever the clock says
+  await page.goto('http://localhost:8788/game/?nosplash=1&hour=11&who=0&intros=0',   // late morning, whatever the clock says
     { waitUntil: 'load' }); await page.waitForTimeout(3500);
   // first visit: the otter gets its name first (Pebble, from the list), then the boat brings it to Home Island
   await page.evaluate(() => document.getElementById('hmCont').click());
@@ -36,7 +38,7 @@ for (const [tag, vp, dsf] of [['iphone',{width:440,height:956},3],['ipad',{width
   await page.waitForFunction(() => /Build our first home/.test(document.querySelector('#isWorld .is3-play')?.textContent || ''), null, { timeout: 20000 }); await page.waitForTimeout(1500);
   // Build Our First Home → the build → back home, where the cottage appears
   await page.evaluate(() => document.querySelector('#isWorld .is3-play').click()); await page.waitForTimeout(1500);
-  await auto(page,5); await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}${tag}-build.png` });
+  await auto(page,tag==='wide'?9:5); await page.waitForTimeout(400); await page.screenshot({ path: `${OUT}${tag}-build.png` });
   for(let i=0;i<20;i++){ await auto(page,1); if(await page.evaluate(()=>/You built your home/.test(document.querySelector('#isWorld .is3-banner')?.textContent||''))) break; }
   await page.waitForTimeout(1200);
   await page.waitForTimeout(4000); await page.evaluate(() => document.querySelector('#isWorld .is3-play').click()); await page.waitForTimeout(1500);
@@ -68,13 +70,15 @@ for (const [tag, vp, dsf] of [['iphone',{width:440,height:956},3],['ipad',{width
     w.weeks={...(w.weeks||{}),...weeks}; w.total=Math.max(w.total||0,4); localStorage.setItem(wkey,JSON.stringify(w)); });
   await page.reload({ waitUntil: 'load' }); await page.waitForTimeout(3500);
   await page.evaluate(() => document.getElementById('tab-island').click()); await page.waitForTimeout(3500);
+  // launch rule (12 Nov 2026): Moonstone Isle shows only in its mist, with no "Mystery Island" sign
+  await page.evaluate(() => document.querySelectorAll('.is3-label').forEach(l => { if (/Mystery|Moonstone/.test(l.textContent)) l.style.visibility='hidden'; })); await page.waitForTimeout(300);
   await page.screenshot({ path: `${OUT}${tag}-island.png` });
   await page.evaluate(() => (document.getElementById('tab-cove').click(), document.getElementById('qbWeekly').click())); await page.waitForTimeout(1200); await page.screenshot({ path: `${OUT}${tag}-weekly.png` });
   await page.evaluate(() => { window.bloppitHome(); }); await page.waitForTimeout(400); await page.evaluate(() => { document.querySelector('[data-go="cpu"]').click(); document.getElementById('qpIsle').click(); }); await page.waitForTimeout(600);
   await page.evaluate(() => { document.getElementById('bzHard')?.click(); const n=document.getElementById('bzName'); if(n) n.value='Pebble'; document.getElementById('bzCpuGo').click(); }); await page.waitForTimeout(1500);
   // past the "Ready to race Swoop?" card, then a few bricks in, with Swoop racing alongside
   await page.waitForSelector('.go-btn', { timeout: 15000 }).then(() => page.evaluate(() => document.querySelector('.go-btn').click()), () => {}); await page.waitForTimeout(1200);
-  await clean(page,3); await page.waitForTimeout(1500);
+  await clean(page,tag==='wide'?5:3); await page.waitForTimeout(1500);
   await page.screenshot({ path: `${OUT}${tag}-blitz.png` });
   // leave the race properly (a second tap confirms), so the menu has no "Back to your race"
   for (let i=0;i<2;i++){ await page.evaluate(() => document.getElementById('mpRoomBtn')?.click()); await page.waitForTimeout(400); }
