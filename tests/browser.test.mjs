@@ -2026,7 +2026,7 @@ test('lufu in 3D (approved v2): eight clips, its own controller; a feeling plays
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
-test('mid-island films: every 15 builds a slot opens, and the next build on an island that has not had its mid film plays it (here the in-game moment, as films are off), then its friend speaks and the camera stays on that island; a visit it bumped comes next build', { skip: skip() }, async () => {
+test('mid-island films: every 15 builds a slot opens, and the next build on an island that has not had its mid film plays it (here the in-game moment, as films are off), then its friend speaks and the camera stays on that island; no friend visit after it', { skip: skip() }, async () => {
   const seed = { fn: () => { if (localStorage.getItem('bloppit-world-v1')) return; const builds = {}, log = [];
     for (let i = 0; i < 13; i++) { const k = `m:Model${i}:10`; builds[k] = { n: 10, s: 2, t: 1e12 + i, c: 1, k: 'quick' }; log.push(k); }
     builds['t:otter:0:Heart'] = { n: 10, s: 3, t: 1e12 + 20, c: 1, k: 'trail' }; log.push('t:otter:0:Heart');
@@ -2046,9 +2046,10 @@ test('mid-island films: every 15 builds a slot opens, and the next build on an i
   assert.ok(await beat(/Did you see the lanterns\?/), 'Tiny’s mid-island line at build 15');
   await t.page.waitForFunction(() => !window.bloppitBeat().hold, null, { timeout: 20000 }); await t.page.waitForTimeout(1500);
   assert.match(await t.page.evaluate(() => document.querySelector('.is3-view-name, #isWorld .is3-play')?.textContent || ''), /Frog|Trail/, 'the camera stays on Frog Forest, its next level offered');
-  // build 16: the friend visit bumped from 15
+  // build 16: no friend visit follows (dropped, Steff, 7 Dec 2026)
   await add('m:Robot:10'); await away();
-  assert.ok(await beat(/robot/i), 'the bumped visit comes the next build');
+  let talk = ''; for (let i = 0; i < 25; i++) { const b = await t.page.evaluate(() => window.bloppitBeat()); if (/robot/i.test(b.say + b.banner)) talk = b.say + b.banner; await t.page.waitForTimeout(300); }
+  assert.equal(talk, '', 'nobody visits to talk about the robot');
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
@@ -2133,7 +2134,7 @@ test('mid-island films with films on: build 15 on Frog Forest plays its Midway f
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
-test('story beats in the middle of Chapter 1: the lavender light at 10 builds, a friend visiting Home Island at 15, halfway on Frog Forest; each once, Play next held while it plays', { skip: skip() }, async () => {
+test('story beats in the middle of Chapter 1: the lavender light at 10 builds waits for Back; no friend visits Home Island at 15; each once, Play next held while it plays', { skip: skip() }, async () => {
   const seed = { fn: () => { if (localStorage.getItem('bloppit-world-v1')) return; const builds = {}, log = [];
     for (let i = 0; i < 9; i++) { const k = `m:Model${i}:10`; builds[k] = { n: 10, s: 2, t: 1e12 + i, c: 1, k: 'quick' }; log.push(k); }
     localStorage.setItem('bloppit-world-v1', JSON.stringify({ xp: 50, bonus: 0, builds, log, decor: [], pupName: 3, pupAsked: true, isle: 1, arrived: 1, pick: 'tree', films: ['frog-arrival', 'brainpeak-arrival', 'sunrise-arrival', 'blitzbay-arrival', 'brickworks-arrival'] }));
@@ -2149,16 +2150,42 @@ test('story beats in the middle of Chapter 1: the lavender light at 10 builds, a
   await add('Robot'); await away();
   const light = await beat(/Bloppit: .*lavender light/); assert.ok(light, 'the light at 10 builds');
   assert.equal(await t.page.evaluate(() => { const b = document.querySelector('.is3-play'); return !b || b.hidden; }), true, 'Play next waits');
+  // it stays until Back is tapped (Steff, 7 Dec 2026: it went too quickly)
+  await t.page.waitForTimeout(8000);
+  assert.equal((await t.page.evaluate(() => window.bloppitBeat())).hold, true, 'the light is still there after 8 s');
+  assert.equal(await t.page.evaluate(() => { const b = document.querySelector('.is3-back'); return !!b && !b.hidden && b.textContent.trim(); }), '‹ Back', 'with a Back button');
+  await t.page.evaluate(() => document.querySelector('.is3-back').click());
   await t.page.waitForFunction(() => !window.bloppitBeat().hold, null, { timeout: 20000 });
+  assert.equal(await t.page.evaluate(() => document.querySelector('.is3-back').hidden), true, 'Back goes away again');
   // the same visit again: nothing new
   await away(); await t.page.waitForTimeout(4000); assert.equal((await t.page.evaluate(() => window.bloppitBeat())).hold, false);
-  // build 15: a friend you've met (Bibi: Brickyard Cove has builds) visits and talks about your Dinosaur
+  // build 15: no friend walks over to Home Island any more (Steff, 7 Dec 2026: "feels out of place")
   for (let i = 11; i < 15; i++) await add('Filler' + i);
   // let any moment the fillers bring play out first: visit until one passes quietly (a slow machine starts them later, 10 Nov)
   for (let v = 0; v < 6; v++) { await away(); await t.page.waitForTimeout(4000); if (!(await t.page.evaluate(() => window.bloppitBeat())).hold) break; await t.page.waitForFunction(() => !window.bloppitBeat().hold, null, { timeout: 30000 }); }
-  // build 15 opens a mid-island slot, but Brickyard Cove is now complete (15 of 15), so no mid film: the visit comes instead
+  // build 15 opens a mid-island slot, but Brickyard Cove is now complete (15 of 15), so no mid film, and no visit either
   await add('Dinosaur'); await away();
-  const visit = await beat(/dinosaur/); assert.ok(visit, 'a friend talks about the dinosaur');
+  let talk = ''; for (let i = 0; i < 25; i++) { const b = await t.page.evaluate(() => window.bloppitBeat()); if (/dinosaur/i.test(b.say + b.banner)) talk = b.say + b.banner; await t.page.waitForTimeout(300); }
+  assert.equal(talk, '', 'nobody visits to talk about the dinosaur');
+  assert.deepEqual(t.errors, []); await t.ctx.close();
+});
+
+test('after a build the camera stays over the new piece while it appears, even after the whole map was chosen (its zoom limits used to pull it back out)', { skip: skip() }, async () => {
+  const seed = { fn: () => { if (localStorage.getItem('bloppit-world-v1')) return; const builds = {}, log = []; ['Heart', 'Frog', 'Boat', 'Kite'].forEach((n, i) => { const k = `m:${n}:10`; builds[k] = { n: 10, s: 3, l: 0, t: 1e12 + i, c: 1, k: 'quick' }; log.push(k); });
+    localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds, log, decor: [], films: ['arrival', 'brickworks-arrival'] })); localStorage.setItem('bloppit-ev-v1', JSON.stringify({ started: 4, finished: 4, welcome: 1 })); } };
+  const t = await open('?nosplash=1#island', { viewport: { width: 390, height: 844 }, init: seed });
+  await t.page.waitForFunction(() => window.bloppitIsland3().ctl, null, { timeout: 90000 }); await t.page.waitForTimeout(3000);
+  await t.page.evaluate(() => window.bloppitView(1)); await t.page.waitForTimeout(1500);
+  await t.page.evaluate(() => window.bloppitView(0)); await t.page.waitForTimeout(1500);
+  const whole = await t.page.evaluate(() => { const I = window.bloppitIsland3(); return I.cam.position.distanceTo(I.ctl.target); });
+  await t.page.evaluate(() => window.bloppitNext.reveal(['home:home3']));
+  await t.page.waitForFunction(() => /New on Home Island/.test(document.querySelector('#isWorld .is3-banner:not([hidden])')?.textContent || ''), null, { timeout: 15000, polling: 100 });
+  await t.page.waitForTimeout(600);
+  const near = await t.page.evaluate(() => { const I = window.bloppitIsland3(); return I.cam.position.distanceTo(I.ctl.target); });
+  assert.ok(near < whole * .3, `close to the new piece while its line shows (${near.toFixed(1)} vs the whole map's ${whole.toFixed(1)})`);
+  await t.page.waitForFunction(() => !window.bloppitIsland3().revealing, null, { timeout: 15000 }); await t.page.waitForTimeout(1500);
+  const back = await t.page.evaluate(() => { const I = window.bloppitIsland3(); return [I.cam.position.distanceTo(I.ctl.target), I.ctl.minDistance]; });
+  assert.ok(Math.abs(back[0] - whole) < 2, 'then back to the whole map'); assert.ok(back[1] > whole * .5, 'with the whole map’s zoom limits again');
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 

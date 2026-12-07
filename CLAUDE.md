@@ -372,6 +372,16 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   Both forms are defined in `public/forms.html` (Netlify finds them at deploy; the game posts there, the app with
   `no-cors`). Netlify emails each submission to the addresses set in the site's form notifications (Steff's job). Not
   from the test server unless `window.bloppitFormTest`. The privacy policy says both (6 Dec 2026).
+- **Story moments on the island (Steff, 7 Dec 2026):** the friend who walked over to Home Island every 5th build to talk
+  about it is gone ("feels out of place"). The lavender light past the mist (every 10 builds until Moonstone Isle opens,
+  up to 8 times, `BEAT_LIGHT`) stays until the child taps the red "‹ Back" where Play next sits (`.is3-back`,
+  `ISL3.beatEnd`; leaving the island ends it too); it used to go after about 6 seconds. The halfway and mid-island
+  moments still time out by themselves.
+- **Camera flights ignore the current view's zoom limits** (7 Dec 2026): `isl3FlyTo` widens `minDistance`/`maxDistance`
+  to fit its distance and `isl3FlyHome` puts the whole map's back. Before, once the whole map had been chosen (its
+  limit keeps you at 55% of its distance), every after-build reveal flew to the new piece and sprang straight back out,
+  so the piece appeared while the camera showed all of Bloppitopia. `.is3-views[hidden]` needs its own `display:none`
+  (its `display:flex` beat the attribute, so the view swiper showed through reveals).
 - **My films**: an island's arrival film is listed once the island is found, even if it played on setting off.
 - **Play now on an island's page (Steff, 24 Nov 2026):** under the character banner of Tiny's and Nora's Trails, Pippa's
   puzzles, Blitz with Swoop and Build Anything, a red "Play now" starts that island's next build, the same one its Play
