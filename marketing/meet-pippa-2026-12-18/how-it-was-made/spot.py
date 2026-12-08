@@ -40,9 +40,9 @@ def sceneA(i):
     if UP:
         cw=608; c=CFG['pan'][0]+(CFG['pan'][1]-CFG['pan'][0])*ease(i/(NA-1)); x=int(max(0,min(1920-cw,c*1920-cw/2)))
         fr=src.crop((x,0,x+cw,1080)).resize((W,H),Image.BICUBIC)
-        paste_c(fr,C1,W/2,1380,ease((i-6)/10)); paste_c(fr,C1s,W/2,1560,ease((i-14)/10))
+        paste_c(fr,C1,W/2,1380,ease((i-6-CFG.get('tin',0))/10)); paste_c(fr,C1s,W/2,1560,ease((i-14-CFG.get('tin',0))/10))
     else:
-        fr=src.copy(); paste_c(fr,C1,W/2,800,ease((i-6)/10)); paste_c(fr,C1s,W/2,940,ease((i-14)/10))
+        fr=src.copy(); paste_c(fr,C1,W/2,800,ease((i-6-CFG.get('tin',0))/10)); paste_c(fr,C1s,W/2,940,ease((i-14-CFG.get('tin',0))/10))
     return fr
 shots=sorted(glob.glob(D+CFG['key']+'/s*.png'))[:CFG.get('last',999)]
 NB=195; per=NB/len(shots)
@@ -83,7 +83,7 @@ def frame(g):
             return fr
         acc+=n
 if STILLS:
-    picks=[50,NA+20,NA+100,NA+NB-10,NA+NB+40]; ims=[frame(g) for g in picks]; tw=240 if UP else 420; th=int(tw*H/W)
+    picks=[30,NA-40,NA+20,NA+100,NA+NB-10,NA+NB+40]; ims=[frame(g) for g in picks]; tw=240 if UP else 420; th=int(tw*H/W)
     s=Image.new('RGB',(tw*len(ims),th)); [s.paste(im.resize((tw,th)),(k*tw,0)) for k,im in enumerate(ims)]; s.save(OUT,quality=85); print('frames',TOTAL,TOTAL/30); sys.exit()
 dur=TOTAL/30
 p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','30','-i','-',*(['-i',os.environ['MUSIC']] if os.environ.get('MUSIC') else ['-ss',f'{24.6-dur:.2f}','-i',P+'music.wav']),'-t',f'{dur:.3f}','-af',f'afade=t=out:st={dur-0.6:.2f}:d=0.6','-c:v','libx264','-preset','medium','-crf','18','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-movflags','+faststart',OUT],stdin=subprocess.PIPE)
