@@ -172,6 +172,15 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   day, with new kinds `hat` (7×3, a brim and crown printed with a red band) and `star` (3×3, five points), both
   `ledge:false` because they sit on top of something narrower. They have new names because an app that has "Snowman"
   or "Christmas tree" built in would use its own old model; the old two stay in `SAMPLES` as `hidden` for saved builds.
+- **28 Dec, 4 Jan and 11 Jan (Steff, 9 Dec 2026):** Party hat and its pom-pom (New Year), Cocoa and marshmallows, and
+  Lighthouse and its lamp, each drawn stud by stud with a new special piece of its own outline: `pompom` (3x3, a fluffy
+  ball on the hat's tip, printed with sparkles), `cloud` (7x2, white marshmallows with puffs of different heights, resting
+  on the cocoa) and `lamp` (3x2, square glass with a domed top, printed glowing, in the black lamp room). All three use
+  `clear`, `back:'keep'` and `ledge:false`. They reach the app with 1.1.15 (Steff: release it once 1.1.14 is approved, so
+  it's live before 28 Dec); older apps build them from ordinary bricks. The Curled-up pup is `hidden`; the Hot-air
+  balloon and the Striped lighthouse lost their Weekly dates and stay as Trail levels. A dark colour on a night-sky
+  background counts as background and is never built: the lighthouse's black lamp room vanished on `#0B1026`, so it
+  has a dusk-blue sky.
 - **Parallel Weeklies (Steff, 10 Nov):** one model per week carries the special piece. An app that doesn't know the kind
   (1.1.1) drops it and builds the same picture from ordinary bricks, so 1.1.1 players get a plain version automatically
   (checked in build 213's code). Draw the piece in the picture so the plain build still shows it. From 30 Nov every
