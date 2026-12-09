@@ -3519,6 +3519,19 @@ function shapeGeo(kind,sx,sz,h){
   } else if(kind==='star'){   // five points, standing on its two lower ones
     const Ro=Math.min(rx,H/1.81), Ri=Ro*.42, cy=Ro*.809+.01;
     for(let i=0;i<10;i++){ const a=Math.PI/2+i*Math.PI/5, r=i%2?Ri:Ro, x=sx/2+Math.cos(a)*r, y=cy+Math.sin(a)*r; i?sh.lineTo(x,y):sh.moveTo(x,y); } sh.closePath();
+  } else if(kind==='pompom'){   // a round, fluffy ball: a circle with a soft bump all the way round
+    const R=Math.min(rx,H/2-.01), cx=sx/2, cy=H/2;
+    for(let i=0;i<=72;i++){ const a=2*Math.PI*i/72, r=R*(.9+.1*Math.abs(Math.cos(a*7))); i?sh.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r):sh.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r); } sh.closePath();
+  } else if(kind==='cloud'){   // marshmallows: a flat bottom on the cocoa and a row of puffs of different heights along the top
+    const v=H*.5, puffs=[[0,.3,.78],[.3,.56,1],[.56,.8,.93],[.8,1,.72]];   // [from, to, top] as parts of the width and height
+    sh.moveTo(.02,0); sh.lineTo(sx-.02,0);
+    for(let j=puffs.length-1;j>=0;j--){ const [a,b,t]=puffs[j], X0=Math.max(.02,a*sx), X1=Math.min(sx-.02,b*sx), cx=(X0+X1)/2, rx=(X1-X0)/2, ry=t*H-.01-v;
+      for(let i=0;i<=16;i++){ const q=Math.PI*i/16; sh.lineTo(cx+Math.cos(q)*rx, v+Math.sin(q)*ry); } }
+    sh.lineTo(.02,0);
+  } else if(kind==='lamp'){   // the lighthouse's lamp: a square glass with a domed top
+    const body=H*.45, R=rx; sh.moveTo(.02,0); sh.lineTo(sx-.02,0); sh.lineTo(sx-.02,body);
+    for(let i=0;i<=24;i++){ const a=Math.PI*i/24; sh.lineTo(sx/2+Math.cos(a)*R, body+Math.sin(a)*Math.min(R,H-body)); }
+    sh.lineTo(.02,body); sh.lineTo(.02,0);
   } else if(kind==='ring'){   // a long flat lens
     for(let i=0;i<=48;i++){ const a=2*Math.PI*i/48, x=sx/2+Math.cos(a)*rx, y=H/2+Math.sin(a)*H/2; i?sh.lineTo(x,y):sh.moveTo(x,y); }
   } else {
@@ -3569,6 +3582,24 @@ function printCanvas(kind){
   if(kind==='star'){   // the tree's star, for its icon in the parts box and the booklet (the piece itself is plain yellow)
     g.fillStyle='#F2CD37'; g.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?104:246; g.lineTo(R+Math.cos(a)*r,R+16+Math.sin(a)*r); } g.closePath(); g.fill();
     g.fillStyle='#FFF03A'; g.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2?50:120; g.lineTo(R+Math.cos(a)*r,R+16+Math.sin(a)*r); } g.closePath(); g.fill();
+  }
+  // 9 Dec 2026 (Steff): the party hat's pom-pom, the cocoa's marshmallows and the lighthouse's lamp
+  if(kind==='pompom'){   // a fluffy yellow ball with a few white sparkles
+    g.fillStyle='#F2CD37'; g.beginPath(); for(let i=0;i<=72;i++){ const a=2*Math.PI*i/72, r=206*(.9+.1*Math.abs(Math.cos(a*7))); g.lineTo(R+Math.cos(a)*r,R+Math.sin(a)*r); } g.closePath(); g.fill();
+    g.fillStyle='#FFE45C'; g.beginPath(); g.arc(R-40,R-44,92,0,7); g.fill();
+    g.fillStyle='#FFFFFF'; for(const [x,y,r] of [[-70,-60,16],[56,-80,12],[86,30,14],[-30,70,12],[10,-10,10],[-96,34,9]]){ g.beginPath(); g.moveTo(R+x,R+y-r*2); g.lineTo(R+x+r*.5,R+y-r*.5); g.lineTo(R+x+r*2,R+y); g.lineTo(R+x+r*.5,R+y+r*.5); g.lineTo(R+x,R+y+r*2); g.lineTo(R+x-r*.5,R+y+r*.5); g.lineTo(R+x-r*2,R+y); g.lineTo(R+x-r*.5,R+y-r*.5); g.closePath(); g.fill(); }
+  }
+  if(kind==='cloud'){   // the marshmallow cloud, for its icon in the parts box and the booklet (the piece itself is plain white)
+    g.fillStyle='#F4F4F4'; g.strokeStyle='#A0A5A9'; g.lineWidth=8;
+    const pf=[[150,300,90],[230,250,110],[330,250,110],[400,300,84]]; for(const [x,y,r] of pf){ g.beginPath(); g.arc(x,y,r,0,7); g.stroke(); }
+    g.fillRect(70,300,370,90); g.strokeRect(70,300,370,90); for(const [x,y,r] of pf){ g.beginPath(); g.arc(x,y,r-4,0,7); g.fill(); } g.fillRect(74,300,362,86);
+  }
+  if(kind==='lamp'){   // the lamp: bright yellow glass with a white-hot heart and a gold rim
+    const K=SPECIAL_KINDS.lamp, u=512/Math.max(K.cols,K.rows*1.2), w=K.cols*u, h=K.rows*1.2*u, x0=R-w/2, y0=R-h/2;
+    const gr=g.createRadialGradient(R,y0+h*.58,10,R,y0+h*.58,w*.62); gr.addColorStop(0,'#FFFFFF'); gr.addColorStop(.3,'#FFF6A8'); gr.addColorStop(.75,'#F2CD37'); gr.addColorStop(1,'#E0A400');
+    g.fillStyle=gr; g.fillRect(0,0,512,512);
+    g.strokeStyle='#B8891C'; g.lineWidth=14; g.beginPath(); g.moveTo(x0+10,y0+h); g.lineTo(x0+10,y0+h*.55); g.moveTo(x0+w-10,y0+h); g.lineTo(x0+w-10,y0+h*.55); g.moveTo(R,y0+h); g.lineTo(R,y0+h*.78); g.stroke();
+    g.fillStyle='#B8891C'; g.fillRect(x0,y0+h-22,w,22);
   }
   if(kind==='ring'){   // the planet's ring, for its icon in the parts box and the booklet (the piece itself is plain lavender)
     g.fillStyle='#AC78BA'; g.beginPath(); g.ellipse(R,R,250,46,0,0,7); g.fill(); g.fillStyle='#C9A3D4'; g.beginPath(); g.ellipse(R,R-10,236,20,0,0,7); g.fill();
@@ -3621,6 +3652,12 @@ const SPECIAL_KINDS={
   // star (its own five-pointed shape). Both sit on top of the model, wider than what is under them, so no ledge is added.
   hat:{name:'Top hat',cols:7,rows:3,print:true,shape:'hat',colour:[27,42,52],back:'keep',ledge:false,clear:[[27,42,52],[201,26,9]]},
   star:{name:'Tree star',cols:3,rows:3,shape:'star',colour:[242,205,55],back:'keep',ledge:false,clear:[[242,205,55]]},
+  // 9 Dec 2026 (Steff): the party hat's pom-pom (a round fluffy ball on the hat's tip), the cocoa's marshmallows (a cloud
+  // with puffs, resting on the cocoa) and the lighthouse's lamp (square glass with a domed top, in the lamp room). Each
+  // has its own outline; the drawn piece comes away, so its spot is empty until the piece goes in.
+  pompom:{name:'Pom-pom',cols:3,rows:3,print:true,shape:'pompom',colour:[242,205,55],back:'keep',ledge:false,clear:[[242,205,55]]},
+  cloud:{name:'Marshmallows',cols:7,rows:2,shape:'cloud',colour:[244,244,244],back:'keep',ledge:false,clear:[[244,244,244]]},
+  lamp:{name:'Lighthouse lamp',cols:3,rows:2,print:true,shape:'lamp',colour:[242,205,55],back:'keep',ledge:false,clear:[[242,205,55]]},
   ring:{name:'Planet ring',cols:13,rows:1,shape:'ring',colour:[172,120,186],back:'keep',wide:true,ledge:false,clear:[[172,120,186]]},   // the drawn ring ends come away; the planet's own band stays behind the ring
 };
 const SPECIAL_NAME=Object.fromEntries(Object.entries(SPECIAL_KINDS).map(([k,v])=>[k,v.name])), SP_W=96;
@@ -3669,7 +3706,9 @@ function addSpecial(m){
 // The finishing touch going in: the bong, and the hands spin round to the time it is now
 function specialIn(t){ if(t.sp==='dial'){ sfx.bong&&sfx.bong(); dialSweep(); } else if(t.sp==='brick'){ sfx.star&&sfx.star(3); } else if(t.sp==='fan'){ sfx.fanfare&&sfx.fanfare(); }
   else if(t.sp==='hat'){ sfx.chime&&sfx.chime(); setTimeout(()=>sfx.star&&sfx.star(2),220); } else if(t.sp==='star'){ sfx.star&&sfx.star(3); setTimeout(()=>sfx.star&&sfx.star(3),300); }
-  else if(t.sp==='flame'){ sfx.rumble&&sfx.rumble(); } else if(t.sp==='ring'){ sfx.star&&sfx.star(3); setTimeout(()=>sfx.chime&&sfx.chime(),260); } }
+  else if(t.sp==='flame'){ sfx.rumble&&sfx.rumble(); } else if(t.sp==='ring'){ sfx.star&&sfx.star(3); setTimeout(()=>sfx.chime&&sfx.chime(),260); }
+  else if(t.sp==='pompom'){ sfx.chirp&&sfx.chirp(); setTimeout(()=>sfx.star&&sfx.star(3),160); } else if(t.sp==='cloud'){ sfx.star&&sfx.star(2); setTimeout(()=>sfx.chime&&sfx.chime(),220); }
+  else if(t.sp==='lamp'){ sfx.chime&&sfx.chime(); setTimeout(()=>sfx.star&&sfx.star(3),240); setTimeout(()=>sfx.star&&sfx.star(3),520); } }
 function printMat(kind){
   if(printMats.has(kind)) return printMats.get(kind);
   const t=new THREE.CanvasTexture(printCanvas(kind)); t.encoding=THREE.sRGBEncoding; t.anisotropy=4;
@@ -6584,7 +6623,7 @@ const SAMPLES=[
    x.fillStyle='#F4F4F4'; x.fillRect(30,166,162,8);
    x.fillStyle='#0055BF'; x.rr(4,196,212,20,8);
    return [['front',c]]; }},
- {name:'Striped lighthouse',theme:'Ocean',weekly:'2027-01-11',beat:'The light went out. Finish it before dark.',ws:{size:10},make(){ const [c,x]=sheet(200,240,'#BFE3F5');
+ {name:'Striped lighthouse',theme:'Ocean',   /* the 11 Jan 2027 Weekly is now 'Lighthouse and its lamp' (Steff, 9 Dec 2026); still a Trail level */ws:{size:10},make(){ const [c,x]=sheet(200,240,'#BFE3F5');
    x.poly([[100,8],[66,48],[134,48]],'#C91A09');
    x.fillStyle='#1B2A34'; x.fillRect(70,48,60,8); x.fillRect(70,84,60,8); x.fillRect(72,56,6,28); x.fillRect(122,56,6,28);
    x.fillStyle='#F2CD37'; x.fillRect(78,56,44,28);
@@ -6636,7 +6675,22 @@ const SAMPLES=[
    // piece, last, in its own five-pointed shape. An app without the kind builds a small yellow star from ordinary bricks.
    return studSheet(['......Y......','.....YYY.....','......Y......','.....GGG.....','....GRGGG....','...GGGGUGG...','....GGGGG....','...GGYGGGG...','..GGGGGGRGG..','...GGGGGGG...','..GUGGGGGGG..','.GGGGGRGGGYG.','GGGGGGGGGGGGG','.....TTT.....','.....TTT.....'],
      {Y:'#F2CD37',G:'#237841',R:'#C91A09',U:'#0055BF',T:'#582A12'},'#0B1026'); }},
- {name:'Curled-up pup',theme:'Animals',weekly:'2026-12-28',beat:'A little otter fell asleep on the beach.',ws:{shape:'flat',size:8},make(){ const [c,x]=sheet(240,180,'#ffffff');
+ {name:'Party hat and its pom-pom',theme:'Fantasy',weekly:'2026-12-28',beat:'Happy New Year! Bibi is throwing a party on Brickyard Cove. Build her hat, and pop the pom-pom on top last.',ws:{size:13,shape:'flat',maxColors:6},special:{kind:'pompom',cx:65,cy:18,r:15},make(){
+   // Drawn stud by stud (Steff, 9 Dec 2026: a New Year Weekly). The pom-pom is the special piece, last: a round, fluffy
+   // ball of its own shape on the hat's tip. An app without the kind builds a small yellow block from ordinary bricks.
+   return studSheet(['.....YYY.....','.....YYY.....','.....YYY.....','......P......','.....PPP.....','.....UWU.....','....UUUUU....','....OOOOO....','...PPWPPPP...','...UUUUUWU...','..OOOOOOOOO..','..PPPPWPPPP..','.YYYYYYYYYYY.'],
+     {Y:'#F2CD37',P:'#C870A0',U:'#0055BF',O:'#FE8A18',W:'#F4F4F4'},'#0B1026'); }},
+ {name:'Cocoa and marshmallows',theme:'Food',weekly:'2027-01-04',beat:'A chilly January morning. Make Nora a mug of cocoa, and float the marshmallows on top last.',ws:{size:11,shape:'flat',maxColors:6},special:{kind:'cloud',cx:55,cy:12,r:35},make(){
+   // Drawn stud by stud (Steff, 9 Dec 2026). The marshmallows are the special piece, last: a white cloud with puffs along
+   // the top, resting on the cocoa. An app without the kind builds a white block from ordinary bricks.
+   return studSheet(['..WWWWWWW....','..WWWWWWW....','.RRRRRRRRR...','.RNNNNNNNR...','.RRRRRRRRRRR.','.RWWRWWRRR.R.','.RWWWWWRRR.R.','.RRWWWRRRRRR.','.RRRWRRRRR...','..RRRRRRR....','GGGGGGGGGGGGG'],
+     {W:'#F4F4F4',R:'#C91A09',N:'#582A12',G:'#A0A5A9'},'#BFE3F5'); }},
+ {name:'Lighthouse and its lamp',theme:'Ocean',weekly:'2027-01-11',beat:'The light went out. Build the lighthouse before dark, and light the lamp last.',ws:{size:14,shape:'flat',maxColors:6},special:{kind:'lamp',cx:55,cy:48,r:15},make(){
+   // Drawn stud by stud (Steff, 9 Dec 2026; the old Striped lighthouse had no special piece). The lamp is the special
+   // piece, last: square glass with a domed top, glowing in the lamp room. An app without the kind builds it from yellow bricks.
+   return studSheet(['.....R.....','....RRR....','...KKKKK...','...KYYYK...','...KYYYK...','..KKKKKKK..','...WWWWW...','...RRRRR...','...WWWWW...','...RRRRR...','..WWWKWWW..','..RRRKRRR..','.GGGGGGGGG.','UUUUUUUUUUU'],
+     {R:'#C91A09',K:'#1B2A34',Y:'#F2CD37',W:'#F4F4F4',G:'#6C6E68',U:'#0055BF'},'#BFE3F5'); }},
+ {name:'Curled-up pup',theme:'Animals',hidden:true,   /* planned for 28 Dec 2026, replaced by the Party hat (Steff, 9 Dec 2026) */ws:{shape:'flat',size:8},make(){ const [c,x]=sheet(240,180,'#ffffff');
    x.oval(120,112,98,58,0,'#8B5A2B');
    x.oval(196,130,30,18,-.5,'#8B5A2B'); x.oval(206,140,16,10,-.5,'#D9B98B');
    x.oval(126,120,62,34,0,'#D9B98B');
@@ -6650,7 +6704,7 @@ const SAMPLES=[
    // behind the turkey's head and goes in last (app 1.1.2 on). An app without the kind builds the tail from ordinary bricks.
    return studSheet(['..YYYYYYYY..','.OOYYYYYYOO.','RROOOOOOOORR','RRROBBBBORRR','.RRBKBBKBRR.','..RBBOOBBR..','...BBBRBB...','...BBBRBB...','..BBBBBBBB..','...BBBBBB...','....O..O....','...OO..OO...'],
      {R:'#C91A09',O:'#FE8A18',Y:'#F2CD37',B:'#AA7D55',K:'#1B2A34'}); }},
- {name:'Hot-air balloon',theme:'Vehicles',weekly:'2027-01-04',beat:'Pippa’s new way to travel. Fill it before it floats off.',ws:{shape:'puffed',size:11},make(){ const [c,x]=sheet(200,260,'#BFE3F5');
+ {name:'Hot-air balloon',theme:'Vehicles',   /* planned for 4 Jan 2027, replaced by Cocoa and marshmallows (Steff, 9 Dec 2026); still a Trail level */ws:{shape:'puffed',size:11},make(){ const [c,x]=sheet(200,260,'#BFE3F5');
    x.dot(100,86,78,'#C91A09');
    x.poly([[22,86],[178,86],[128,172],[72,172]],'#C91A09');
    x.fillStyle='#F2CD37'; x.beginPath(); x.ellipse(100,86,30,78,0,0,7); x.fill(); x.poly([[70,86],[130,86],[114,172],[86,172]],'#F2CD37');
@@ -8938,9 +8992,9 @@ const WEEKLY_PLAN={
   '2026-12-07':'Ringed planet',
   '2026-12-14':'Snowman and his hat',
   '2026-12-21':'Christmas tree and its star',
-  '2026-12-28':'Curled-up pup',
-  '2027-01-04':'Hot-air balloon',
-  '2027-01-11':'Striped lighthouse',
+  '2026-12-28':'Party hat and its pom-pom',   // Steff, 9 Dec 2026: a New Year Weekly in place of the Curled-up pup
+  '2027-01-04':'Cocoa and marshmallows',   // Steff, 9 Dec 2026 (in place of the Hot-air balloon)
+  '2027-01-11':'Lighthouse and its lamp',   // Steff, 9 Dec 2026: the lighthouse redrawn with its lamp as the special piece
   '2027-01-18':'Gingerbread house',
 };
 // The app gets each Weekly from bloppit.com (Steff, 8 Nov 2026), so a new Weekly needs no app update. Data only, never

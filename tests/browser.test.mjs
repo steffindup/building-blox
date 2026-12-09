@@ -380,9 +380,9 @@ test('Rotate turns the brick in hand, and the Weekly special piece turns too and
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
-test('the Weekly: the Moon rocket ends on its flame, the Ringed planet on its ring, the snowman on his hat and the tree on its star, each 24 to 48 bricks', { skip: skip() }, async () => {
+test('the Weekly: the Moon rocket ends on its flame, the Ringed planet on its ring, the snowman on his hat, the tree on its star, the party hat on its pom-pom, the cocoa on its marshmallows and the lighthouse on its lamp, each 24 to 48 bricks', { skip: skip() }, async () => {
   const seed = { fn: () => { localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })); } };
-  for (const [week, kind, sx] of [['2026-11-30', 'flame', 3], ['2026-12-07', 'ring', 13], ['2026-12-14', 'hat', 7], ['2026-12-21', 'star', 3]]) {
+  for (const [week, kind, sx] of [['2026-11-30', 'flame', 3], ['2026-12-07', 'ring', 13], ['2026-12-14', 'hat', 7], ['2026-12-21', 'star', 3], ['2026-12-28', 'pompom', 3], ['2027-01-04', 'cloud', 7], ['2027-01-11', 'lamp', 3]]) {
     const t = await open('?nosplash=1&welcome=0&weekly=' + week, { init: seed });
     await t.page.waitForFunction(() => document.getElementById('pvBar') && !document.getElementById('pvBar').hidden, null, { timeout: 30000 });
     await t.page.waitForFunction(() => /Take your time/.test(document.getElementById('status').textContent), null, { timeout: 20000 });   // the Weekly starts at once (no 3-2-1)
