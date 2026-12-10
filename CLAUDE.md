@@ -630,6 +630,9 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   push the release file a second time, which would queue a second submission.
 - **Xcode 27 by April 2027.** Apple's notice on build 230 (ITMS-90725, 18 Nov 2026): from April 2027 uploads must be
   built with the iOS 27 SDK. Done 20 Nov 2026: both iOS workflows pin `xcode: 27.2` ("latest" was landing on overloaded machines).
+- **Dark mode: no fixed pale backgrounds behind text** (10 Dec 2026): the game follows the device's dark mode, where text is
+  white, so a box with a fixed pale colour (`#FDEEF3`, `#FFF6D6`, `#fff`) hid its words. Steff found the ticked builder in
+  Pass the Puzzle's "who takes part" unreadable. Tint from the theme instead: `color-mix(in srgb,var(--c-crew) 14%,var(--page))`.
 - Island cards (`islandTip`) are kept inside the screen and scroll inside themselves if taller than it (15 Nov 2026: on a
   phone Mystery Island's card opened below the bottom edge).
 - Commits: end with the `Co-Authored-By` / `Claude-Session` lines the session gives you; commit as
