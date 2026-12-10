@@ -680,6 +680,26 @@ test('a race against Swoop starts and shows him in the banner on his turn', { sk
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
+test('the parts box stays shut while Swoop builds: no getting bricks ready on his turn (Steff, 10 Dec 2026)', { skip: skip() }, async () => {
+  const t = await open('?nosplash=1&welcome=0');
+  await t.page.evaluate(() => { document.querySelector('[data-go="cpu"]').click(); document.getElementById('qpIsle').click(); }); await t.page.waitForTimeout(400);
+  await t.page.evaluate(() => { document.getElementById('bzEasy').click(); document.getElementById('bzName').value = 'Tester'; document.getElementById('bzCpuGo').click(); });
+  await t.page.waitForSelector('#buildStage .go-gate .go-btn', { timeout: 20000 }); await t.page.waitForTimeout(1500);
+  await t.page.evaluate(() => document.querySelector('#buildStage .go-btn').click()); await t.page.waitForTimeout(4200);
+  await t.page.waitForFunction(() => /Your turn/.test(document.getElementById('turnBanner').textContent), null, { timeout: 15000 });
+  assert.equal(await t.page.evaluate(() => document.getElementById('openBox').disabled), false, 'open on your turn');
+  await t.page.evaluate(() => window.bloppitPlaceRight()); await t.page.waitForTimeout(500);
+  await t.page.evaluate(() => document.getElementById('tbDone').click());
+  await t.page.waitForFunction(() => /Swoop’s turn/.test(document.getElementById('turnBanner').textContent), null, { timeout: 15000 });
+  assert.equal(await t.page.evaluate(() => document.getElementById('openBox').disabled), true, 'shut on his turn');
+  assert.doesNotMatch(await t.text('#turnBanner'), /bricks ready/);
+  await t.page.keyboard.press('p'); await t.page.waitForTimeout(300);
+  assert.equal(await t.page.evaluate(() => document.getElementById('view-box') ? document.getElementById('view-box').hidden !== false : true), true, 'P does not open it either');
+  await t.page.waitForFunction(() => /Your turn/.test(document.getElementById('turnBanner').textContent), null, { timeout: 30000 });
+  assert.equal(await t.page.evaluate(() => document.getElementById('openBox').disabled), false, 'open again on your turn');
+  assert.deepEqual(t.errors, []); await t.ctx.close();
+});
+
 test('share links: a Weekly, a library model, and /p/start', { skip: skip() }, async () => {
   const seeded = { fn: () => localStorage.setItem('bloppit-ev-v1', JSON.stringify({ started: 2, finished: 2, welcome: 1 })) };
   let t = await open('?nosplash=1&p=w-2026-10-12', { init: seeded, at: '2026-10-14T18:00:00Z' });

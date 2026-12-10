@@ -4678,7 +4678,7 @@ function renderHand(){
     $('#handTitle').textContent=done?'All done':'Your hand is empty';
     $('#handNote').textContent=done?(TILES?'Every tile is in place. Your picture is finished!':'Every brick is in place. Turn the model around and enjoy it.'):`Open the parts box and pick up some ${PIECE()}s.`;
   }
-  $('#openBox').disabled=done&&!pieces.length;
+  $('#openBox').disabled=(done&&!pieces.length)||swoopTurn();
 }
 // How to play: the video plays in a dialog. The build page offers it until a player has finished 3 builds.
 const HOW_UNTIL=3;
@@ -5206,6 +5206,7 @@ function setActive(p){
 // White and Light Grey (and other near colours) look alike on screen: warn as soon as the wrong one is in hand
 function lookAlikeWarn(){ if(!held||!model||cur>=model.steps.length) return; const w=wrongBrickMsg(); if(w&&/ needs /.test(w)) setStatus(`${pieceName(held)} in hand. Heads up: ${w}`,'err'); }
 function takeToHand(list){
+  if(swoopTurn()) return;   // Swoop's turn: nothing comes out of the box
   if(list.length) sfx.rattle(list.length);
   for(const p of list) if(!hand.includes(p)){ hand.push(p); p.hand=true; }
   // Hold first a brick this step needs, if any were taken.
@@ -5471,7 +5472,7 @@ function autoPlace(){
   else if(held) setGhost(); else { sel=null; ghostGroup.clear(); }
   updateBuildUI();
 }
-function openBox(){ if(!model) return; if(pass&&pass.role==='look'){ setStatus(pass.who?`Just looking: it’s ${pass.who}’s turn to build.`:'Just looking: build your steps from the crew page.','ok'); return; } if(document.querySelector('#buildStage .turn-gate')){ setStatus('Tap Your turn! first. Then your clock starts and the parts box opens.'); return; } setTab('box'); showBox(); }
+function openBox(){ if(!model) return; if(swoopTurn()){ setStatus(mpTurnText()||'Wait for your turn.','err'); return; } if(pass&&pass.role==='look'){ setStatus(pass.who?`Just looking: it’s ${pass.who}’s turn to build.`:'Just looking: build your steps from the crew page.','ok'); return; } if(document.querySelector('#buildStage .turn-gate')){ setStatus('Tap Your turn! first. Then your clock starts and the parts box opens.'); return; } setTab('box'); showBox(); }
 const cvs=renderer.domElement; let downXY=null, ghostDrag=null;
 // Grab the see-through brick (or the spot under it) and drag it around. This runs before the view-turning
 // controls see the press, so dragging the brick moves the brick instead of turning the view.
@@ -8009,10 +8010,12 @@ const mpCountingDown=()=>!!(mp&&!mp.cpu&&mp.state&&mp.state.mode==='blitz'&&mp.s
 function roomCountdown(){ const me=mp;
   const show=()=>{ if(!mp||mp!==me||!mp.state) return; const s=mp.state, left=Math.ceil((s.turnStart-Date.now()-(mp.skew||0))/1000);
     if(left>0){ mpFlash(String(left)); setStatus(`Get ready… ${left}`); sfx.chirp(); setTimeout(show,Math.max(50,s.turnStart-(mp.skew||0)-Date.now()-(left-1)*1000)); }
-    else { mpFlash('Go!'); sfx.chime(); if(s.turn===mp.me){ haptic('medium'); setStatus('Go! Your clock is running. Place 1, 2 or 3 bricks, then tap Done.','ok'); } else setStatus(`Go! ${s.players[s.turn].name} goes first. Get your bricks ready in the parts box.`); updateMpBar(); } };
+    else { mpFlash('Go!'); sfx.chime(); if(s.turn===mp.me){ haptic('medium'); setStatus('Go! Your clock is running. Place 1, 2 or 3 bricks, then tap Done.','ok'); } else setStatus(mp.cpu?`Go! ${s.players[s.turn].name} goes first. The parts box opens on your turn.`:`Go! ${s.players[s.turn].name} goes first. Get your bricks ready in the parts box.`); updateMpBar(); } };
   setTimeout(show,150); }
 const mpMyTurn=()=>!!(mp&&mp.state&&mp.state.started&&!mp.state.finished&&mp.state.turn===mp.me);
-function mpTurnText(){ const s=mp&&mp.state; if(!s||!s.started) return 'Waiting for the game to start.'; if(s.finished) return 'The model is finished!';
+// Swoop is building: the parts box stays shut until it's your turn (Steff, 10 Dec 2026: no getting bricks ready while he plays)
+function swoopTurn(){ return !!(mp&&mp.cpu&&mp.state&&mp.state.started&&!mp.state.finished&&!mp.state.solo&&mp.state.turn!==mp.me); }
+function mpTurnText(){ const s=mp&&mp.state; if(!s||!s.started) return 'Waiting for the game to start.'; if(s.finished) return 'The model is finished!'; if(swoopTurn()&&!((s.players[mp.me]||{}).n>=s.quota)) return `It’s ${s.players[s.turn].name}’s turn. The parts box opens on your turn.`;
   if(mp.cpu&&s.quota&&(s.players[mp.me]||{}).n>=s.quota) return '';   /* the turn bar already says it (one line, Steff 6 Nov 2026) */ return `It’s ${s.players[s.turn].name}’s turn. Get your bricks ready in the parts box.`; }
 // The race-o-meter (Blitz with two or more players): a lane each, the runner moving along as their bricks go in, the
 // chequered flag at the end, and their clock (only running on their own turns) with misses and hints already added in.
@@ -8140,7 +8143,7 @@ function mpApply(s){
     if(cd){}   // the countdown says what to do
     else if(s.solo){ if(!(mp.cpu&&Date.now()<s.turnStart)) setStatus(s.calm?'Take your time. Place every brick in the right spot.':'Go! Your clock is running. Place every brick as fast as you can.','ok'); }   // during the 3-2-1 the countdown says Go! itself (it said Go! ~3 s early, and placing was refused)
     else if(s.turn===mp.me) setStatus(s.mode==='blitz'?(mpLeft(s)<3?`Your turn! Your clock is running. Place ${mpLeft(s)===1?'your last brick':`up to ${mpLeft(s)} bricks`}.`:'Your turn! Your clock is running. Place 1, 2 or 3 bricks, then tap Done.'):`Your turn! Place ${s.perTurn} brick${s.perTurn>1?'s':''}.`,'ok');
-    else setStatus(`${s.players[s.turn].name}’s turn. Get your next bricks ready in the parts box.`);
+    else setStatus(mp.cpu?`${s.players[s.turn].name}’s turn. The parts box opens on your turn.`:`${s.players[s.turn].name}’s turn. Get your next bricks ready in the parts box.`);
   }
   if(s.started&&!mp.entered){ mp.entered=true; if(tab!=='build'&&tab!=='box') setTab('build'); }
   document.title=(mpMyTurn()?'● Your turn · ':'')+'Bloppit';
@@ -8156,6 +8159,7 @@ function updateMpBar(){
   const done=!model||cur>=model.steps.length;
   const bz=s.mode==='blitz';
   ['hintBtn','autoBtn'].forEach(id=>{ $('#'+id).disabled=done||!mpMyTurn(); });
+  { const st=swoopTurn(); $('#openBox').disabled=st; if(st&&tab==='box') setTab('build'); }   // the parts box shuts while Swoop builds
   $('#autoBtn').hidden=bz; $('#hintBtn').hidden=false;
   if(bz){ $('#hintBtn').textContent=s.calm?'Hint':mp.hintSteps.includes(cur)?'Hint':'Hint (+2s)'; $('#hintBtn').disabled=done||(!mpMyTurn()&&!hintOn); }
   $('#mpBar').classList.toggle('calm',!!s.calm);
@@ -8551,7 +8555,7 @@ function turnBanner(s){
   const bot=s.turn===1, p=s.players[s.turn], left=mpLeft(s), key=bot+'|'+s.turnPlaced+'|'+(s.ff||1);
   el.hidden=false; el.className='turn-banner '+(bot?'cpu':'you');
   if(s.solo){ el.innerHTML=`<span class="tb-av"><i style="background:${escapeHTML(p.color)}"></i></span><span class="tb-txt">Go go go!<small>${p.n||0} of ${s.quota} placed</small></span><b class="clk" data-clk="0">${fmtTime(mpTime(s,0))}</b>`; bannerKey=key; return; }
-  el.innerHTML=bot?`<span class="tb-av">${GULL_HEAD(s.cpuLevel)}</span><span class="tb-txt">${escapeHTML(p.name)}’s turn<small>${(s.players[mp.me]||{}).n>=s.quota?(s.ff>1?`You win! ⏩ Fast-forward ×${s.ff} while he finishes.`:'You’re done! Now he finishes his bricks. Fastest time wins.'):s.turnPlaced?`${s.turnPlaced} placed. Get your next bricks ready!`:'He’s choosing. Get your next bricks ready!'}</small></span><b class="clk" data-clk="1">${fmtTime(mpTime(s,1))}</b>`
+  el.innerHTML=bot?`<span class="tb-av">${GULL_HEAD(s.cpuLevel)}</span><span class="tb-txt">${escapeHTML(p.name)}’s turn<small>${(s.players[mp.me]||{}).n>=s.quota?(s.ff>1?`You win! ⏩ Fast-forward ×${s.ff} while he finishes.`:'You’re done! Now he finishes his bricks. Fastest time wins.'):s.turnPlaced?`${s.turnPlaced} placed. You’re next.`:'He’s choosing. You’re next.'}</small></span><b class="clk" data-clk="1">${fmtTime(mpTime(s,1))}</b>`
     :`<span class="tb-av"><i style="background:${escapeHTML(p.color)}"></i></span><span class="tb-txt">Your turn!<small>${s.turnPlaced?(left>0?`${s.turnPlaced} placed. Place ${left===1?'1 more':`up to ${left} more`}, or tap Done`:'That’s all for this turn'):left<3?`Place up to ${left} (your last ${left===1?'one':'ones'})`:'Place 1, 2 or 3 bricks, then tap Done'}</small></span><b class="clk" data-clk="0">${fmtTime(mpTime(s,0))}</b>${s.turnPlaced>0&&left>0?'<button class="tb-done" id="tbDone" type="button" title="Give the turn to Bloppit">Done ✓</button>':''}`;
   if(bannerKey.split('|')[0]!==String(bot)&&!reduceMotion){ el.classList.add('pop'); if(bannerKey&&bot) sfx.voice('longtail'); }
   bannerKey=key;

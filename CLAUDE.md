@@ -356,6 +356,9 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   repeated the turn row); no Skip button over the build while Swoop finishes (the scoreboard keeps its "Skip to the
   end" once you have won). Still over the bottom edge of the build on a phone: the message and Bloppit on your own
   turn (the camera frames the model above them) and the tool buttons along the top. Put nothing new over the build.
+- **No getting bricks ready on Swoop's turn** (Steff, 10 Dec 2026): in a race against Swoop the parts box is shut while he
+  builds (`swoopTurn()`: the button is disabled, P does nothing, an open box goes back to the build, `takeToHand` refuses);
+  the turn row says "He's choosing. You're next." Races with friends still let you get bricks ready on their turn.
 - **Races against Swoop: an even number of bricks, and longer first races** (Steff, 15 Nov 2026: a first race of 7
   bricks was one turn each and over). Against Swoop the counts are 10 10 10 12 14 14 16 · 12 16 18 18 18 20 22 · 16 18
   26 28 30 · 40 (the Grand Prix). The seven Warm-up races were made bigger (`sizeWas` keeps the old size, so a race won
