@@ -633,6 +633,10 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   pushed at 10:23 am Eastern had no check-run and no email for 70 minutes, then built and submitted in 13 minutes. The
   check-runs appear only once Codemagic picks the push up (their `started_at` is back-dated to the push). Wait; don't
   push the release file a second time, which would queue a second submission.
+- **"Could not find the build matching the uploaded version. Timeout reached"** (10 Dec 2026, release 1.1.16): the upload
+  worked (build 269 showed in TestFlight as Processing) but Apple hadn't listed it within Codemagic's 10-minute
+  find-build wait, so nothing was submitted. The release step now passes `--max-find-build-wait 30`. To retry, push
+  `release.json` again as a commit of its own (it must change; a fresh build is uploaded and submitted); no Chrome needed.
 - **Xcode 27 by April 2027.** Apple's notice on build 230 (ITMS-90725, 18 Nov 2026): from April 2027 uploads must be
   built with the iOS 27 SDK. Done 20 Nov 2026: both iOS workflows pin `xcode: 27.2` ("latest" was landing on overloaded machines).
 - **Dark mode: no fixed pale backgrounds behind text** (10 Dec 2026): the game follows the device's dark mode, where text is
