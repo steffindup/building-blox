@@ -1662,7 +1662,7 @@ body.end-on .the-end{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))
 .is3-views button{font:inherit;font-size:22px;line-height:1;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
 .is3-views .v-mid{display:grid;justify-items:center;gap:3px;min-width:132px;padding:0 6px}.is3-views .v-name{font-weight:800;font-size:14px;white-space:nowrap}
 .is3-views .v-dots{display:flex;gap:4px}.is3-views .v-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.35)}.is3-views .v-dots i.on{background:#fff}
-.is3-say{position:absolute;left:0;top:0;pointer-events:none;padding:6px 12px 7px;border-radius:16px;background:#fff;color:#14202C;font-family:var(--f-display);font-size:16px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2);transform:translate(-50%,-100%);will-change:left,top}
+.is3-say{position:absolute;left:0;top:0;z-index:40;pointer-events:none;padding:6px 12px 7px;border-radius:16px;background:#fff;color:#14202C;font-family:var(--f-display);font-size:16px;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.2);transform:translate(-50%,-100%);will-change:left,top}
 .is3-say::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
 .is3-play{pointer-events:auto;margin-top:auto;display:grid;justify-items:center;gap:0;min-width:220px;max-width:92%;font-size:18px;padding:10px 22px;border-radius:999px;box-shadow:0 5px 0 #8f1f18,0 8px 18px rgba(0,0,0,.25)}
 .is3-chrome.has-alt .is3-views{bottom:138px}
@@ -4705,6 +4705,12 @@ const VID_BASE=APP?'video/':'/video/';
 const FILM_V={"arrival":"03bd218b","blitz-bay-arrival":"571db048","blitz-bay-complete":"f34b1dab","blitz-bay-mid":"dcd8d27d","brainpeak-arrival":"7b824f5e","brainpeak-complete":"9bd45b4f","brainpeak-mid":"7a0a56f0","brickworks-arrival":"f64b3581","brickworks-complete":"c47da25f","brickworks-mid":"0f1fe448","frog-forest-arrival":"2a2d03b9","frog-forest-complete":"ea3c873c","frog-forest-mid":"35730d17","moonstone-feature":"458f0daa","moonstone-into-the-mist":"90f8a2d2","moonstone-the-answering-light":"963ad012","moonstone-the-constellation-cube":"a1ef2aed","moonstone-the-galaxy-ship":"baf21701","moonstone-the-lookout-tower":"a7d008bd","moonstone-the-moon-crystal":"7d2bb79b","moonstone-the-moon-gate":"0f9532da","moonstone-the-moonstone-lighthouse":"127e1069","moonstone-the-new-horizon":"c2f75c5e","moonstone-the-old-map":"24d9def2","moonstone-the-petal-bridge":"9f560cba","sunrise-shores-arrival":"c6498bc7","sunrise-shores-complete":"ddf20679","sunrise-shores-mid":"1b0b56f6"};
 const FILM_STREAM=new Set(['moonstone-feature']);   // too big to ship inside the app: the app plays it from bloppit.com (mobile/scripts/build-www.mjs leaves it out)
 const vidUrl=(file,ext)=>APP&&ext==='mp4'&&FILM_STREAM.has(file)?API_BASE+'/video/'+file+'.mp4?v='+(FILM_V[file]||''):VID_BASE+file+'.'+ext+(APP||!FILM_V[file]?'':'?v='+FILM_V[file]);
+// The Midway films' one line each, at the moment it's about (Steff, 10 Dec 2026)
+const MID_SAY={
+  brainpeak:[{t:12,who:'nora',text:'Up you go! One step at a time, just like a good puzzle.',d:3}],
+  sunrise:[{t:12.2,who:'pippa',text:'Two flags, exactly the same. A perfect mirror!',d:2.8}],
+  blitzbay:[{t:9.5,who:'swoop',text:'Is that me? I’m so fast I’m a blur!',d:5}],
+  brickworks:[{t:5.5,who:'bibi',text:'Ta-da! It’s me! ROAR!',d:3.2}]};
 const FILMS=[
   // say: what a character says over the film, at t seconds ({name} = the player's otter, or "pup" while it has no name)
   {id:'arrival',no:'01',name:'Welcome to Bloppitopia',place:'Home Island',file:'arrival',open:o=>!!o.arrived||worldCount(o)>0,
@@ -4712,7 +4718,7 @@ const FILMS=[
   // at: the island moment that plays it (see isl3Reveal): an island rising from the mist, or an island complete
   {id:'frog-arrival',no:'02',name:'Arrival',place:'Frog Forest',file:'frog-forest-arrival',at:'isle:otterwood',open:o=>isleCount('otterwood',o)>0,hint:'Set off for Frog Forest',
     say:[{t:12,who:'tiny',text:'Welcome to Frog Forest, {name}!'}]},
-  {id:'frog-mid',no:'2½',name:'Midway',place:'Frog Forest',file:'frog-forest-mid',mid:'otterwood',open:o=>filmSeen('frog-mid',o)||(seenGet()||[]).includes('mid:otterwood'),hint:'Keep building on Frog Forest',say:[]},
+  {id:'frog-mid',no:'2½',name:'Midway',place:'Frog Forest',file:'frog-forest-mid',mid:'otterwood',open:o=>filmSeen('frog-mid',o)||(seenGet()||[]).includes('mid:otterwood'),hint:'Keep building on Frog Forest',say:[{t:9.6,who:'tiny',text:'The lily pads are joined! Now I can hop all the way across!',d:4.6}]},
   {id:'frog-complete',no:'03',name:'Complete',place:'Frog Forest',file:'frog-forest-complete',at:'done:otterwood',open:o=>isleComplete('otterwood',o),hint:'Finish every Tiny’s Frog Trail level',
     say:[{t:11,who:'tiny',text:'We did it, {name}!'}]},
   // [arrival no, complete no, island id, place, file, hints, who speaks, when in the arrival film, when in the completion film]
@@ -4724,7 +4730,7 @@ const FILMS=[
       {id:isle+'-arrival',no:a,name:'Arrival',place,file:file+'-arrival',at:'isle:'+isle,open:o=>isleCount(isle,o)>0,hint:ha,   // in My films once the island is found (it may have played on setting off)
        
         say:[{t:ta,who,text:`Welcome to ${place}, {name}!`}]},
-      {id:isle+'-mid',no:a.replace(/^0/,'')+'½',name:'Midway',place,file:file+'-mid',mid:isle,open:o=>filmSeen(isle+'-mid',o)||(seenGet()||[]).includes('mid:'+isle),hint:`Keep building on ${place}`,say:[]},
+      {id:isle+'-mid',no:a.replace(/^0/,'')+'½',name:'Midway',place,file:file+'-mid',mid:isle,open:o=>filmSeen(isle+'-mid',o)||(seenGet()||[]).includes('mid:'+isle),hint:`Keep building on ${place}`,say:MID_SAY[isle]||[]},
       {id:isle+'-complete',no:c,name:'Complete',place,file:file+'-complete',at:'done:'+isle,open:o=>isleComplete(isle,o),hint:hc,
         say:[{t:tc,who,text:'We did it, {name}!'}]}]),
   // Moonstone Isle: one film for each chapter, played when its piece rises (series bible, films 12–22)
@@ -12209,16 +12215,16 @@ function isl3AfterReveal(o){ o=worldStore(); if(ISL3.revealing||ISL3.ending) ret
    Dropped (Steff, 7 Dec 2026: "feels out of place"): every 5th build a friend walked over to Home Island to talk about it. */
 // Mid-island films (Steff, 6 Nov 2026): one every MID_EVERY builds, each followed by its friend's line (written to follow the film)
 const MID_EVERY=15, MID={
-  otterwood:{who:'tiny',line:'Did you see the lanterns? Every level you build lights another one, {pup}.'},
-  blitzbay:{who:'swoop',line:'That was my practice lap. Don’t get comfy, {pup}. I’m only getting faster!'},
-  brickworks:{who:'bibi',line:'The sculpture’s finally orange! Next, I’m painting one of yours. ROAR! (A happy one.)'},
-  brainpeak:{who:'nora',line:'The gear turns now. Every puzzle you solve turns it a little further, {pup}.'},
-  sunrise:{who:'pippa',line:'Both halves matched! You and me, {pup}: best mirror builders on the beach.'}}, MID_ISLES=Object.keys(MID);
+  otterwood:{who:'tiny',lead:'{pup}! Bloppit is helping me down at the pond. Come and see!',line:'Every level you build brings the forest a little closer together, {pup}!'},
+  blitzbay:{who:'swoop',lead:'{pup}! Bloppit is timing my practice lap. Come and watch!',line:'That was my practice lap. Don’t get comfy, {pup}. I’m only getting faster!'},
+  brickworks:{who:'bibi',lead:'{pup}! Bloppit is helping me paint something special. Come and see!',line:'My portrait’s done! Next, I’m painting one of yours!'},
+  brainpeak:{who:'nora',lead:'{pup}! Bloppit is helping me find the path up Brainpeak. Come and see.',line:'Bloppit found the way up! Every puzzle you solve takes us a step higher, {pup}.'},
+  sunrise:{who:'pippa',lead:'{pup}! Bloppit is helping me set up the buoys. Come and see!',line:'Both halves matched! You and me, {pup}: best mirror builders on the beach.'}}, MID_ISLES=Object.keys(MID);
 const BEAT_HALF={otterwood:['tiny','Half the forest is glowing, {pup}! The frogs are singing about you already.'],
   brainpeak:['nora','Halfway up Brainpeak. The view gets clearer with every level, {pup}. So do you.'],
   sunrise:['pippa','Half my puzzles flipped! Flipper Beach has never looked so… symmetrical!'],
   blitzbay:['swoop','Halfway through the races and you’re keeping up with me? Okay, {pup}, I’m impressed.'],
-  brickworks:['bibi','Half my gallery is full of your creations! ROAR! (That was a happy roar.)']};
+  brickworks:['bibi','Half my gallery is full of your creations! ROAR!']};
 const BEAT_LIGHT=['See that, out past the mist? A little lavender light. Funny… it’s never been there before.',
   'There it is again. Two soft blinks, then quiet. Like a heartbeat.',
   'The light’s brighter tonight. I think it’s getting closer… or we are.',
@@ -12254,7 +12260,10 @@ function isl3Beat(o){ const seen=new Set(seenGet()||[]), n=worldCount(o), mark=i
     const M=MID[at], I=ISL3.isles[at], g=grpOf(M.who); mark('mid:'+at); track('beat_mid:'+at);
     const moment=()=>{ if(!ISL3.on) return; run(I.x,I.z,12,()=>{ if(g) isl3Say(g,beatSay(M.line,o),5200); sfx.chime&&sfx.chime(); },5600,false,at); };
     const f=FILMS.find(x=>x.mid===at);
-    if(f&&!filmSeen(f.id,o)){ ISL3.hold=true; isl3Chrome(); isl3Film(f,moment); } else moment();
+    // Steff, 10 Dec 2026: the friend calls you over first (a lead-in line on the island), then the film fades in
+    if(f&&!filmSeen(f.id,o)){ ISL3.hold=true; isl3Chrome();
+      if(M.lead&&g){ isl3FlyTo(I.x,1.2,I.z,12,1300); ISL3.fly.done=()=>{ isl3Say(g,beatSay(M.lead,o),2800); sfx.chime&&sfx.chime(); setTimeout(()=>{ if(ISL3.on) isl3Film(f,moment); else moment(); },3000); }; }
+      else isl3Film(f,moment); } else moment();
     return true; }
   // 1. halfway on an island: once it reaches its middle (any build after, if something else came first)
   for(const [isle,[who,line]] of Object.entries(BEAT_HALF)){ const end=isleEnd(isle), c=isleCount(isle,o), half=Math.ceil(end/2), I=ISL3.isles[isle], g=grpOf(who);

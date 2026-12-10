@@ -2063,7 +2063,7 @@ test('mid-island films: every 15 builds a slot opens, and the next build on an i
   const beat = async (re) => { let got = ''; for (let i = 0; i < 200 && !got; i++) { await t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())); const b = await t.page.evaluate(() => window.bloppitBeat()); if (b.hold && re.test(b.say + ' ' + b.banner)) got = b.say + b.banner; await t.page.waitForTimeout(300); } return got; };
   // build 15, on Frog Forest: its mid moment (Tiny), not the visit that 15 would bring
   await add('t:otter:1:Duck'); await t.page.evaluate(() => { window.bloppitIsland3().playFrom = 'world'; }); await away();   // started from Play next on the whole map
-  assert.ok(await beat(/Did you see the lanterns\?/), 'Tiny’s mid-island line at build 15');
+  assert.ok(await beat(/brings the forest a little closer together/), 'Tiny’s mid-island line at build 15');
   await t.page.waitForFunction(() => !window.bloppitBeat().hold, null, { timeout: 20000 }); await t.page.waitForTimeout(1500);
   assert.equal(await t.page.evaluate(() => window.bloppitIsland3().viewI), 0, 'back to the whole of Bloppitopia, where the build began (Steff, 10 Dec 2026; it used to stay on Frog Forest)');
   // build 16: no friend visit follows (dropped, Steff, 7 Dec 2026)
@@ -2144,11 +2144,13 @@ test('mid-island films with films on: build 15 on Frog Forest plays its Midway f
     const g = JSON.parse(localStorage.getItem('building-blox-game-v1')); g.best[1] = 3; localStorage.setItem('building-blox-game-v1', JSON.stringify(g)); });
   await t.page.evaluate(() => document.getElementById('tab-game').click()); await t.page.waitForTimeout(500);
   await t.page.evaluate(() => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); document.getElementById('tab-island').click(); });
+  // Tiny calls you over first (10 Dec 2026), then the film
+  await t.page.waitForFunction(() => /Bloppit is helping me down at the pond/.test(window.bloppitBeat().say), null, { timeout: 30000, polling: 100 });
   await t.page.waitForFunction(() => window.bloppitFilmOn() === 'frog-mid', null, { timeout: 30000, polling: 200 });
   assert.match(await t.page.evaluate(() => document.querySelector('.is3-film video').src), /\/video\/frog-forest-mid\.mp4(\?v=\w+)?$/);
   await t.page.waitForFunction(() => document.querySelector('.is3-film video').currentTime > .3, null, { timeout: 15000 });
   await t.page.evaluate(() => document.querySelector('.is3-film .cn-skip').click());
-  let said = ''; for (let i = 0; i < 60 && !said; i++) { const b = await t.page.evaluate(() => window.bloppitBeat()); if (/Did you see the lanterns\?/.test(b.say)) said = b.say; await t.page.waitForTimeout(300); }
+  let said = ''; for (let i = 0; i < 60 && !said; i++) { const b = await t.page.evaluate(() => window.bloppitBeat()); if (/brings the forest a little closer together/.test(b.say)) said = b.say; await t.page.waitForTimeout(300); }
   assert.ok(said, 'Tiny’s line follows the film');
   assert.ok((await t.page.evaluate(() => JSON.parse(localStorage.getItem('bloppit-world-v1')).films)).includes('frog-mid'), 'the Midway film is in My films');
   assert.deepEqual(t.errors, []); await t.ctx.close();

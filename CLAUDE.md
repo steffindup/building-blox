@@ -402,6 +402,11 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   After the mid-island film and its friend's line the camera goes back to where the build began (Steff, 10 Dec 2026):
   Bloppitopia's whole map after Play next there, the island after that island's own Play (`ISL3.playFrom`, read once in
   `isl3Beat`); it used to stay on the island every time.
+- **Midway films are framed by their friend (Steff, 10 Dec 2026):** the friend calls you over on the island first ("{pup}!
+  Bloppit is helping me down at the pond. Come and see!", `MID[isle].lead`, about 3 s), the film fades in, the friend says
+  one line at its key moment (`MID_SAY`, shown like the arrival films' lines), then the closing line (`MID[isle].line`,
+  rewritten the same day to match what each film shows). Friends' speech bubbles on the island sit above the HUD
+  (`.is3-say` z-index), or the Customise button covered them.
 - **Camera flights ignore the current view's zoom limits** (7 Dec 2026): `isl3FlyTo` widens `minDistance`/`maxDistance`
   to fit its distance and `isl3FlyHome` puts the whole map's back. Before, once the whole map had been chosen (its
   limit keeps you at 55% of its distance), every after-build reveal flew to the new piece and sprang straight back out,
