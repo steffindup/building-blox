@@ -344,8 +344,10 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   shown it. They stay reachable: a button on the Blitz page's Race Swoop card, on the Blitz Bay race card, and on
   Pippa's page. `?intros=0` switches them off (the browser tests add it; a test about a guide passes `intros=1`).
   No recorded video: Steff said the picture guide is fine (15 Nov 2026).
-- **Pippa's words** (`PIPPA_SAYS`): short, in her voice, the thing to do first: "Watch me!", "Copy me! Do what I just
-  did, on your side of the mirror line." The mirror line is a solid blue strip with posts and a rail, the table says
+- **Pippa's words** (`PIPPA_SAYS`): short, the thing to do first. Pippa says "Watch me!" while she builds; Bloppit
+  coaches your turn, only for the first 2 rounds of a mirror puzzle (Steff, 10 Dec 2026; it used to be Pippa's "Copy me!"
+  every round): "Copy Pippa! Do what she just did, on your side of the mirror line." From round 3 a short "Your turn:
+  mirror Pippa's bricks." (`copyRound`, `copySays`). The mirror line is a solid blue strip with posts and a rail, the table says
   PIPPA on her side and YOU on yours, and her bricks still to copy glow yellow on the table (`mirrorGlowSync`), not
   only in the booklet.
 - **Never block the build screen** (Steff, 15 Nov 2026, said twice: "don't ever block the build screen"). The turn row
@@ -398,6 +400,9 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   so the piece appeared while the camera showed all of Bloppitopia. `.is3-views[hidden]` needs its own `display:none`
   (its `display:flex` beat the attribute, so the view swiper showed through reveals).
 - **My films**: an island's arrival film is listed once the island is found, even if it played on setting off.
+- **Decorate has no Moonstone Isle set** (Steff, 10 Dec 2026): the Moon lamp and Star crystal carry `gone:1` in `DECOR`,
+  so they're not on sale, not given as a Weekly gift and not counted in "Decorations x of y"; one already bought stays on
+  its island.
 - **Play now on an island's page (Steff, 24 Nov 2026):** under the character banner of Tiny's and Nora's Trails, Pippa's
   puzzles, Blitz with Swoop and Build Anything, a red "Play now" starts that island's next build, the same one its Play
   button in Bloppitopia starts (`heroPlaySync`, `HERO_ISLE`, `isleNext`). Hidden when nothing is ready (Pippa's next

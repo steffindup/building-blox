@@ -9406,10 +9406,10 @@ var DECOR=[{id:'flag',name:'Flag',cost:8},{id:'campfire',name:'Campfire',cost:8}
   {id:'umbrella',name:'Beach umbrella',cost:20,isle:'sunrise'},{id:'icecart',name:'Ice-cream cart',cost:40,isle:'sunrise'},
   {id:'finish',name:'Finish line',cost:40,isle:'blitzbay'},{id:'podium',name:'Winners’ podium',cost:60,isle:'blitzbay'},
   {id:'easel',name:'Paint easel',cost:25,isle:'brickworks'},{id:'bigbrick',name:'Giant brick',cost:50,isle:'brickworks'},
-  {id:'moonlamp',name:'Moon lamp',cost:40,isle:'moonstone'},{id:'crystal',name:'Star crystal',cost:60,isle:'moonstone'},
+  {id:'moonlamp',name:'Moon lamp',cost:40,isle:'moonstone',gone:1},{id:'crystal',name:'Star crystal',cost:60,isle:'moonstone',gone:1},   // gone: out of Decorate (Steff, 10 Dec 2026); one already bought stays on its island
   {id:'rainbow',name:'Rainbow',cost:90,tier:'show'},{id:'balloon',name:'Hot-air balloon',cost:100,tier:'show'},{id:'pirateship',name:'Pirate ship',cost:125,tier:'show',water:1}];
 // An island's set opens once that island is found
-const decorOpen=(d,o)=>!d.isle||(()=>{ try{ return isleCount(d.isle,o)>0; }catch(e){ return false; } })();
+const decorOpen=(d,o)=>!d.gone&&(!d.isle||(()=>{ try{ return isleCount(d.isle,o)>0; }catch(e){ return false; } })());
 function worldStore(){ try{ const o=JSON.parse(localStorage.getItem(pkey(WORLD_KEY))); if(o&&o.builds&&typeof o.builds==='object'){ for(const k of ['log','decor','free']) if(!Array.isArray(o[k])) o[k]=[]; if(typeof o.xp!=='number') o.xp=0; if(typeof o.bonus!=='number') o.bonus=0; seaMigrateW(o); return o; } }catch(e){} return {xp:0,bonus:0,builds:{},log:[],decor:[],free:[],pupName:-1,pupColor:-1}; }
 // Join two world records (same rules as the server): best stars per model, higher XP, decorations and the name kept.
 function worldMerge(a,b){
@@ -9939,7 +9939,7 @@ function islandInfo(id,o){
       const nx=ISLAND_STAGES[st+1];
       if(arg==='beach'&&ISL3.ok){ const hp=HOME_PIECES.filter(x=>!x.hide&&x.id!=='pick'), nx=hp.find(x=>x.at>n); return {title:'Home Island',hint:pupName(o)?`${pupName(o)}’s home`:'Your home',rows:[['Builds finished',String(n)],['Models standing',`${shown.list.length} of ${shown.cap} stands`],['Islands discovered',`${islandsOpen(o).length} of 5`],['Next',nx?`${nx.name} at ${nx.at} builds`:'Everything on Home Island is built']],chips:hp.map(x=>[x.name,n>=x.at]),actions:n?[{label:'✨ Decorate',fn:()=>$('#isDecor').click()}]:[]}; }
       if(arg==='beach') return {title:'Bloppitopia',hint:`Level ${st} of ${ISLAND_STAGES.length-1}: ${ISLAND_STAGES[st].name}`,
-        rows:[['Level',`${st} of ${ISLAND_STAGES.length-1}: ${ISLAND_STAGES[st].name}`],['Builds finished',String(n)],['Models standing',`${shown.list.length} of ${shown.cap} stands`],['Decorations',`${decorOut(o).length} of ${DECOR.length}`],['Next',nx?`The ${nx.name.toLowerCase()} at ${nx.at} builds`:'Everything is built']],
+        rows:[['Level',`${st} of ${ISLAND_STAGES.length-1}: ${ISLAND_STAGES[st].name}`],['Builds finished',String(n)],['Models standing',`${shown.list.length} of ${shown.cap} stands`],['Decorations',`${decorOut(o).length} of ${DECOR.filter(x=>!x.gone).length}`],['Next',nx?`The ${nx.name.toLowerCase()} at ${nx.at} builds`:'Everything is built']],
         bar:nx?bar(ISLAND_STAGES[st].at,nx.at):null, actions:n?[{label:'✨ Decorate',fn:()=>$('#isDecor').click()}]:[]};
       if(arg==='meadow') return {...place(3,'The meadow','Where the village grows'),title:'The meadow',hint:n>=10?'The village stands here':'The village grows here at 10 builds'};
       if(arg==='sea') return {title:'The sea',hint:'Six islands around Home Island: tap one',rows:destinations().map(d=>[d.n?d.name:ISLES[d.id].mystery?'Mystery Island':d.name,d.n?(d.st===3?`${d.milestone} ✓`:`${isleProg(d.id,d.n,d.total)}${d.next?` · next: ${d.next}`:''}`):ISLES[d.id].mystery?mysteryHint():`In the mist · play ${ISLES[d.id].game} to find it`])};
@@ -12669,7 +12669,7 @@ function renderDecorShop(){
   $('#isStars').innerHTML=`You have ${gbIc()} ${gbN(left)}.`;
   const card=d=>{ const owned=o.decor.includes(d.id), away=owned&&isAway(o,'decor:'+d.id), open=decorOpen(d,o); let iname=''; try{ iname=ISLES[d.isle].name; }catch(e){}
     return `<button type="button" data-decor="${d.id}"${away?' data-owned="1" data-back="1"':owned?' data-owned="1" disabled':!open?' data-locked="1" disabled':left<d.cost?' disabled':''}><svg viewBox="-64 -136 128 148">${decorSVG(d.id,0,d.id==='kite'?-110:d.id==='balloon'?-20:6)}</svg>${d.name}<span class="cost">${away?'Put away · tap to put it back':owned?((o.free||[]).includes(d.id)?'From Bibi’s Weekly Bloppit':'On your island'):!open?`🔒 Find ${escapeHTML(iname)}`:`Buy · ${gbIc()} ${d.cost}`}</span></button>`; };
-  const groups=[['Little touches',d=>!d.tier&&!d.isle],['Bigger builds',d=>d.tier==='mid'],...['otterwood','brainpeak','sunrise','blitzbay','brickworks','moonstone'].map(id=>{ let nm=id; try{ nm=ISLES[id].name; }catch(e){} return [`From ${nm}`,d=>d.isle===id]; }),['Showpieces',d=>d.tier==='show']];
+  const groups=[['Little touches',d=>!d.tier&&!d.isle],['Bigger builds',d=>d.tier==='mid'],...['otterwood','brainpeak','sunrise','blitzbay','brickworks'].map(id=>{ let nm=id; try{ nm=ISLES[id].name; }catch(e){} return [`From ${nm}`,d=>d.isle===id]; }),['Showpieces',d=>d.tier==='show']];
   $('#decorGrid').innerHTML=groups.map(([t,f])=>{ const L=DECOR.filter(f); if(!L.length) return ''; const has=L.filter(d=>o.decor.includes(d.id)).length; return `<h3 class="dg-h">${t}<small>${has} of ${L.length}</small></h3>${L.map(card).join('')}`; }).join('');
 }
 $('#decorGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-decor]'); if(!b||b.disabled) return;
