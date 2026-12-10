@@ -397,6 +397,9 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   up to 8 times, `BEAT_LIGHT`) stays until the child taps the red "‹ Back" where Play next sits (`.is3-back`,
   `ISL3.beatEnd`; leaving the island ends it too); it used to go after about 6 seconds. The halfway and mid-island
   moments still time out by themselves.
+  After the mid-island film and its friend's line the camera goes back to where the build began (Steff, 10 Dec 2026):
+  Bloppitopia's whole map after Play next there, the island after that island's own Play (`ISL3.playFrom`, read once in
+  `isl3Beat`); it used to stay on the island every time.
 - **Camera flights ignore the current view's zoom limits** (7 Dec 2026): `isl3FlyTo` widens `minDistance`/`maxDistance`
   to fit its distance and `isl3FlyHome` puts the whole map's back. Before, once the whole map had been chosen (its
   limit keeps you at 55% of its distance), every after-build reveal flew to the new piece and sprang straight back out,

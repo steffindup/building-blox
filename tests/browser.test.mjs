@@ -2046,7 +2046,7 @@ test('lufu in 3D (approved v2): eight clips, its own controller; a feeling plays
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
-test('mid-island films: every 15 builds a slot opens, and the next build on an island that has not had its mid film plays it (here the in-game moment, as films are off), then its friend speaks and the camera stays on that island; no friend visit after it', { skip: skip() }, async () => {
+test('mid-island films: every 15 builds a slot opens, and the next build on an island that has not had its mid film plays it (here the in-game moment, as films are off), then its friend speaks and the camera goes back to where the build began (Bloppitopia here); no friend visit after it', { skip: skip() }, async () => {
   const seed = { fn: () => { if (localStorage.getItem('bloppit-world-v1')) return; const builds = {}, log = [];
     for (let i = 0; i < 13; i++) { const k = `m:Model${i}:10`; builds[k] = { n: 10, s: 2, t: 1e12 + i, c: 1, k: 'quick' }; log.push(k); }
     builds['t:otter:0:Heart'] = { n: 10, s: 3, t: 1e12 + 20, c: 1, k: 'trail' }; log.push('t:otter:0:Heart');
@@ -2062,10 +2062,10 @@ test('mid-island films: every 15 builds a slot opens, and the next build on an i
   const away = async () => { await t.page.evaluate(() => document.getElementById('tab-game').click()); await t.page.waitForTimeout(500); await t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())); await t.page.evaluate(() => document.getElementById('tab-island').click()); };
   const beat = async (re) => { let got = ''; for (let i = 0; i < 200 && !got; i++) { await t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close())); const b = await t.page.evaluate(() => window.bloppitBeat()); if (b.hold && re.test(b.say + ' ' + b.banner)) got = b.say + b.banner; await t.page.waitForTimeout(300); } return got; };
   // build 15, on Frog Forest: its mid moment (Tiny), not the visit that 15 would bring
-  await add('t:otter:1:Duck'); await away();
+  await add('t:otter:1:Duck'); await t.page.evaluate(() => { window.bloppitIsland3().playFrom = 'world'; }); await away();   // started from Play next on the whole map
   assert.ok(await beat(/Did you see the lanterns\?/), 'Tiny’s mid-island line at build 15');
   await t.page.waitForFunction(() => !window.bloppitBeat().hold, null, { timeout: 20000 }); await t.page.waitForTimeout(1500);
-  assert.match(await t.page.evaluate(() => document.querySelector('.is3-view-name, #isWorld .is3-play')?.textContent || ''), /Frog|Trail/, 'the camera stays on Frog Forest, its next level offered');
+  assert.equal(await t.page.evaluate(() => window.bloppitIsland3().viewI), 0, 'back to the whole of Bloppitopia, where the build began (Steff, 10 Dec 2026; it used to stay on Frog Forest)');
   // build 16: no friend visit follows (dropped, Steff, 7 Dec 2026)
   await add('m:Robot:10'); await away();
   let talk = ''; for (let i = 0; i < 25; i++) { const b = await t.page.evaluate(() => window.bloppitBeat()); if (/robot/i.test(b.say + b.banner)) talk = b.say + b.banner; await t.page.waitForTimeout(300); }

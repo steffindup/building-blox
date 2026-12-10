@@ -12155,6 +12155,7 @@ function isl3Chrome(){ const box=ISL3.box; if(!box) return; let c=box.querySelec
       if(a==='world'){ isl3GoView(0); sfx.swoosh(-1); return; }
       if(a==='sail'){ track('play_next:sail'); realmGo('lufu'); return; }
       if(a==='lufu'){ track('lufu_build'); pickPuzzle('quick','top'); return; }
+      ISL3.playFrom=a==='isle'?isle:'world';   // where this build started: a story moment afterwards goes back there
       if(a==='isle'){ const n=isleNext(isle); track('play_next:isle:'+isle); if(n){ nextMark(n.kind); n.go(); } else isleAnyway(isle); return; }
       const n=nextBuild(); track('play_next:island'); if(n) n.go(); else homeGo('quick'); };
     c.querySelector('.is3-alt').onclick=()=>{ const isle=c.querySelector('.is3-alt').dataset.isle; track('play_anyway:'+isle); isleAnyway(isle); };
@@ -12233,13 +12234,15 @@ function beatIsle(k,o){ const p=k.split(':'), b=(o.builds||{})[k]||{};
   return 'home'; }
 function beatSay(t,o,b){ return t.replace(/\{pup\}/g,pupName(o)||'little one').replace(/\{b\}/g,b||'build'); }
 function isl3Beat(o){ const seen=new Set(seenGet()||[]), n=worldCount(o), mark=id=>{ const s=seenGet()||[]; s.push(id); seenSet(s); };
+  const from=ISL3.playFrom; ISL3.playFrom=null;   // Steff, 10 Dec 2026: after the mid-island film, back to Bloppitopia if the build began there
   const grpOf=id=>id==='swoop'?ISL3.longtail:(ISL3.cast[id]||{}).g;
-  // stay: the camera stays on that island afterwards (its Play button offers its next step), instead of flying home
+  // stay: the camera stays on that island afterwards (its Play button offers its next step), instead of flying home,
+  // but only when the build was started from that island's own Play button; from Play next on the whole map it flies home
   // ms 0: wait for the child to tap Back (the button sits where Play next does)
   const run=(x,z,d,say,ms,night,stay)=>{ ISL3.hold=true; isl3Chrome(); if(night){ ISL3.hourOverride=21.5; isl3Tod(true); }
     const end=()=>{ ISL3.beatEnd=null; clearTimeout(ISL3.beatT); const bk=ISL3.box&&ISL3.box.querySelector('.is3-back'); if(bk) bk.hidden=true;
       isl3Banner(''); if(night){ ISL3.hourOverride=null; isl3Tod(true); }
-      ISL3.hold=false; const vi=stay?isl3ViewOf('isle:'+stay):-1; if(vi>=0) isl3GoView(vi,900); else isl3FlyHome(1200);
+      ISL3.hold=false; const vi=stay&&from===stay?isl3ViewOf('isle:'+stay):-1; if(vi>=0) isl3GoView(vi,900); else isl3FlyHome(1200);
       isl3Chrome(); setTimeout(()=>isl3AfterReveal(worldStore()),900); };
     isl3FlyTo(x,1.2,z,d,1300); ISL3.fly.done=()=>{ say(); clearTimeout(ISL3.beatT);
       if(ms) ISL3.beatT=setTimeout(end,ms);
