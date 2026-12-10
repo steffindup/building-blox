@@ -5424,17 +5424,22 @@ function placeBrick(t,ax,az){
 }
 // Pippa's half of a mirror build: she places her bricks herself (free, never a hint), then it's your turn to reflect them
 let pippaT=null, pippaBusy=false;
-// What Pippa says (Steff, 15 Nov 2026: the instructions felt lacking; say "copy me", "do what I just did"). Short, hers,
-// and the thing to do comes first, so it still reads when a phone folds the message to one line.
+// What Pippa says while she builds; Bloppit coaches your copy turns (Steff, 10 Dec 2026: the "copy" line comes from
+// Bloppit, "Copy Pippa…", and only for the first 2 rounds of a mirror puzzle; after that a short "your turn" line).
+// The thing to do comes first, so it still reads when a phone folds the message to one line.
 const PIPPA_SAYS={watch:'🐧 Pippa: “Watch me! I’m building my side.”',
-  copy:'🐧 Pippa: “Copy me! Do what I just did, on your side of the mirror line.”',
-  copyPaint:'🐧 Pippa: “Copy me, in any colours you like!” Do what she just did, on your side of the mirror line. Pick a colour under your brick.'};
+  copy:'🦦 Bloppit: “Copy Pippa! Do what she just did, on your side of the mirror line.”',
+  copyPaint:'🦦 Bloppit: “Copy Pippa, in any colours you like!” Do what she just did, on your side of the mirror line. Pick a colour under your brick.',
+  turn:'Your turn: mirror Pippa’s bricks.',
+  turnPaint:'Your turn: mirror Pippa’s bricks, any colours.'};
+// Which copy round this is (1 = your first turn after Pippa), counted over the puzzle's kid steps up to the current one
+function copyRound(){ if(!model||!model.steps) return 0; let n=0; for(let i=0;i<=cur&&i<model.steps.length;i++) if(model.steps[i].kid) n++; return n; }
+function copySays(ahead){ const early=copyRound()+(ahead?1:0)<=2; return model&&model.paint?(early?PIPPA_SAYS.copyPaint:PIPPA_SAYS.turnPaint):(early?PIPPA_SAYS.copy:PIPPA_SAYS.turn); }
 function pippaTurn(){
   if(model&&model.mirror&&!mp&&cur===0&&placedN===0&&introDue('pippa')){ introShow('pippa',()=>pippaTurn()); return; }   // the first mirror puzzle: how it works, before she starts
   if($('#introDlg').open) return;
   mirrorGlowSync();
-  if(model&&model.paint&&!mp&&model.steps[cur]&&model.steps[cur].kid) setStatus(`${PIPPA_SAYS.copyPaint}${held?'':' Open the parts box.'}`,'ok');
-  else if(model&&model.mirror&&!mp&&model.steps[cur]&&model.steps[cur].kid) setStatus(`${PIPPA_SAYS.copy}${held?'':' Open the parts box.'}`,'ok');
+  if(model&&(model.paint||model.mirror)&&!mp&&model.steps[cur]&&model.steps[cur].kid) setStatus(`${copySays()}${held?'':' Open the parts box.'}`,'ok');
   if(pippaT||!model||!model.mirror||mp||cur>=model.steps.length||!model.steps[cur].pippa) return;
   const go=()=>{ pippaT=null; if(!model||!model.mirror||cur>=model.steps.length||!model.steps[cur].pippa||tab==='create') return; if(busy){ pippaT=setTimeout(go,180); return; }
     const s=model.steps[cur], t=s.bricks.find(b=>!placed.has(b)); if(!t) return;
@@ -5442,8 +5447,7 @@ function pippaTurn(){
     sel={sx:t.sx,sz:t.sz,c:t.c,sp:t.sp,h:t.h,print:t.print}; lastAnchor={ax:t.x,az:t.z,px:t.x+t.sx/2,pz:t.z+t.sz/2};
     autoBusy=true; pippaBusy=true; try{ tryPlace(); } finally{ autoBusy=false; pippaBusy=false; }
     lastAnchor=prevA; if(prev&&hand.includes(prev)){ held=prev; sel=prevSel; setGhost(); } else if(prevSel&&held){ sel=prevSel; setGhost(); } else { sel=null; ghostGroup.clear(); }
-    if(s.bricks.every(b=>placed.has(b))&&model.paint) setStatus(`${PIPPA_SAYS.copyPaint} Open the parts box.`,'ok');
-    else if(s.bricks.every(b=>placed.has(b))) setStatus(`${PIPPA_SAYS.copy} Open the parts box.`,'ok');
+    if(s.bricks.every(b=>placed.has(b))) setStatus(`${copySays(true)} Open the parts box.`,'ok');   // Pippa's done: the next (kid) round is the one to count
     else pippaT=setTimeout(go,reduceMotion?60:280);
     updateBuildUI(); };
   setStatus(PIPPA_SAYS.watch); pippaT=setTimeout(go,reduceMotion?100:500); }
