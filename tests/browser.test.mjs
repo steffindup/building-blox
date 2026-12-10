@@ -2772,7 +2772,7 @@ test('How Blitz works: offered before a player’s first race against Swoop, the
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
-test('How mirror puzzles work: before Pippa’s first brick of a player’s first mirror puzzle; then Pippa says “Watch me”, “Copy me”, and her bricks to copy glow on the table (15 Nov 2026)', { skip: skip() }, async () => {
+test('How mirror puzzles work: before Pippa’s first brick of a player’s first mirror puzzle; then Pippa says “Watch me”, Bloppit says “Copy Pippa” (10 Dec 2026), and her bricks to copy glow on the table (15 Nov 2026)', { skip: skip() }, async () => {
   const t = await open('?nosplash=1&welcome=0&intros=1');
   await t.page.evaluate(() => window.bloppitLevel('sea', 1));
   await t.page.waitForFunction(() => document.getElementById('introDlg').open, null, { timeout: 8000 });
@@ -2781,7 +2781,7 @@ test('How mirror puzzles work: before Pippa’s first brick of a player’s firs
   await t.page.evaluate(() => document.getElementById('inGo').click());
   await t.page.waitForFunction(() => /Watch me/.test(document.getElementById('status').textContent), null, { timeout: 5000 });
   await t.page.waitForFunction(() => { const m = window.bloppitMirror(); return m.steps[m.cur] === 'K'; }, null, { timeout: 30000 });
-  await t.page.waitForFunction(() => /Copy me! Do what I just did, on your side of the mirror line/.test(document.getElementById('status').textContent), null, { timeout: 5000 });
+  await t.page.waitForFunction(() => /Bloppit: “Copy Pippa! Do what she just did, on your side of the mirror line/.test(document.getElementById('status').textContent), null, { timeout: 5000 });
   const g0 = await t.page.evaluate(() => window.bloppitMirrorGlow()); assert.ok(g0 > 0, 'her bricks to copy glow on the table');
   // copy them all: the glow goes brick by brick, and she builds again
   for (let i = 0; i < 12 && await t.page.evaluate(() => { const m = window.bloppitMirror(); return m.steps[m.cur] === 'K'; }); i++) { const before = await t.page.evaluate(() => window.bloppitMirrorGlow());
