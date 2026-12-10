@@ -94,6 +94,10 @@ the **Weekly** (see below) is fetched from the site by app 1.1.1 and later (not 
   every posted video, newest first, wide to watch and wide/upright to download (`files/`). Add a video only after it
   has been posted (nothing early), with a poster `.jpg`; the launch and How to Play videos are reused from `press/video/`
   and `video/`. Never a lufu film or anything beyond Moonstone's mist (launch rule).
+  **Keep it current (Steff, 10 Dec 2026):** it had stopped at 18 Nov until five posted videos were added on 10 Dec. Add each
+  video the day after it posts (copy the wide and upright files from its `marketing/` folder to `files/`, a 1280x720 poster
+  of the finished model, a card with date, length and one line); the scheduled check-ins do it weekly. Once there are
+  many, keep the newest few on top and fold older ones into a "More videos" list.
 - `netlify.toml`: redirects (`/build` → `/game/`, `/join/CODE`, `/p/CODE` share links, `/go/CHANNEL`), headers.
 
 ## Map of `public/game/index.html`
