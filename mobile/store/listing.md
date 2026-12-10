@@ -56,8 +56,8 @@ YOUR WORLD: BLOPPITOPIA
 • Home Island grows with every build: a cottage, a garden, a workshop, a museum of your best models, then a lively village
 • Five islands rise from the mist as you play: Frog Forest (Tiny’s Frog Trail), Brainpeak (Nora’s Brain Trail), Flipper Beach (15 of Pippa’s mirror puzzles), Blitz Bay (20 races against Swoop) and Brickyard Cove (your own creations and Bibi’s Weekly Bloppit)
 • A friend on every island: Tiny the tree frog, Nora the night heron, Pippa the penguin, Swoop the longtail and Bibi the lion cub
-• A story with an ending: finish all five islands and the mystery opens, ten chapters on Moonstone Isle and someone small waiting to be found; then the Galaxy Ship sails for a new world, where Chapter 2 is being built
-• A short film for the big moments: arriving on each island, halfway, finishing it, and every Moonstone chapter. Watch them again in My films
+• A story with an ending: finish all five islands and the mystery opens, ten parts on Moonstone Isle and someone small waiting to be found; then the Galaxy Ship sails for a new world, where Chapter 2 is being built
+• A short film for the big moments: arriving on each island, halfway, finishing it, and every Moonstone part. Watch them again in My films
 • Your otter grows with you, Pup, Splash, Legend, and earns outfits; you pick the colours
 • Galaxy Blocks, earned with every star, buy decorations. Nothing is ever for sale, and nothing is ever lost
 

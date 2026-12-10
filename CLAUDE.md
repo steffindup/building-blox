@@ -263,8 +263,10 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   (the 7 Nov 2026 consistency sweep; Steff confirmed 9 Nov). lufu is always lowercase. Species are lowercase ("Swoop
   the longtail", "Nora the night heron"); names keep capitals. "Nora's Brain Trail", never "The Nora's". Growing counts
   are "60+" (library models), never an exact count. Galaxy Blocks are a 2-stud stackable block in galaxy colours, never
-  "gold bricks". Title Case for chapters, characters and tile names ("Moonstone Isle,
-  Chapter 5: The Moon Gate"). "Crew" (not Tribe). "Player Unique ID" for the anonymous server identity; bringing a
+  "gold bricks". Title Case for parts, characters and tile names ("Moonstone Isle,
+  Part 5: The Moon Gate"). **"Chapter" is only the big story** (Steff, 10 Dec 2026): Chapter 1 is Bloppitopia, finishing with
+  Moonstone Isle's ten **Parts** ("Part 1: The Rowboat" … "Part 10: The Galaxy Ship"); Chapter 2 is lufu's world.
+  Moonstone's builds were called chapters until then, which clashed ("Moonstone Isle, Chapter 2" vs "Chapter 2"). "Crew" (not Tribe). "Player Unique ID" for the anonymous server identity; bringing a
   player to another device is a **link** (both devices play as the same player), not a transfer or copy.
 - **Brand look**: the three bricks are World = yellow #F4BC22 with dark text #142022, of = white with blue #0369BD text,
   Bricks = red #D62F2A. Brand blue #0369BD; wordmark and headings in Lilita One. "World of Bricks" shows only on the

@@ -4728,21 +4728,21 @@ const FILMS=[
       {id:isle+'-complete',no:c,name:'Complete',place,file:file+'-complete',at:'done:'+isle,open:o=>isleComplete(isle,o),hint:hc,
         say:[{t:tc,who,text:'We did it, {name}!'}]}]),
   // Moonstone Isle: one film for each chapter, played when its piece rises (series bible, films 12–22)
-  ...[['12','Into the Mist','into-the-mist',0,'Build Chapter 1: The Rowboat',{t:7,who:'bloppit',text:'Look, {name}! A light in the mist. Let’s row out to it!'}],
-      ['13','The Old Map','the-old-map',1,'Build Moonstone Isle, Chapter 2',{t:13,who:'pippa',text:'I have a map! And the light is marked right here!'}],
-      ['14','The Lookout Tower','the-lookout-tower',2,'Build Moonstone Isle, Chapter 3',{t:17,who:'swoop',text:'There it is again! Follow me, {name}!'}],
-      ['15','The Petal Bridge','the-petal-bridge',3,'Build Moonstone Isle, Chapter 4',{t:20,who:'tiny',text:'A bridge of petals! Hop across, {name}!'}],
-      ['16','The Moon Gate','the-moon-gate',4,'Build Moonstone Isle, Chapter 5',{t:20,who:'bibi',text:'A dab of moon paint… and the gate glows! Through we go, {name}!'}],
-      ['17','The Constellation Cube','the-constellation-cube',5,'Build Moonstone Isle, Chapter 6',{t:21,who:'nora',text:'The stars point the way: to the lighthouse, {name}!'}],
-      ['18','The Moonstone Lighthouse','the-answering-light',6,'Build Moonstone Isle, Chapter 7',null],   // just you and the light: nobody speaks
-      ['19','The Well','the-moonstone-lighthouse',7,'Build Moonstone Isle, Chapter 8',[{t:31,who:'swoop',text:'Teamwork!',d:4},{t:39,who:'tiny',text:'Go on, {name}. This part is yours.'}]],
-      ['20','The Moon Crystal','the-moon-crystal',8,'Build Chapter 9: The Moon Crystal',{t:21,who:'lufu',text:'We have found each other.',d:7}],   // lufu never speaks: the words are the game's, as the series bible says
-      ['21','The Galaxy Ship','the-galaxy-ship',9,'Build Chapter 10: The Galaxy Ship',{t:21,who:'bloppit',text:'All aboard, {name}! Wherever lufu goes, we go too.'}]]
+  ...[['12','Into the Mist','into-the-mist',0,'Build Part 1: The Rowboat',{t:7,who:'bloppit',text:'Look, {name}! A light in the mist. Let’s row out to it!'}],
+      ['13','The Old Map','the-old-map',1,'Build Moonstone Isle, Part 2',{t:13,who:'pippa',text:'I have a map! And the light is marked right here!'}],
+      ['14','The Lookout Tower','the-lookout-tower',2,'Build Moonstone Isle, Part 3',{t:17,who:'swoop',text:'There it is again! Follow me, {name}!'}],
+      ['15','The Petal Bridge','the-petal-bridge',3,'Build Moonstone Isle, Part 4',{t:20,who:'tiny',text:'A bridge of petals! Hop across, {name}!'}],
+      ['16','The Moon Gate','the-moon-gate',4,'Build Moonstone Isle, Part 5',{t:20,who:'bibi',text:'A dab of moon paint… and the gate glows! Through we go, {name}!'}],
+      ['17','The Constellation Cube','the-constellation-cube',5,'Build Moonstone Isle, Part 6',{t:21,who:'nora',text:'The stars point the way: to the lighthouse, {name}!'}],
+      ['18','The Moonstone Lighthouse','the-answering-light',6,'Build Moonstone Isle, Part 7',null],   // just you and the light: nobody speaks
+      ['19','The Well','the-moonstone-lighthouse',7,'Build Moonstone Isle, Part 8',[{t:31,who:'swoop',text:'Teamwork!',d:4},{t:39,who:'tiny',text:'Go on, {name}. This part is yours.'}]],
+      ['20','The Moon Crystal','the-moon-crystal',8,'Build Part 9: The Moon Crystal',{t:21,who:'lufu',text:'We have found each other.',d:7}],   // lufu never speaks: the words are the game's, as the series bible says
+      ['21','The Galaxy Ship','the-galaxy-ship',9,'Build Part 10: The Galaxy Ship',{t:21,who:'bloppit',text:'All aboard, {name}! Wherever lufu goes, we go too.'}]]
     .map(([no,name,file,i,hint,say])=>({id:'moon-'+no,no,name,place:'Moonstone Isle',file:'moonstone-'+file,at:no==='20'?'ring:moonstone':'moonstone:'+i,open:o=>filmSeen('moon-'+no,o)||mysteryDone(o)>(no==='20'?7:i),hint,say:!say?[]:Array.isArray(say)?say:[say]})),   // film 20 follows the ring ceremony (isl3Ring), not a build
   {id:'moon-22',no:'22',name:'The New Horizon',place:'lufu’s world',file:'moonstone-the-new-horizon',at:'realm:lufu',open:o=>filmSeen('moon-22',o)||mysteryDone(o)>=10,hint:'Sail to lufu’s world',
     say:[{t:16,who:'nora',text:'A whole new world… this is where lufu comes from!'}]},
   // The whole of Chapter 1's Moonstone story, films 12–22 cut together: opens once the Galaxy ship is built (and from lufu's welcome)
-  {id:'moonstone-feature',no:'★',name:'The Moonstone Story',place:'Chapter 1’s ending, in one film',file:'moonstone-feature',hint:'Build Chapter 10: The Galaxy Ship',open:o=>filmSeen('moonstone-feature',o)||mysteryDone(o)>=10},   // plays the first time the Galaxy ship sails there, then lufu's world and its welcome
+  {id:'moonstone-feature',no:'★',name:'The Moonstone Story',place:'Chapter 1’s ending, in one film',file:'moonstone-feature',hint:'Build Part 10: The Galaxy Ship',open:o=>filmSeen('moonstone-feature',o)||mysteryDone(o)>=10},   // plays the first time the Galaxy ship sails there, then lufu's world and its welcome
 ];
 // Mid-island films (Steff, 6 Nov 2026) are made one by one: each is in the game (and in My films) once its file is added
 // to public/video and its fingerprint to FILM_V above. Until then its island gets the same moment without the film.
@@ -7311,7 +7311,7 @@ function charge(kind,n){
 function updateGameBar(){
   const mys=!game&&typeof mysOn==='function'&&mysOn(), on=!!game||mys;
   $('#gameBar').hidden=!(on&&(tab==='build'||tab==='box'));
-  $('#gbNum').parentNode.firstChild.nodeValue=mys?'Chapter ':'Level ';
+  $('#gbNum').parentNode.firstChild.nodeValue=mys?'Part ':'Level ';
   $('#gbMap').textContent=mys?'Moonstone Isle':'Level map';
   if(mys){ const m=MYSTERY[mysCh], who={Everyone:'bloppit'}[m.who]||m.who.toLowerCase(), pic=['bloppit','pippa','swoop','tiny','bibi','nora','lufu'].includes(who)?who:'';   // lufu too: by Chapter 9 lufu has been seen, in film 20 (Steff, 5 Nov 2026)
     $('#gbWhere').innerHTML=`${pic?`<img src="/art/head-${pic}.png" alt="">`:''}<div><strong>Moonstone Isle</strong><small>${m.who==='you'?'Just you':m.who==='Everyone'?'With everyone':'With '+m.who}</small></div>`;
@@ -9955,10 +9955,10 @@ function islandInfo(id,o){
       return {title:d.name,hint:gift?'A gift for a Weekly Bloppit':`Bought for ${gbN(d.cost)}`,rows:[...(!d.water?[['Move it',ISL3.ok?'Hold it and drag it anywhere on the island':'Drag it anywhere on the sand']]:[]),['How you got it',gift?'A gift for finishing a Weekly Bloppit':`Bought with ${gbN(d.cost)}`],['Decorations',`${decorOut(o).length} of ${DECOR.length} on Bloppitopia`]],actions:[{label:'Put it away',fn:()=>decorPut(arg,false)}]}; }
     case 'dest': { const m={ferry:'sunrise',workshop:'brickworks',brain:'brainpeak',speedway:'blitzbay',harbour:'otterwood'}[arg]; if(m) return islandInfo('isle:'+m,o); break; }
     case 'isle': { const I=ISLES[arg]; if(!I) break; const c=isleCount(arg,o), P=PIECES[arg], total=P[P.length-1].at, built=P.filter(x=>c>=x.at), next=P.find(x=>c<x.at);
-      if(!c&&I.mystery) return {title:'Mystery Island',hint:mysteryHint(),bar:{pct:mysteryOpen()?100:Math.max(4,Math.round(100*mysteryProgress(o))),label:mysteryOpen()?'Ready to sail!':`${Math.round(100*mysteryProgress(o))}% of the way there`},rows:[['What’s there','Far out at sea, where it’s always night, a faint light glows in a swirl of mist. Nobody knows what it is…'],['To reach it',mysteryOpen()?'Build Chapter 1: The Rowboat':`Complete all five islands, every piece built (${fiveDone(o)} of ${FIVE_ISLES.length} so far)`],...(mysteryOpen()?[]:[['Still to finish',FIVE_ISLES.filter(id=>!isleComplete(id,o)).map(id=>isleCount(id,o)?`${ISLES[id].name} (${Math.min(isleCount(id,o),PIECES[id][PIECES[id].length-1].at)} of ${PIECES[id][PIECES[id].length-1].at})`:`${ISLES[id].name} (still in the mist)`).join(', ')]])],actions:mysteryOpen()?[{label:'▶ Build Chapter 1: The Rowboat',fn:()=>mysteryStart(0),primary:true}]:[{label:'🏝️ Back to Bloppitopia',fn:()=>{ islandTipHide(true); isl3GoView(0); try{ sfx.swoosh(-1); }catch(e){} },primary:true}]};   // not open yet: back to the map, no surprise trip elsewhere
+      if(!c&&I.mystery) return {title:'Mystery Island',hint:mysteryHint(),bar:{pct:mysteryOpen()?100:Math.max(4,Math.round(100*mysteryProgress(o))),label:mysteryOpen()?'Ready to sail!':`${Math.round(100*mysteryProgress(o))}% of the way there`},rows:[['What’s there','Far out at sea, where it’s always night, a faint light glows in a swirl of mist. Nobody knows what it is…'],['To reach it',mysteryOpen()?'Build Part 1: The Rowboat':`Complete all five islands, every piece built (${fiveDone(o)} of ${FIVE_ISLES.length} so far)`],...(mysteryOpen()?[]:[['Still to finish',FIVE_ISLES.filter(id=>!isleComplete(id,o)).map(id=>isleCount(id,o)?`${ISLES[id].name} (${Math.min(isleCount(id,o),PIECES[id][PIECES[id].length-1].at)} of ${PIECES[id][PIECES[id].length-1].at})`:`${ISLES[id].name} (still in the mist)`).join(', ')]])],actions:mysteryOpen()?[{label:'▶ Build Part 1: The Rowboat',fn:()=>mysteryStart(0),primary:true}]:[{label:'🏝️ Back to Bloppitopia',fn:()=>{ islandTipHide(true); isl3GoView(0); try{ sfx.swoosh(-1); }catch(e){} },primary:true}]};   // not open yet: back to the map, no surprise trip elsewhere
       if(!c&&arg==='sunrise'&&!seaWashed(0,o)) return {title:'A misty island',hint:`Pippa’s first puzzle washes ashore at ${seaPct(0)}%`,rows:[['What’s there','Nobody knows yet. It’s hidden in the mist.'],['To discover it',(()=>{ const nb=seaBuildsTo(0,o); return `Reach ${seaPct(0)}% of Bloppitopia (you’re at ${progressPct(o)}%): ${nb} more build${nb===1?'':'s'} on Frog Forest, Brainpeak, Blitz Bay or Brickyard Cove, then build Pippa’s first puzzle`; })()]],actions:[{label:'🏝️ Back to Bloppitopia',fn:()=>{ islandTipHide(true); isl3GoView(0); try{ sfx.swoosh(-1); }catch(e){} },primary:true}]};   // nothing to play here yet, so no surprise trip elsewhere
       if(!c) return {title:'A misty island',hint:`Play ${I.game} to discover it`,rows:[['What’s there','Nobody knows yet. It’s hidden in the mist.'],['To discover it',`Finish your first ${I.unit}`]],actions:[{label:I.play,fn:I.go,primary:true}]};
-      return {title:I.name,hint:`${I.game} · ${isleProg(arg,c,total)}`,rows:[['Grows with',I.grows],['Built',`${built.length} of ${P.length} pieces`],...(next?[['Next piece',I.mystery?`${next.name}: next chapter`:`${next.name}: ${next.at-c} more ${I.unit}${next.at-c===1?'':'s'}`]]:[]),['Milestone',c>=total?`${I.milestone} ✓`:`${I.milestone} at ${total}`]],
+      return {title:I.name,hint:`${I.game} · ${isleProg(arg,c,total)}`,rows:[['Grows with',I.grows],['Built',`${built.length} of ${P.length} pieces`],...(next?[['Next piece',I.mystery?`${next.name}: next part`:`${next.name}: ${next.at-c} more ${I.unit}${next.at-c===1?'':'s'}`]]:[]),['Milestone',c>=total?`${I.milestone} ✓`:`${I.milestone} at ${total}`]],
         chips:P.map(x=>[x.name,c>=x.at]),bar:{pct:Math.max(4,Math.min(100,Math.round(100*c/total))),label:c>=total?'Complete!':`${total-c} more to ${I.milestone}`},actions:[...(arg==='moonstone'&&worldComplete(o)?[{label:'🌙 Watch the ending',fn:()=>{ theEnd(); },primary:true}]:[]),{label:I.play,fn:I.go,primary:!(arg==='moonstone'&&worldComplete(o))}]}; }
     case 'piece': { const [isle,i]=arg.split(':'), I=ISLES[isle], P=PIECES[isle]&&PIECES[isle][+i]; if(!P) break; const last=+i===PIECES[isle].length-1;
       return {title:P.name,hint:`${I.name}${last?' · the milestone':''}`,rows:[['Built at',`${P.at} ${I.unit}${P.at===1?'':'s'}`],['Island',`${I.name}: ${Math.min(isleCount(isle,o),PIECES[isle][PIECES[isle].length-1].at)} of ${PIECES[isle][PIECES[isle].length-1].at}`]],actions:[{label:I.play,fn:I.go}]}; }
@@ -11187,10 +11187,10 @@ function mysteryStart(i){
   if(mysOn()&&mysCh===i&&model&&!model.error&&model.bricks&&placedN>0&&placedN<model.bricks.length){ setTab('build'); updateGameBar(); return; }
   // Left for something else in between: the chapter's own save brings its bricks back
   const sv=mysSaveGet(i); if(sv&&!mp){ if(game) endGame();
-    restoreSave(sv).then(ok=>{ if(ok&&mysOn()&&mysCh===i){ saveOn=true; setTab('build'); updateGameBar(); updateBuildUI(); frameBuild(false); setStatus(`Welcome back to Chapter ${i+1}! ${placedN} of ${model.bricks.length} bricks placed.`,'ok'); saveNow(); }
+    restoreSave(sv).then(ok=>{ if(ok&&mysOn()&&mysCh===i){ saveOn=true; setTab('build'); updateGameBar(); updateBuildUI(); frameBuild(false); setStatus(`Welcome back to Part ${i+1}! ${placedN} of ${model.bricks.length} bricks placed.`,'ok'); saveNow(); }
       else { mysSaveSet(null); mysteryStart(i); } }); return; }
   if(mp) mpLeave(); if(game) endGame(); setControls({kind:'model',shape:m.shape,thick:m.thick,tol:48,maxColors:m.colors,gray:true,size:m.size,pw:48,pcol:24});
-  loadSample(k); clearTimeout(timer); rebuild(); setTab('build'); updateGameBar(); setStatus(`Chapter ${i+1} of ${MYSTERY.length}, with ${m.who}: ${m.story}`);
+  loadSample(k); clearTimeout(timer); rebuild(); setTab('build'); updateGameBar(); setStatus(`Part ${i+1} of ${MYSTERY.length}, with ${m.who}: ${m.story}`);
 }
 // Each Moonstone film plays when its piece rises on the island, so the next chapter goes by the island first if the
 // last one's piece (and film) hasn't been revealed yet; the chapter starts when the reveal ends (isl3AfterReveal).
@@ -11212,9 +11212,9 @@ const ISLES={
   brickworks:{name:'Brickyard Cove',game:'Build Anything with Bibi',unit:'build',x:12.4,z:9.6,r:4.3,seed:6.6,ground:['#7CC45E','#4E9E3A'],
     milestone:'The Grand Creation Gallery',grows:'Every build from your own photo or drawing, from the library, and each week’s Bibi’s Weekly Bloppit',play:'Make your own',
     go:()=>{ pickPuzzle('quick','top'); }},   // Build anything's first screen: a photo, a drawing or the library
-  moonstone:{name:'Moonstone Isle',game:'Chapters',get play(){ const i=mysteryNext(); return i>=0?`▶ Build Chapter ${i+1}: ${mysteryTitle(MYSTERY[i])}`:'Explore Moonstone Isle'; },unit:'chapter',get x(){ return isl3TallNow()?-22.5:23.5; },get z(){ return isl3TallNow()?-11.5:-23.5; },r:4.0,   // far out at sea, in the top corner of the view (upright phones see the world from the side)
+  moonstone:{name:'Moonstone Isle',game:'Parts',get play(){ const i=mysteryNext(); return i>=0?`▶ Build Part ${i+1}: ${mysteryTitle(MYSTERY[i])}`:'Explore Moonstone Isle'; },unit:'part',get x(){ return isl3TallNow()?-22.5:23.5; },get z(){ return isl3TallNow()?-11.5:-23.5; },r:4.0,   // far out at sea, in the top corner of the view (upright phones see the world from the side)
    seed:7.7,ground:['#6FB7A4','#4E8F7E'],sand:true,mystery:true,
-    milestone:'The Galaxy Ship',grows:'Every chapter you build',go:()=>mysteryGo()},
+    milestone:'The Galaxy Ship',grows:'Every part you build',go:()=>mysteryGo()},
 };
 const ISLE_TOTAL=Object.keys(ISLES).length;
 // An island is complete when its last piece is built; each one is worth 5 Galaxy Blocks, and the whole world 10 more
@@ -11225,7 +11225,7 @@ const worldComplete=o=>islesComplete(o).length===ISLE_TOTAL;
 const isleEnd=id=>PIECES[id][PIECES[id].length-1].at;
 const mysteryProgress=o=>{ o=o||worldStore(); let got=0, all=0; for(const id of FIVE_ISLES){ const n=isleEnd(id); all+=n; got+=isleComplete(id,o)?n:Math.min(n,isleCount(id,o)); } return all?got/all:0; };
 const islesToGo=o=>{ const n=FIVE_ISLES.length-fiveDone(o); return n===1?'1 island to go!':`${n} islands to go!`; };
-function mysteryHint(){ return mysteryOpen()?'Ready to explore: build Chapter 1, The Rowboat':`Opens when all five islands are complete (${fiveDone()} of ${FIVE_ISLES.length} so far)`; }
+function mysteryHint(){ return mysteryOpen()?'Ready to explore: build Part 1, The Rowboat':`Opens when all five islands are complete (${fiveDone()} of ${FIVE_ISLES.length} so far)`; }
 // How far each island has grown
 function isleCount(id,o){
   o=o||worldStore(); const B=Object.entries(o.builds).filter(([,b])=>b&&!b.pre);
@@ -11540,8 +11540,8 @@ function worldNextGoal(o){ return worldGoals(o)[0]||null; }
 function worldGoals(o){ const n=worldCount(o), out=[];
   const hp=HOME_PIECES.find(p=>!p.hide&&p.id!=='pick'&&p.at>n); if(hp){ const prev=Math.max(0,...HOME_PIECES.filter(p=>!p.hide&&p.at<=n).map(p=>p.at)); out.push({left:hp.at-n,text:`${hp.at-n} more build${hp.at-n===1?'':'s'} and Home Island gets ${/^(the|your) /i.test(hp.name)?'its '+hp.name.replace(/^(the|your) /i,''):hp.name}`,frac:(n-prev)/Math.max(1,hp.at-prev)}); }
   for(const id of Object.keys(ISLES)){ const I=ISLES[id], c=isleCount(id,o), p=PIECES[id].find(q=>q.at>c); if(!p) continue; const prev=Math.max(0,...PIECES[id].filter(q=>q.at<=c).map(q=>q.at)), k=p.at-c;
-    if(I.mystery&&!c){ if(mysteryOpen()) out.push({left:.5,text:'Mystery Island is ready: build Chapter 1, The Rowboat',frac:0}); continue; }
-    if(I.mystery){ out.push({left:k,text:`Next chapter: ${p.name}`,frac:(c-prev)/Math.max(1,p.at-prev)}); continue; }   // one piece per chapter: "1 more chapter: The moon gate" read oddly
+    if(I.mystery&&!c){ if(mysteryOpen()) out.push({left:.5,text:'Mystery Island is ready: build Part 1, The Rowboat',frac:0}); continue; }
+    if(I.mystery){ out.push({left:k,text:`Next part: ${p.name}`,frac:(c-prev)/Math.max(1,p.at-prev)}); continue; }   // one piece per chapter: "1 more chapter: The moon gate" read oddly
     out.push({left:k+(c?0:.5),text:c?`${k} more ${I.unit}${k===1?'':'s'}: ${p.name} on ${I.name}`:`Your first ${I.unit} finds ${I.name} in the mist`,frac:(c-prev)/Math.max(1,p.at-prev)}); }
   out.sort((a,b)=>a.left-b.left); return out; }
 const islandsOpen=o=>Object.keys(ISLES).filter(id=>isleCount(id,o)>0);
@@ -11615,7 +11615,7 @@ function isl3BuildBloppitopia(o,W,add){
     else { g.traverse(x=>{ if(x.isMesh) x.material=m3('#C9D3DC'); }); g.add(mist3(I.r)); g.userData.misty=1; }
     W.add(g);
     const L=Math.hypot(I.x,I.z), ux=I.x/L, uz=I.z/L, done=c>=PIECES[id][PIECES[id].length-1].at;
-    ISL3.labels.push({id:'isle:'+id,...(!c&&I.mystery?{myst:1,bar:mysteryOpen()?1:mysteryProgress(o)}:{}),name:c>0?I.name:I.mystery?'Mystery Island':'???',sub:!c&&I.mystery?(mysteryOpen()?'Ready: build Chapter 1':islesToGo(o)):c>0?(done?'Complete ★':isleProg(id,c,PIECES[id][PIECES[id].length-1].at)):'In the mist',...(!c&&I.mystery?(()=>{ const d=CAM_DIR3(); return {x:I.x+d.x/Math.hypot(d.x,d.z)*I.r*MYST_S*1.2,z:I.z+d.z/Math.hypot(d.x,d.z)*I.r*MYST_S*1.2,y:-1.2}; })():{x:I.x+ux*I.r*.95,z:I.z+uz*I.r*1.05,y:-1.2}),x2:I.x,y2:I.mystery&&!c?5:4.2,z2:I.z}); }
+    ISL3.labels.push({id:'isle:'+id,...(!c&&I.mystery?{myst:1,bar:mysteryOpen()?1:mysteryProgress(o)}:{}),name:c>0?I.name:I.mystery?'Mystery Island':'???',sub:!c&&I.mystery?(mysteryOpen()?'Ready: build Part 1':islesToGo(o)):c>0?(done?'Complete ★':isleProg(id,c,PIECES[id][PIECES[id].length-1].at)):'In the mist',...(!c&&I.mystery?(()=>{ const d=CAM_DIR3(); return {x:I.x+d.x/Math.hypot(d.x,d.z)*I.r*MYST_S*1.2,z:I.z+d.z/Math.hypot(d.x,d.z)*I.r*MYST_S*1.2,y:-1.2}; })():{x:I.x+ux*I.r*.95,z:I.z+uz*I.r*1.05,y:-1.2}),x2:I.x,y2:I.mystery&&!c?5:4.2,z2:I.z}); }
   ISL3.labels.push({id:'land:beach',name:'Home Island',sub:pupName(o)?`${pupName(o)}’s home`:'Your home',x:0,z:HOME_R*.55,y:.9,home:1});
   // sky things: a few clouds, stars for the night
   // the island friends: each stands on the shore of their island facing Home Island (in the mist too, waving you over)
@@ -12138,7 +12138,7 @@ function finaleCard(id){
     sunrise:()=>`All ${SEA_LEVELS.length} of Pippa’s seaside puzzles: ${nf(sum(k=>k.startsWith('t:sea:')))} bricks`,
     blitzbay:()=>`${B.filter(([,b])=>b.k==='blitz').length} Blitz wins, and the Grand Prix against Swoop`,
     brickworks:()=>`${isleCount('brickworks',o)} creations: your own, the library and Bibi’s Weekly Bloppit`,
-    moonstone:()=>`The mystery solved: all ${MYSTERY.length} chapters, and lufu found`}[isle];
+    moonstone:()=>`The mystery solved: all ${MYSTERY.length} parts, and lufu found`}[isle];
   trialDialog({icon:isle==='moonstone'?'⛵':'🏆',title:isle==='moonstone'?'The Galaxy Ship sets sail!':`${N.name} is complete!`,quick:true,rows:`<div><span>${escapeHTML(line?line():'')}</span><span></span></div><div><span>${escapeHTML(N.milestone)}</span><span>✓</span></div><div class="tot"><span>Bonus stars</span><span>+10 ★</span></div><div><span>Galaxy Blocks</span><span>+10 ${gbIc()}</span></div>`,
     note:(isle==='moonstone'?`All eight of you are aboard: Bloppit and ${pupName(o)||'your otter'} at the bow, the friends beside them, and lufu by the lantern, watching the way home. The ship sails for lufu’s own world. `:'')+(islesComplete(o).length<ISLE_TOTAL?`${islesComplete(o).length} of ${ISLE_TOTAL} islands complete. ${ISLE_TOTAL-islesComplete(o).length===1?'One to go!':'Keep going!'}`:'Every island is complete!')});
 }
@@ -13425,7 +13425,7 @@ function nextCandidates(){
     if(smp){ if(!smp.thumb) smp.thumb=smp.make()[0][1].toDataURL('image/png'); const i=SAMPLES.indexOf(smp);
       out.push({kind:'library',isle:'brickworks',t:`From the library: ${smp.name}`,s:'',thumb:smp.thumb,go:()=>{ if(mp) mpLeave(); if(game) endGame(); libDefaults(); loadSample(i); clearTimeout(timer); rebuild(); setTab('build'); }}); } }
   if(mysteryOpen()){ const i=mysteryNext(o); if(i>=0){ const m=MYSTERY[i], smp=SAMPLES.find(x=>x.name===m.name); if(smp&&!smp.thumb) smp.thumb=smp.make()[0][1].toDataURL('image/png');
-    out.push({kind:'mystery',isle:'moonstone',t:`🌙 Moonstone Isle, Chapter ${i+1}: ${mysteryTitle(m)}`,s:'',thumb:smp?smp.thumb:'',go:()=>mysteryVia(i)}); } }
+    out.push({kind:'mystery',isle:'moonstone',t:`🌙 Moonstone Isle, Part ${i+1}: ${mysteryTitle(m)}`,s:'',thumb:smp?smp.thumb:'',go:()=>mysteryVia(i)}); } }
   for(const c of out){ const go=c.go; c.go=()=>islandSetOff(c.isle,go); }   // an island not found yet: its arrival film first
   return out;
 }
@@ -13456,7 +13456,7 @@ function moonstoneRewind(){ const o=worldStore(), names=['Lantern',...MYSTERY.sl
   return ks.length; }
 try{ const u=new URL(location.href); if(u.searchParams.get('rewind')==='moonstone'){ const n=moonstoneRewind(); u.searchParams.delete('rewind'); history.replaceState(null,'',u.pathname+u.search+u.hash);
   track('rewind:moonstone'); const m=document.createElement('div'); m.className='rewind-note'; m.setAttribute('role','status');
-  m.textContent=`Moonstone Isle is back to Chapter 7, The Moonstone Lighthouse${n?` (${n} build${n===1?'':'s'} taken off the island)`:''}. Everything else is as it was.`;
+  m.textContent=`Moonstone Isle is back to Part 7, The Moonstone Lighthouse${n?` (${n} build${n===1?'':'s'} taken off the island)`:''}. Everything else is as it was.`;
   Object.assign(m.style,{position:'fixed',left:'50%',bottom:'24px',transform:'translateX(-50%)',zIndex:200,background:'#1B2A34',color:'#fff',padding:'12px 18px',borderRadius:'14px',font:'700 15px Nunito,system-ui,sans-serif',maxWidth:'min(92vw,520px)',textAlign:'center',boxShadow:'0 6px 24px rgba(0,0,0,.25)',transition:'opacity .6s'});
   window.bloppitRewindNote=m.textContent; document.body.appendChild(m); setTimeout(()=>{ m.style.opacity='0'; setTimeout(()=>m.remove(),700); },7000); } }catch(e){}
 // Start a Blitz race straight from Play next: the race page with the puzzle and the longtail picked, then Go

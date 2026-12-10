@@ -1755,7 +1755,7 @@ test('a Moonstone chapter has the game bar like the trails: Moonstone Isle, chap
   const t = await open('?nosplash=1&films=0&mystery=1#island', { init: seed });
   await t.page.evaluate(() => window.bloppitNext.chapter(2)); await t.page.waitForTimeout(1500);
   const r = await t.page.evaluate(() => ({ bar: !document.getElementById('gameBar').hidden, txt: document.getElementById('gameBar').innerText.replace(/\s+/g, ' '), tab: document.querySelector('.tab[aria-selected="true"]')?.dataset.tab }));
-  assert.ok(r.bar, 'the game bar shows'); assert.match(r.txt, /Moonstone Isle/); assert.match(r.txt, /Chapter 3 of 10/i); assert.match(r.txt, /The Lookout Tower/); assert.match(r.txt, /With Swoop/); assert.equal(r.tab, 'island');
+  assert.ok(r.bar, 'the game bar shows'); assert.match(r.txt, /Moonstone Isle/); assert.match(r.txt, /Part 3 of 10/i); assert.match(r.txt, /The Lookout Tower/); assert.match(r.txt, /With Swoop/); assert.equal(r.tab, 'island');
   for (let i = 0; i < 3; i++) { await t.page.evaluate(() => window.bloppitPlaceRight()); await t.page.waitForTimeout(700); }
   const before = await t.page.evaluate(() => window.bloppitPlacedBoxes().length); assert.ok(before >= 3, `placed ${before}`);
   await t.page.evaluate(() => document.getElementById('gbMap').click()); await t.page.waitForTimeout(800);
@@ -1778,15 +1778,15 @@ test('the next Moonstone chapter goes by the island first: the last chapter’s 
     localStorage.setItem('bloppit-world-v1', JSON.stringify({ xp: 30, bonus: 0, builds, log, decor: [], pupName: 3, pupAsked: true, isle: 1, arrived: 1, films: [] })); localStorage.setItem('bloppit-ev-v1', JSON.stringify({ started: 1, finished: 1, welcome: 1 })); } };
   const t = await open('?nosplash=1&films=0&mystery=1#build', { init: seed });
   await t.page.evaluate(() => { const s = window.bloppitNext.unlocked().filter((i) => i !== 'moonstone:3'); localStorage.setItem('bloppit-seen3-v1', JSON.stringify(s)); });
-  assert.ok((await t.page.evaluate(() => window.bloppitNext.goals())).includes('Next chapter: The Moon Gate'));
-  assert.ok((await t.page.evaluate(() => window.bloppitNext.titles())).includes('🌙 Moonstone Isle, Chapter 5: The Moon Gate'));
+  assert.ok((await t.page.evaluate(() => window.bloppitNext.goals())).includes('Next part: The Moon Gate'));
+  assert.ok((await t.page.evaluate(() => window.bloppitNext.titles())).includes('🌙 Moonstone Isle, Part 5: The Moon Gate'));
   await t.page.evaluate(() => window.bloppitNext.via(4)); await t.page.waitForTimeout(600);
   assert.equal(await t.page.evaluate(() => document.getElementById('view-island').hidden), false, 'the island first');
-  await t.page.waitForFunction(() => /Chapter 5 of 10/i.test(document.getElementById('gameBar').innerText) && !document.getElementById('gameBar').hidden, null, { timeout: 30000 });
+  await t.page.waitForFunction(() => /Part 5 of 10/i.test(document.getElementById('gameBar').innerText) && !document.getElementById('gameBar').hidden, null, { timeout: 30000 });
   assert.ok(await t.page.evaluate(() => window.bloppitNext.seen().includes('moonstone:3')), 'the little bridge was revealed');
   // Nothing left to reveal: straight to the chapter
   await t.page.evaluate(() => window.bloppitNext.via(5)); await t.page.waitForTimeout(800);
-  assert.match(await t.page.evaluate(() => document.getElementById('gameBar').innerText), /Chapter 6 of 10/i);
+  assert.match(await t.page.evaluate(() => document.getElementById('gameBar').innerText), /Part 6 of 10/i);
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
@@ -1969,7 +1969,7 @@ test('?rewind=moonstone takes a finished world back to Chapter 7 (the Lighthouse
     return { builds: Object.keys(o.builds).map((k) => k.split(':')[1]), films: o.films, realm: localStorage.getItem('bloppit-realm'), hi: localStorage.getItem('bloppit-lufu-hi'), url: location.search, note: window.bloppitRewindNote, seen: window.bloppitNext.seen() }; });
   assert.deepEqual(r.builds, ['Rowboat', 'Old map', 'Lookout tower', 'Little bridge', 'Moon gate', 'Constellation cube', 'Home']);
   assert.deepEqual(r.films, ['moon-12', 'moon-17']); assert.equal(r.realm, null); assert.equal(r.hi, null);
-  assert.ok(!/rewind/.test(r.url), 'the link takes itself out of the address bar'); assert.match(r.note, /back to Chapter 7, The Moonstone Lighthouse \(4 builds/);
+  assert.ok(!/rewind/.test(r.url), 'the link takes itself out of the address bar'); assert.match(r.note, /back to Part 7, The Moonstone Lighthouse \(4 builds/);
   assert.ok(!(r.seen || []).some((id) => /^moonstone:[6-9]$/.test(id)), 'the later pieces will rise again');
   assert.equal(await t.page.evaluate(() => window.bloppitIsland3().lufu), 0, 'back in Bloppitopia');
   assert.deepEqual(t.errors, []); await t.ctx.close();
