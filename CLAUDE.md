@@ -426,6 +426,15 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
 - **Decorate has no Moonstone Isle set** (Steff, 10 Dec 2026): the Moon lamp and Star crystal carry `gone:1` in `DECOR`,
   so they're not on sale, not given as a Weekly gift and not counted in "Decorations x of y"; one already bought stays on
   its island.
+- **What you're building, first (Steff, 11 Dec 2026):** before a build starts a card shows the picture and the finished
+  model side by side ("Let's build Heart!", the brick count, Let's build!), because builds started from a name and the
+  child didn't know what it was without opening the booklet (`previewMaybe`, `previewShow`, `previewPics`; the model
+  picture is rendered once by `finishedShot` with its own small renderer, booklet side markers hidden). Once per model
+  (`previewFor`). Races against Swoop show the two pictures on their Ready card; the Weekly gets the card before it
+  starts. Not in games with friends, Pass the Puzzle, the Mega Build, the first welcome build or a build already begun.
+  It sits under a film (z-index 55 vs 60), so a film that opens a build plays first. `?preview=0` switches it off; the
+  browser tests add it. **Bloppitopia's goal line:** the small bar beside "1 more …" is hidden when the goal is one build
+  away (it always sat at an empty sliver); it shows when there's progress to see.
 - **Winter Wonderland (Steff, 11 Dec 2026):** on by itself from 1 Dec to 6 Jan (`winterOn()`, `WINTER`, class `winter` on
   `<html>`); `?winter=1|0` forces it; a grown-up can switch it off (Grown-ups corner, `bloppit-winter-off`). Bloppitopia's
   grass turns to snow (`WINTER_COL` in `m3`), trees and roofs get snow caps, Home Island's fountain freezes with a Christmas

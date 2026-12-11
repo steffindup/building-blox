@@ -34,7 +34,7 @@ async function open(url, { viewport = { width: 1000, height: 800 }, init, at, to
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => { errors.push(e.message); if (process.env.STACKS) console.log('STACK', e.stack); });
   if (init) await page.addInitScript(init.fn, init.arg);
   if (at) await page.clock.setFixedTime(new Date(at));
-  const u = url.replace(/^([^#]*)/, (m) => m + (m.includes('?') ? '&' : '?') + 'lite3d=1' + (/films=/.test(m) ? '' : '&films=0') + (/intros=/.test(m) ? '' : '&intros=0') + (/who=/.test(m) ? '' : '&who=0') + (/winter=/.test(m) ? '' : '&winter=0'));   // winter off unless a test asks (the tests run in December too)   // and no first-time "how it works" guides, except in the tests about them   // a light 3D world: the test machine has no GPU; the island films only in the tests about them
+  const u = url.replace(/^([^#]*)/, (m) => m + (m.includes('?') ? '&' : '?') + 'lite3d=1' + (/films=/.test(m) ? '' : '&films=0') + (/intros=/.test(m) ? '' : '&intros=0') + (/who=/.test(m) ? '' : '&who=0') + (/winter=/.test(m) ? '' : '&winter=0') + (/preview=/.test(m) ? '' : '&preview=0'));   // and no "what you're building" card, except in its own test   // winter off unless a test asks (the tests run in December too)   // and no first-time "how it works" guides, except in the tests about them   // a light 3D world: the test machine has no GPU; the island films only in the tests about them
   await page.goto(BASE + u, { waitUntil: 'load' }); await page.waitForTimeout(2500);
   return { page, ctx, errors, view: () => page.evaluate(() => [...document.querySelectorAll('section.view')].find((v) => !v.hidden)?.id), text: (sel) => page.evaluate((s) => document.querySelector(s)?.textContent.replace(/\s+/g, ' ').trim(), sel) };
 }
@@ -2886,4 +2886,20 @@ test('the turn row never lies over the build: “Your turn!” and “Swoop’s 
     if (viewport.width < 500) assert.equal(his.status, false, 'on a phone no message lies over the build while Swoop builds');
     assert.deepEqual(t.errors, []); await t.ctx.close();
   }
+});
+
+test('What you’re building: a Trail level opens with the picture and the finished build, then Let’s build, once (Steff, 11 Dec 2026)', { skip: skip() }, async () => {
+  const seed = () => { if (localStorage.getItem('bloppit-world-v1')) return; localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [], films: ['arrival'] })); localStorage.setItem('bloppit-ev-v1', JSON.stringify({ started: 4, finished: 4, welcome: 1 })); };
+  const t = await open('?nosplash=1&welcome=0&preview=1', { viewport: { width: 390, height: 844 }, touch: true, init: { fn: seed } });
+  await t.page.evaluate(() => document.getElementById('tab-game').click()); await t.page.waitForTimeout(1200);
+  await t.page.evaluate(() => [...document.querySelectorAll('.ch-play')].find((x) => !x.hidden && x.offsetParent).click());
+  await t.page.waitForFunction(() => document.querySelector('.pv-gate .pv-pics'), null, { timeout: 15000 });
+  const card = await t.page.evaluate(() => ({ title: document.querySelector('.pv-card b').textContent, imgs: [...document.querySelectorAll('.pv-pics img')].map((i) => i.naturalWidth > 0 && i.src.startsWith('data:image/png')) }));
+  assert.match(card.title, /Let’s build Heart!/); assert.deepEqual(card.imgs, [true, true]);
+  await t.page.locator('.pv-gate .go-btn').click();
+  await t.page.waitForFunction(() => !document.querySelector('.pv-gate'), null, { timeout: 5000 });
+  // once only: going to the parts box and back doesn't show it again
+  await t.page.evaluate(() => { window.bloppitPlaceRight(); }); await t.page.waitForTimeout(300);
+  assert.equal(await t.page.evaluate(() => !!document.querySelector('.pv-gate')), false);
+  assert.deepEqual(t.errors, []); await t.ctx.close();
 });
