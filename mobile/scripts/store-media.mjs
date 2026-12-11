@@ -15,6 +15,23 @@ const cfg = JSON.parse(fs.readFileSync(process.argv[2] || 'mobile/store/previews
 const BUSY = ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'PENDING_DEVELOPER_RELEASE', 'PENDING_APPLE_RELEASE', 'PROCESSING_FOR_APP_STORE',
   'READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'ACCEPTED', 'REPLACED_WITH_NEW_VERSION'];
 
+// The key can arrive as PEM text, PEM with literal "\n", PEM squashed onto one line, the bare base64 body, the whole
+// PEM base64-encoded, or a path to the .p8 file (11 Dec 2026: Codemagic's first run failed with "DECODER unsupported").
+export function ascKey(raw) {
+  let k = String(raw).trim().replace(/^['"]|['"]$/g, '');
+  if (!k.includes('-----') && fs.existsSync(k)) k = fs.readFileSync(k, 'utf8').trim();
+  if (!k.includes('-----')) {   // base64: either the PEM itself encoded, or the bare DER body
+    const dec = Buffer.from(k.replace(/\s+/g, ''), 'base64');
+    if (dec.toString('utf8').includes('-----BEGIN')) k = dec.toString('utf8').trim();
+    else return crypto.createPrivateKey({ key: dec, format: 'der', type: 'pkcs8' });
+  }
+  k = k.replace(/\\n/g, '\n').replace(/\r/g, '');
+  const m = k.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
+  if (!m) throw new Error(`The App Store Connect key isn't in a form I know (${k.length} characters).`);
+  const body = m[2].replace(/\s+/g, '').match(/.{1,64}/g).join('\n');
+  return crypto.createPrivateKey(`-----BEGIN ${m[1]}-----\n${body}\n-----END ${m[1]}-----\n`);
+}
+
 function token() {
   const key = process.env.APP_STORE_CONNECT_PRIVATE_KEY, kid = process.env.APP_STORE_CONNECT_KEY_IDENTIFIER,
     iss = process.env.APP_STORE_CONNECT_ISSUER_ID;
@@ -22,7 +39,11 @@ function token() {
   const b64 = (o) => Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)).toString('base64url');
   const now = Math.floor(Date.now() / 1000);
   const data = `${b64({ alg: 'ES256', kid, typ: 'JWT' })}.${b64({ iss, iat: now, exp: now + 1100, aud: 'appstoreconnect-v1' })}`;
-  const sig = crypto.sign('sha256', Buffer.from(data), { key: key.replace(/\\n/g, '\n'), dsaEncoding: 'ieee-p1363' });
+  let pk; try { pk = ascKey(key); } catch (e) {
+    const t = String(key).trim();   // the shape of the key only, never the key
+    console.log(`Key shape: ${t.length} characters, starts "${t.slice(0, 5).replace(/[A-Za-z0-9+/=]/g, 'x')}", ${t.split('\n').length} lines, has BEGIN: ${t.includes('BEGIN')}, has \\n: ${t.includes('\\n')}`);
+    throw e; }
+  const sig = crypto.sign('sha256', Buffer.from(data), { key: pk, dsaEncoding: 'ieee-p1363' });
   return `${data}.${sig.toString('base64url')}`;
 }
 let tok = null, tokAt = 0;
