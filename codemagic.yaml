@@ -173,6 +173,42 @@ workflows:
   #  3. Later, to send builds to Google Play automatically: make a Google Cloud service account with access to the
   #     app in Play Console, put its JSON key in an environment group "google_play" as GCLOUD_SERVICE_ACCOUNT_CREDENTIALS,
   #     then switch on the two commented blocks below (triggering and google_play publishing).
+  ios-store-media:
+    name: iOS previews and resubmit
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    when:
+      changeset: # codemagic.yaml always counts too, so the step checks that the file itself changed
+        includes:
+          - 'mobile/store/previews/resubmit.json'
+    integrations:
+      app_store_connect: Bloppit ASC
+    environment:
+      vars:
+        APP_STORE_APPLE_ID: 6821449219
+      node: 22
+    scripts:
+      - name: Replace the preview videos and resubmit for review
+        script: |
+          if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qx 'mobile/store/previews/resubmit.json'; then
+            node mobile/scripts/store-media.mjs mobile/store/previews/resubmit.json
+          else
+            echo "The resubmit file did not change in this commit: nothing to do."
+          fi
+    publishing:
+      email:
+        recipients:
+          - steffindup@gmail.com
+        notify:
+          success: true
+          failure: true
   android-play:
     name: Android for Google Play
     instance_type: linux_x2

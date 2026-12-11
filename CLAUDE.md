@@ -641,7 +641,11 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   from the arrival film, "footage other than the app in use"). New ones, `mobile/store/previews/{iphone,ipad}-gameplay.mp4`
   (886x1920 and 1200x1600, 25 s, the launch video's music), are real gameplay filmed frame by frame by `tests/previews/`
   (`prep.mjs` plays a world once and saves it, `film.mjs` films it: map, Frog Forest, parts box, the Duck, stars, the
-  island growing). Never put film footage, title cards or a device frame in a preview. Steff uploads them in App Store Connect.
+  island growing). Never put film footage, title cards or a device frame in a preview. **No Chrome needed to put them up**
+  (11 Dec 2026): Codemagic's "iOS previews and resubmit" workflow (`ios-store-media`, `mobile/scripts/store-media.mjs`,
+  the "Bloppit ASC" key) deletes a version's preview videos, uploads the two files, waits for Apple to process them and,
+  with `"resubmit":true`, resubmits the version. It starts when the last commit changes `mobile/store/previews/resubmit.json`
+  (commit it alone, like the release file) and refuses a version that is waiting, in review or live.
 - **Xcode 27 by April 2027.** Apple's notice on build 230 (ITMS-90725, 18 Nov 2026): from April 2027 uploads must be
   built with the iOS 27 SDK. Done 20 Nov 2026: both iOS workflows pin `xcode: 27.2` ("latest" was landing on overloaded machines).
 - **Dark mode: no fixed pale backgrounds behind text** (10 Dec 2026): the game follows the device's dark mode, where text is
