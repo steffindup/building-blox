@@ -6,32 +6,15 @@
 #  2. Team settings > Integrations > Developer Portal: connect an App Store Connect API key and name it "Bloppit ASC".
 #  3. In App Store Connect, create the app with bundle ID com.bloppit.app, then copy its "Apple ID" number
 #     (App Information page) into APP_STORE_APPLE_ID below.
-#  4. Start the "iOS to TestFlight" workflow once by hand. After that, every push to main that changes the
-#     app (public/game/ or mobile/) builds it and sends it to TestFlight automatically. Pushes that only
-#     change the home page, the room server or other files are skipped, which saves build minutes.
-#     If automatic builds don't start: Codemagic > this app > Webhooks > "Update webhook".
+#  4. Builds are started from GitHub (.github/workflows/codemagic.yml, 11 Dec 2026): a push that changes the app
+#     (public/game/ or mobile/) starts "iOS to TestFlight"; the release and previews files start their own recipe.
+#     A push that needs nothing queues nothing. It needs the repository secret CODEMAGIC_API_TOKEN.
 workflows:
   ios-testflight:
     name: iOS to TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 45
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true
-      cancel_previous_builds: true # a newer push replaces a build that's still waiting or running
-    when:
-      changeset: # only build when the app itself changed (codemagic.yaml always counts too)
-        includes:
-          - 'public/game/'
-          - 'mobile/'
-        excludes:
-          - '**/*.md'
-          - 'mobile/store/'
-          - 'mobile/android/'
+    # Started from GitHub (.github/workflows/codemagic.yml), only when a push needs it; no push trigger here.
     integrations:
       app_store_connect: Bloppit ASC
     environment:
@@ -90,17 +73,7 @@ workflows:
     name: iOS to App Store review
     instance_type: mac_mini_m2
     max_build_duration: 75
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true
-    when:
-      changeset: # codemagic.yaml always counts too, so the first step checks that the release file itself changed
-        includes:
-          - 'mobile/store/release.json'
+    # Started from GitHub (.github/workflows/codemagic.yml), only when a push needs it; no push trigger here.
     integrations:
       app_store_connect: Bloppit ASC
     environment:
@@ -177,17 +150,7 @@ workflows:
     name: iOS previews and resubmit
     instance_type: mac_mini_m2
     max_build_duration: 90
-    triggering:
-      events:
-        - push
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true
-    when:
-      changeset: # codemagic.yaml always counts too, so the step checks that the file itself changed
-        includes:
-          - 'mobile/store/previews/resubmit.json'
+    # Started from GitHub (.github/workflows/codemagic.yml), only when a push needs it; no push trigger here.
     integrations:
       app_store_connect: Bloppit ASC
     environment:

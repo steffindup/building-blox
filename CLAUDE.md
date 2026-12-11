@@ -42,7 +42,7 @@ Bermuda), so time is short and decisions are his.
 | Push to `main` changes… | What happens |
 |---|---|
 | anything | Netlify deploys bloppit.com in about a minute (check with the Netlify connector: project `bloppit`). |
-| `public/game/` or `mobile/` | Codemagic also builds the iOS app and uploads it to **TestFlight** automatically (`codemagic.yaml`). |
+| `public/game/` or `mobile/` | Codemagic also builds the iOS app and uploads it to **TestFlight** automatically, started from GitHub (see below). |
 | | The **App Store** only gets it when Steff submits a new version himself (manual release). |
 
 **Releasing a version without App Store Connect (set up 18 Nov 2026, Steff: he wants the app to follow the website
@@ -59,6 +59,16 @@ TestFlight builds move to the next version by themselves (`mobile/scripts/releas
 in `codemagic.yaml` and `build.gradle` still is). The first real run must be watched: whether the new version keeps
 the review notes of the last one, and that the key "Bloppit ASC" has the App Manager role. Promotional text and
 screenshots are still changed in App Store Connect.
+
+**Codemagic builds are started from GitHub, only the ones a push needs (Steff, 11 Dec 2026).** `codemagic.yaml` has no
+push triggers any more: every push used to queue all three iOS recipes on the account's one Mac (shared with Stian's
+games), and the two with nothing to do still waited their turn for the machine (2 to 18 minutes each), holding up
+everything behind. Now `.github/workflows/codemagic.yml` runs `.github/codemagic-start.mjs` on each push to `main`: an app
+change starts "iOS to TestFlight" (cancelling one still waiting or running), `release.json` in the last commit starts "iOS
+to App Store review" (never TestFlight in the same push), `previews/resubmit.json` starts "iOS previews and resubmit". It
+uses the repository secret `CODEMAGIC_API_TOKEN` (Steff's Codemagic API token, added 11 Dec 2026) and checks it on every
+push. `node .github/codemagic-start.mjs --dry` prints the plan; GitHub's "Run workflow" on it starts any recipe by hand.
+If builds stop appearing, read that job's log on GitHub first.
 
 So a game fix is live on the website at once but reaches App Store players only with the next app release. Exception:
 the **Weekly** (see below) is fetched from the site by app 1.1.1 and later (not 1.1), so a new Weekly needs no app release.

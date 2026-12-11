@@ -1,0 +1,41 @@
+# Starts Bloppit's Codemagic builds from GitHub, and only the ones a push needs (Steff, 11 Dec 2026).
+# Before, every push to main queued all three iOS recipes on Codemagic's one Mac; the two that had nothing to do still
+# waited their turn for the machine (up to 15 minutes each), which held up everything behind them, Stian's games too.
+# Now codemagic.yaml has no push triggers and this job asks Codemagic's API for just what the push changed:
+#   - the app (public/game/ or mobile/, not *.md, mobile/store/ or mobile/android/) → "iOS to TestFlight",
+#     after cancelling a TestFlight build still waiting or running (it was cancel_previous_builds)
+#   - mobile/store/release.json in the last commit → "iOS to App Store review"
+#   - mobile/store/previews/resubmit.json in the last commit → "iOS previews and resubmit"
+# The token is the repository secret CODEMAGIC_API_TOKEN (Codemagic → Account settings → API token).
+# Any recipe can still be started by hand in Codemagic, or here with "Run workflow".
+name: Codemagic
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      workflow:
+        description: 'Codemagic workflow to start'
+        required: true
+        type: choice
+        options: [ios-testflight, ios-release, ios-store-media]
+
+concurrency:
+  group: codemagic
+  cancel-in-progress: false
+
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Start the builds this push needs
+        env:
+          CM_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+          BEFORE: ${{ github.event.before }}
+          MANUAL: ${{ inputs.workflow }}
+        run: node .github/codemagic-start.mjs
