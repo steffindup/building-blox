@@ -646,6 +646,10 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   the "Bloppit ASC" key) deletes a version's preview videos, uploads the two files, waits for Apple to process them and,
   with `"resubmit":true`, resubmits the version. It starts when the last commit changes `mobile/store/previews/resubmit.json`
   (commit it alone, like the release file) and refuses a version that is waiting, in review or live.
+  **The key arrives as `@file:/path`** (11 Dec 2026, run 2 failed with `ERR_OSSL_ASN1_WRONG_TAG`): Codemagic's
+  App Store Connect integration sets `APP_STORE_CONNECT_PRIVATE_KEY` to a reference its own CLI reads, not the key.
+  `mobile/scripts/asc-key.mjs` follows `@file:` and `@env:` (tested by `tests/asc-key.test.mjs`); any new script that
+  signs with the key must use it.
 - **Xcode 27 by April 2027.** Apple's notice on build 230 (ITMS-90725, 18 Nov 2026): from April 2027 uploads must be
   built with the iOS 27 SDK. Done 20 Nov 2026: both iOS workflows pin `xcode: 27.2` ("latest" was landing on overloaded machines).
 - **Dark mode: no fixed pale backgrounds behind text** (10 Dec 2026): the game follows the device's dark mode, where text is

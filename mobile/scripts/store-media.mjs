@@ -15,22 +15,7 @@ const cfg = JSON.parse(fs.readFileSync(process.argv[2] || 'mobile/store/previews
 const BUSY = ['WAITING_FOR_REVIEW', 'IN_REVIEW', 'PENDING_DEVELOPER_RELEASE', 'PENDING_APPLE_RELEASE', 'PROCESSING_FOR_APP_STORE',
   'READY_FOR_SALE', 'READY_FOR_DISTRIBUTION', 'ACCEPTED', 'REPLACED_WITH_NEW_VERSION'];
 
-// The key can arrive as PEM text, PEM with literal "\n", PEM squashed onto one line, the bare base64 body, the whole
-// PEM base64-encoded, or a path to the .p8 file (11 Dec 2026: Codemagic's first run failed with "DECODER unsupported").
-export function ascKey(raw) {
-  let k = String(raw).trim().replace(/^['"]|['"]$/g, '');
-  if (!k.includes('-----') && fs.existsSync(k)) k = fs.readFileSync(k, 'utf8').trim();
-  if (!k.includes('-----')) {   // base64: either the PEM itself encoded, or the bare DER body
-    const dec = Buffer.from(k.replace(/\s+/g, ''), 'base64');
-    if (dec.toString('utf8').includes('-----BEGIN')) k = dec.toString('utf8').trim();
-    else return crypto.createPrivateKey({ key: dec, format: 'der', type: 'pkcs8' });
-  }
-  k = k.replace(/\\n/g, '\n').replace(/\r/g, '');
-  const m = k.match(/-----BEGIN ([A-Z ]+)-----([\s\S]*?)-----END \1-----/);
-  if (!m) throw new Error(`The App Store Connect key isn't in a form I know (${k.length} characters).`);
-  const body = m[2].replace(/\s+/g, '').match(/.{1,64}/g).join('\n');
-  return crypto.createPrivateKey(`-----BEGIN ${m[1]}-----\n${body}\n-----END ${m[1]}-----\n`);
-}
+import { ascKey } from './asc-key.mjs';
 
 function token() {
   const key = process.env.APP_STORE_CONNECT_PRIVATE_KEY, kid = process.env.APP_STORE_CONNECT_KEY_IDENTIFIER,
