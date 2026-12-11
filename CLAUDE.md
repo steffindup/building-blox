@@ -416,6 +416,14 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
 - **Decorate has no Moonstone Isle set** (Steff, 10 Dec 2026): the Moon lamp and Star crystal carry `gone:1` in `DECOR`,
   so they're not on sale, not given as a Weekly gift and not counted in "Decorations x of y"; one already bought stays on
   its island.
+- **Winter Wonderland (Steff, 11 Dec 2026):** on by itself from 1 Dec to 6 Jan (`winterOn()`, `WINTER`, class `winter` on
+  `<html>`); `?winter=1|0` forces it; a grown-up can switch it off (Grown-ups corner, `bloppit-winter-off`). Bloppitopia's
+  grass turns to snow (`WINTER_COL` in `m3`), trees and roofs get snow caps, Home Island's fountain freezes with a Christmas
+  tree in it (`winterFountain3`), fairy lights round the plaza, ice floes and falling snow (`winter3`, `snowStep3`). Every
+  friend wears a Christmas hat: 3D on the GLB head node (`HAT3`, `hat3On`), drawn on the 2D puppets (`santaHat`, `hatSpot`).
+  The pup earns a "Christmas hat" (`santa`, `winter:1`) with any build from 1 Dec to 6 Jan (`winterBuilt`). Light snow
+  falls on the launch screen and home page only (`snowOverlay`, never over a build) and on the website's front page;
+  none with reduced motion. The browser tests open with `winter=0`. Reached the app with the release after 1.1.16.
 - **Play now on an island's page (Steff, 24 Nov 2026):** under the character banner of Tiny's and Nora's Trails, Pippa's
   puzzles, Blitz with Swoop and Build Anything, a red "Play now" starts that island's next build, the same one its Play
   button in Bloppitopia starts (`heroPlaySync`, `HERO_ISLE`, `isleNext`). Hidden when nothing is ready (Pippa's next

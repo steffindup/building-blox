@@ -2701,6 +2701,11 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
     <label class="switch"><input type="checkbox" id="grownBoard"> Show the board and list this player on it</label>
   </section>
   <section class="grown-sec">
+    <h3>Winter Wonderland</h3>
+    <p class="note">From 1 December to 6 January, Bloppitopia is snowy and the characters wear Christmas hats. For everyone on this device; it changes the next time Bloppit opens.</p>
+    <label class="switch"><input type="checkbox" id="grownWinter"> Snow and Christmas hats in December</label>
+  </section>
+  <section class="grown-sec">
     <h3>Crews this player is in</h3>
     <p class="note">A crew is a group with a shared building goal. Members see each other as generated names and can only send fixed phrases and stickers. You can take this player out of any crew here.</p>
     <div class="crew-grown" id="grownCrews"><p class="note">Loading…</p></div>
@@ -2945,6 +2950,55 @@ const ageButtons=a=>AGES.map(n=>`<button type="button" data-age="${n}" aria-pres
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- Winter Wonderland (Steff, 11 Dec 2026): on by itself from 1 December to 6 January ---------- */
+// ?winter=1 / ?winter=0 to preview; a grown-up can switch it off on this device (Grown-ups corner, bloppit-winter-off)
+function winterOn(){ try{ const q=new URLSearchParams(location.search).get('winter'); if(q==='1') return true; if(q==='0') return false;
+  if(localStorage.getItem('bloppit-winter-off')==='1') return false; }catch(e){}
+  const d=new Date(), m=d.getMonth()+1; return m===12||(m===1&&d.getDate()<=6); }
+const WINTER=winterOn(); if(WINTER) document.documentElement.classList.add('winter');
+// The Christmas hat, drawn in Bloppit's style (thick dark outline, flat colours, a soft shine): brim centre (cx,cy), brim width w,
+// tilt in radians (the tip flops to the right). Used on the characters' drawings in winter.
+function santaHat(x,cx,cy,w,tilt){ const s=w/100, ink='#3A2516'; x.save(); x.translate(cx,cy); x.rotate(tilt||-.12); x.scale(s,s); x.lineJoin='round'; x.lineCap='round';
+  // the red cap, flopping over to one side
+  x.beginPath(); x.moveTo(-44,-6); x.bezierCurveTo(-40,-58,-6,-92,34,-96); x.bezierCurveTo(58,-98,72,-82,70,-62); x.bezierCurveTo(60,-72,44,-74,34,-66); x.bezierCurveTo(30,-40,40,-20,44,-6); x.closePath();
+  x.fillStyle='#E0332F'; x.fill(); x.lineWidth=5; x.strokeStyle=ink; x.stroke();
+  x.save(); x.clip(); x.beginPath(); x.moveTo(12,-8); x.bezierCurveTo(14,-40,30,-70,64,-80); x.lineTo(80,-60); x.lineTo(50,-4); x.closePath(); x.fillStyle='rgba(120,10,20,.28)'; x.fill();   // shade
+  x.beginPath(); x.moveTo(-34,-10); x.bezierCurveTo(-30,-44,-10,-70,14,-80); x.lineWidth=7; x.strokeStyle='rgba(255,255,255,.28)'; x.stroke(); x.restore();   // shine
+  // the fluffy white brim
+  x.beginPath(); x.moveTo(-50,-10); for(let i=0;i<=8;i++){ const px=-50+i*12.5; x.quadraticCurveTo(px-6,-20,px,-14); } x.quadraticCurveTo(58,0,50,10);
+  for(let i=8;i>=0;i--){ const px=-50+i*12.5; x.quadraticCurveTo(px+6,18,px,12); } x.quadraticCurveTo(-58,2,-50,-10); x.closePath();
+  x.fillStyle='#FBFBF7'; x.fill(); x.lineWidth=5; x.strokeStyle=ink; x.stroke();
+  x.beginPath(); x.moveTo(-44,6); x.quadraticCurveTo(0,14,44,6); x.lineWidth=4; x.strokeStyle='#DCDDE2'; x.stroke();
+  // the pom-pom
+  x.beginPath(); x.arc(70,-60,15,0,Math.PI*2); x.fillStyle='#FBFBF7'; x.fill(); x.lineWidth=5; x.strokeStyle=ink; x.stroke();
+  x.beginPath(); x.arc(66,-64,5,0,Math.PI*2); x.fillStyle='#FFFFFF'; x.fill();
+  x.restore(); }
+// Where a character's hat goes, in its drawing's units: on the crown of the head above the eyes, as wide as the head there
+function hatSpot(im,w,h,eyes){ const cv=document.createElement('canvas'); cv.width=w; cv.height=h; const x=cv.getContext('2d'); x.drawImage(im,0,0,w,h); const d=x.getImageData(0,0,w,h).data;
+  const mx=(eyes[0][0]+eyes[1][0])/2, ed=Math.abs(eyes[1][0]-eyes[0][0]), ey=Math.min(eyes[0][1]-eyes[0][3],eyes[1][1]-eyes[1][3]);
+  let top=ey; for(let y=0;y<ey;y++){ let hit=0; for(let xx=Math.round(mx-ed*.3);xx<=mx+ed*.3;xx+=2) if(d[(y*w+xx)*4+3]>140) hit++; if(hit>3){ top=y; break; } }
+  let l=mx,r=mx; const yy=Math.round(top+(ey-top)*.45); for(let xx=0;xx<w;xx++) if(d[(yy*w+xx)*4+3]>140){ l=Math.min(l,xx); r=Math.max(r,xx); }
+  const w0=Math.max(ed*1.55,(r-l)*.95), cy=(ey-top)<w0*.25?top+w0*.02:top+(ey-top)*.42;   // eyes on the crown (Tiny): the hat sits just above them
+  return {cx:mx, cy, w:w0, top}; }
+// Light snow over the launch screen and the home page (never over a build): one canvas on top that takes no taps
+function snowOverlay(show){ if(document.getElementById('winterSnow')) return; const cv=document.createElement('canvas'); cv.id='winterSnow'; cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483000';
+  document.body.appendChild(cv); const x=cv.getContext('2d'); let F=[], W=0, H=0, on=false, last=0, dpr=1;
+  const size=()=>{ dpr=Math.min(2,devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; x.setTransform(dpr,0,0,dpr,0,0);
+    const n=Math.round(Math.min(110,W*H/9000)); F=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:1.4+Math.random()*2.6,v:14+Math.random()*28,p:Math.random()*6.3})); };
+  const draw=()=>{ x.clearRect(0,0,W,H); x.fillStyle='rgba(255,255,255,.96)'; x.shadowColor='rgba(60,100,150,.75)'; x.shadowBlur=4;
+    for(const f of F){ x.beginPath(); x.arc(f.x,f.y,f.r,0,Math.PI*2); x.fill(); } };
+  const tick=now=>{ const want=show(); if(want!==on){ on=want; cv.style.display=on?'':'none'; if(on){ size(); draw(); } }
+    if(on&&!reduceMotion){ const dt=Math.min(.05,(now-(last||now))/1000); for(const f of F){ f.y+=f.v*dt; f.x+=Math.sin(now/1300+f.p)*8*dt; if(f.y>H+4){ f.y=-4; f.x=Math.random()*W; } } draw(); }
+    last=now; on?requestAnimationFrame(tick):setTimeout(()=>requestAnimationFrame(tick),400); };
+  addEventListener('resize',()=>{ if(on){ size(); draw(); } }); requestAnimationFrame(tick); }
+if(WINTER) addEventListener('DOMContentLoaded',()=>snowOverlay(()=>{ const sp=document.getElementById('splash'), home=document.getElementById('view-home');
+  return !document.hidden&&((sp&&getComputedStyle(sp).display!=='none'&&!sp.classList.contains('gone')&&sp.getBoundingClientRect().height>0)||(home&&!home.hidden)); }));
+window.bloppitHatSheet=async()=>{ const ids=['bloppit','tiny','nora','pippa','swoop','bibi'], C=document.createElement('canvas'), cw=300, chh=330; C.width=cw*3; C.height=chh*2; const X=C.getContext('2d'); X.fillStyle='#CFE6F5'; X.fillRect(0,0,C.width,C.height);
+  for(const [i,id] of ids.entries()){ const R=RIG[id], im=new Image(); im.src=R.art; await im.decode(); const w=im.naturalWidth||im.width, h=im.naturalHeight||im.height, sp=hatSpot(im,w,h,R.eyes);
+    const pad=sp.w*.9, k=Math.min((cw-20)/w,(chh-20)/(h+pad)), ox=(i%3)*cw+(cw-w*k)/2, oy=Math.floor(i/3)*chh+10+pad*k;
+    X.save(); X.translate(ox,oy); X.scale(k,k); X.drawImage(im,0,0,w,h); santaHat(X,sp.cx,sp.cy,sp.w,-.12); X.restore(); }
+  return C.toDataURL('image/png'); };
 
 /* ---------- Brick colours ---------- */
 const PALETTE = [
@@ -7865,7 +7919,7 @@ async function openGrown(){
   if(!(await gate.ask('The Grown-ups corner is for parents.'))) return;
   $('#whoDlg').close(); renderGrown();
   $('#grownCode').hidden=true; $('#grownXferNote').hidden=true; $('#grownClaimNote').hidden=true; $('#grownClaimIn').value='';
-  familyCode=''; renderFamily(); renderGrownCrews(); $('#grownBoard').checked=boardOn(); $('#famKeyIn').value=famStored(); $('#famKeyOut').hidden=true; $('#famList').innerHTML=''; famNote('');
+  familyCode=''; renderFamily(); renderGrownCrews(); $('#grownBoard').checked=boardOn(); try{ $('#grownWinter').checked=localStorage.getItem('bloppit-winter-off')!=='1'; }catch(e){} $('#famKeyIn').value=famStored(); $('#famKeyOut').hidden=true; $('#famList').innerHTML=''; famNote('');
   const b=$('#grownDel'); delete b.dataset.confirm; b.textContent='Delete from the server';
   $('#grownDlg').showModal();
 }
@@ -10138,7 +10192,8 @@ const inPoly=(x,z,P)=>{ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){
 const scalePoly=(P,cx,cz,k)=>P.map(([x,z])=>[cx+(x-cx)*k,cz+(z-cz)*k]);
 
 // Materials, made once
-function m3(c,o){ const k=c+JSON.stringify(o||{}); ISL3.mats=ISL3.mats||new Map(); if(ISL3.mats.has(k)) return ISL3.mats.get(k);
+const WINTER_COL={'#6CC24A':'#F3F7FB','#4E9E3A':'#CFDBE7'};   // grass top and side under snow
+function m3(c,o){ if(WINTER&&WINTER_COL[c]) c=WINTER_COL[c]; const k=c+JSON.stringify(o||{}); ISL3.mats=ISL3.mats||new Map(); if(ISL3.mats.has(k)) return ISL3.mats.get(k);
   const m=new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.85,metalness:0,flatShading:true},o||{})); ISL3.mats.set(k,m); return m; }
 const GHOST3=()=>ISL3.ghost||(ISL3.ghost=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false}));
 function mesh3(geo,mat,x,y,z,o){ const m=new THREE.Mesh(geo,mat); m.position.set(x||0,y||0,z||0); m.castShadow=true; m.receiveShadow=true; if(o) Object.assign(m.rotation,o); return m; }
@@ -10148,7 +10203,8 @@ function ghostify(g){ g.traverse(o=>{ if(o.isMesh){ o.material=GHOST3(); o.castS
 function tag3(g,info){ g.userData.info=info; return g; }
 // a gable roof over a w×d box at height h
 function gable3(w,d,h,rise,c,over){ over=over||.18; const g=new THREE.Group(), L=Math.hypot(d/2+over,rise), a=Math.atan2(rise,d/2+over);
-  for(const s of [-1,1]){ const p=mesh3(new THREE.BoxGeometry(w+over*2,.12,L),m3(c),0,h+rise/2,s*(d/2+over)/2); p.rotation.x=s*a; g.add(p); }
+  for(const s of [-1,1]){ const p=mesh3(new THREE.BoxGeometry(w+over*2,.12,L),m3(c),0,h+rise/2,s*(d/2+over)/2); p.rotation.x=s*a; g.add(p);
+    if(WINTER) p.add(mesh3(new THREE.BoxGeometry(w+over*2+.04,.07,L*.78),m3('#F6FAFE'),0,.09,-s*L*.1)); }   // a layer of snow, thickest by the ridge
   const tri=new THREE.Shape([new THREE.Vector2(-d/2,0),new THREE.Vector2(d/2,0),new THREE.Vector2(0,rise)]), eg=new THREE.ExtrudeGeometry(tri,{depth:w,bevelEnabled:false});
   eg.translate(0,0,-w/2); const e=mesh3(eg,m3('#E9D9B8'),0,h,0); e.rotation.y=Math.PI/2; g.add(e); return g; }
 
@@ -10173,6 +10229,7 @@ const TOP3=.36;   // height of the grass
 function tree3(x,z,s,seed){ s=s||1; const g=new THREE.Group(); g.add(cyl3(.1*s,.15*s,.7*s,5,'#7A4E2E',0,0,0));
   const c=mesh3(new THREE.IcosahedronGeometry(.55*s,0),m3(seed%3?'#4FB33A':'#3E9E36'),0,1.05*s,0); c.scale.set(1,1.15,1); c.rotation.y=seed; g.add(c);
   if(seed%2){ const c2=mesh3(new THREE.IcosahedronGeometry(.38*s,0),m3('#5CC046'),.32*s,.75*s,.15*s); g.add(c2); }
+  if(WINTER){ const cap=mesh3(new THREE.IcosahedronGeometry(.42*s,0),m3('#F6FAFE'),0,1.5*s,0); cap.scale.set(1,.5,1); cap.rotation.y=seed; g.add(cap); }   // snow on top
   g.position.set(x,TOP3,z); return g; }
 function lamp3(x,z){ const g=new THREE.Group(); g.add(cyl3(.05,.06,1.3,5,'#3B3F46',0,0,0)); g.add(box3(.22,.22,.22,'#3B3F46',0,1.3,0));
   const l=mesh3(new THREE.BoxGeometry(.16,.16,.16),glow3('#FFE27A'),0,1.41,0); g.add(l); g.position.set(x,TOP3,z); return g; }
@@ -10630,7 +10687,8 @@ function ch3Lids(x,rig,lid,k){ x.save(); x.lineCap='round'; x.lineJoin='round';
   x.restore(); }
 // A drawing as a texture with its body measured; cached by key (the pup's depends on its colour, age and outfit)
 function ch3Art(key,draw,w,h,rig,k){ if(CH3.tex[key]) return CH3.tex[key];
-  const sh=ch3Sheet(draw,w,h,0,rig,k), m=ch3Measure(sh), tex=new THREE.CanvasTexture(sh.cv); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4;
+  const sh=ch3Sheet(draw,w,h,0,rig,k), m=ch3Measure(sh), tex=new THREE.CanvasTexture(sh.cv);
+  if(rig&&rig.headTop!=null){ m.top=sh.oy+rig.headTop*sh.S; m.cx=sh.ox+rig.headCx*sh.S; }   // a hat on: measure the body from the head, not the hat tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4;
   const art={key,sh,m,tex,lids:{},draw,w,h,rig,k}; if(Object.keys(CH3.tex).length>60){ const old=Object.keys(CH3.tex)[0]; const a=CH3.tex[old]; a.tex.dispose(); for(const t of Object.values(a.lids)) t.dispose(); delete CH3.tex[old]; }
   return CH3.tex[key]=art; }
 // Half-shut and shut eyes: the finished drawing copied (fast), with lids painted over it
@@ -10658,6 +10716,11 @@ function ch3Get(id){ if(CH3.gltf[id]) return Promise.resolve(CH3.gltf[id]); cons
     if(R.kind==='pup'){ if(!CH3.pupArt){ const [body,paws]=await Promise.all([ch3Img('/art/pup-body.png?v=2'),ch3Img('/art/pup-paws.png')]); CH3.pupArt={body,paws}; }
       base={w:PUP_CV.w,h:PUP_CV.h,rig:PUP_RIG}; }
     else { const im=await ch3Img(R.art); const w=im.naturalWidth||im.width, h=im.naturalHeight||im.height; base={w,h,rig:R,im};
+      if(WINTER&&R.eyes&&R.kind!=='spirit'){   // Winter Wonderland: the Christmas hat drawn on, with room above the head; the eyes move down with the picture,
+        // the body is still measured from the head (headTop), and the reaction drawings are left out so the hat never comes off
+        const sp=hatSpot(im,w,h,R.eyes), pad=Math.ceil(sp.w*.9), cv=document.createElement('canvas'); cv.width=w; cv.height=h+pad; const x=cv.getContext('2d');
+        x.drawImage(im,0,pad,w,h); santaHat(x,sp.cx,sp.cy+pad,sp.w,-.12); base={w,h:h+pad,rig:R,im:cv};
+        if(!R.hatPad){ R.eyes=R.eyes.map(([a,b,c,d])=>[a,b+pad,c,d]); R.hatPad=pad; R.headTop=sp.top+pad; R.headCx=sp.cx; R.poses=null; } }
       if(R.poses) base.poses={}; for(const [clip,src] of Object.entries(R.poses||{})) ch3Img(src).then(p=>{ base.poses[clip]=p; ch3Idle(()=>ch3PoseArt(id,clip,p)); },()=>{}); }
     const ref=R.kind==='pup'?ch3Art(ch3PupKey(id,0,{}),ch3PupDraw(0,R.stage,{}),base.w,base.h,PUP_RIG,1):ch3Art(id,x=>x.drawImage(base.im,0,0,base.w,base.h),base.w,base.h,R,1);
     // body height on screen: the pup by its body alone (a hat never makes it taller); the others by the drawing
@@ -10817,12 +10880,37 @@ const MODEL3={
 for(const [id,m] of Object.entries(MODEL3)) RIG[id].glb=m.glb;
 const M3={wait:{}};
 function ch3Script(src){ return M3.wait[src]||(M3.wait[src]=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=()=>{ delete M3.wait[src]; no(new Error('could not load '+src)); }; document.head.appendChild(s); })); }
+// The Christmas hat in 3D (the same hat as the drawings): a fluffy white brim, a red cap flopping to the right, a pom-pom.
+// Per friend: the part it's fixed to, its size (brim radius as a share of the model's height) and how far below the top it sits.
+const HAT3={bloppit:{on:['Head'],k:.13,dy:.09,tilt:-.18},tiny:{on:['Tiny_Body'],k:.16,dy:.04,tilt:-.12},nora:{on:['Nora_HeadControl'],k:.1,dy:.065,tilt:-.15},
+  pippa:{on:['Pippa_Head','Pippa_HeadControl'],k:.13,dy:.06,tilt:-.18},bibi:{on:['Head'],k:.14,dy:.07,tilt:-.2},swoop:{on:['Swoop_Head','Swoop_HeadControl'],k:.11,dy:.09,tilt:-.15}};
+function hat3Mesh(){ const red=new THREE.MeshStandardMaterial({color:new THREE.Color('#D8302C').convertSRGBToLinear(),roughness:.8}), white=new THREE.MeshStandardMaterial({color:new THREE.Color('#FBFBF7').convertSRGBToLinear(),roughness:1});
+  const g=new THREE.Group(), brim=new THREE.Mesh(new THREE.TorusGeometry(1,.3,10,24),white); brim.rotation.x=Math.PI/2; g.add(brim);
+  const a=new THREE.Mesh(new THREE.CylinderGeometry(.62,.96,.75,18),red); a.position.y=.38; g.add(a);
+  const j1=new THREE.Group(); j1.position.y=.75; j1.rotation.z=-.45; g.add(j1);
+  const b=new THREE.Mesh(new THREE.CylinderGeometry(.34,.62,.6,16),red); b.position.y=.28; j1.add(b);
+  const j2=new THREE.Group(); j2.position.y=.56; j2.rotation.z=-.8; j1.add(j2);
+  const c=new THREE.Mesh(new THREE.ConeGeometry(.34,.62,14),red); c.position.y=.28; j2.add(c);
+  const pom=new THREE.Mesh(new THREE.SphereGeometry(.26,14,10),white); pom.position.y=.62; j2.add(pom);
+  g.traverse(m=>{ if(m.isMesh){ m.castShadow=false; m.receiveShadow=false; m.frustumCulled=false; } }); return g; }
+function hat3On(id,sc,box){ const H=HAT3[id], h0=box.max.y-box.min.y; let node=null; for(const n of H.on){ node=sc.getObjectByName(n); if(node) break; } if(!node) node=sc;
+  sc.updateMatrixWorld(true); const hp=new THREE.Vector3(); node.getWorldPosition(hp); if(node===sc||id==='tiny'){ hp.x=(box.min.x+box.max.x)/2; hp.z=(box.min.z+box.max.z)/2; }
+  const at=new THREE.Vector3(hp.x,box.max.y-H.dy*h0,hp.z), hat=hat3Mesh(), ws=new THREE.Vector3(), wq=new THREE.Quaternion(); node.getWorldScale(ws); node.getWorldQuaternion(wq);
+  node.worldToLocal(at); hat.position.copy(at); hat.quaternion.copy(wq.invert()); hat.rotateZ(H.tilt); hat.scale.setScalar(H.k*h0/ws.y); hat.userData.xmas=1; node.add(hat); }
+// The pup's: on its head like the friends' (fixed to its Head bone), shown only when it's worn (outfit 'santa')
+function hat3Pup(sc,box){ HAT3.pup=HAT3.pup||{on:['Head'],k:.16,dy:.11,tilt:-.18}; hat3On('pup',sc,box); const hat=[]; sc.traverse(n=>{ if(n.userData&&n.userData.xmas) hat.push(n); });
+  for(const h of hat){ h.userData.xmas=0; h.userData.outfit='santa'; h.visible=false; } }
+window.bloppitHat3Sheet=async()=>{ const ids=['bloppit','tiny','nora','pippa','swoop','bibi'], out=[];
+  for(const id of ids){ try{ await ch3Get(id); await ch3Model(id); out.push([id,cv3Snap(id,null,'bust',320)]); }catch(e){ out.push([id,null,String(e)]); } }
+  for(const id of ['pup0','pup1','pup2']){ try{ await ch3Get(id); await ch3Model(id); out.push([id,cv3Snap(id,null,'bust',320,{ci:3,wear:{head:['santa',0],neck:['scarf',1]}})]); }catch(e){ out.push([id,null,String(e)]); } } return out; };
 function ch3Model(id){ const R=RIG[id], G=CH3.gltf[id]; if(!R||!R.glb||!G) return Promise.reject(new Error('no model for '+id)); if(G.model) return Promise.resolve(G.model);
   return M3.wait[id]||(M3.wait[id]=(async()=>{ if(!THREE.GLTFLoader||!window.MeshoptDecoder) await Promise.all([ch3Script('/3d/GLTFLoader.js?v=2'),ch3Script('/3d/meshopt_decoder.js?v=0.22')]);   // both, every time: a second character asked for while the two files were still arriving found the loader but not the decoder and failed (15 Nov 2026; it made tests fail now and then)
     const gltf=await new Promise((ok,no)=>new THREE.GLTFLoader().setMeshoptDecoder(window.MeshoptDecoder).load(R.glb+'?v='+MODEL3[id].v,ok,undefined,no)), sc=gltf.scene;
     sc.traverse(m=>{ if(m.isMesh){ m.castShadow=m.receiveShadow=false; m.frustumCulled=false; [].concat(m.material).forEach(ch3Filmic); } });   // the island's shadows are baked once; a soft pool under the feet instead
     sc.updateMatrixWorld(true); const box=new THREE.Box3(), v=new THREE.Vector3(), clips={};   // his size at rest (three's own box would include every pose's morphs)
     sc.traverse(m=>{ if(!m.isMesh||m3Extra(m)) return; const P=m.geometry.attributes.position, k=m3Norm(P); for(let i=0;i<P.count;i+=3) box.expandByPoint(m3Rest(m,P,i,k,v)); }); for(const c of gltf.animations) clips[c.name]=c;
+    if(WINTER&&HAT3[id]) hat3On(id,sc,box);   // Winter Wonderland: the Christmas hat, fixed to the head so it moves with it
+    if(MODEL3[id]&&MODEL3[id].pup) hat3Pup(sc,box);   // the pup's earned Christmas hat, worn like its other hats
     const M=G.model={scene:sc,clips,h0:box.max.y-box.min.y,y0:box.min.y,w0:box.max.x-box.min.x};
     CH3.size[id]={h:R.h*1.05,w:Math.min(R.h*1.1,R.h*M.w0/M.h0),head:R.h*.72}; ch3Refresh(); return M; })().catch(e=>{ delete M3.wait[id]; console.warn('model',id,e); throw e; })); }
 // The approved look was signed off under filmic tone mapping (ACES, exposure 1.25, newer three.js): the game's renderers have
@@ -10876,7 +10964,7 @@ class Model3{
   dispose(){ this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.obj); this.blob.geometry.dispose(); this.blob.material.dispose(); }
 }
 // The game's outfits in the 3D pup's wardrobe (the straw hat is the model's hat; the Moonstone crown wears the crown)
-const PUP3_WEAR={scarf:'scarf',bowtie:'bow_tie',beanie:'beanie',straw:'hat',sailor:'sailor_cap',crown:'crown',moon:'crown',glasses:'sunglasses'};
+const PUP3_WEAR={scarf:'scarf',bowtie:'bow_tie',beanie:'beanie',santa:'santa',straw:'hat',sailor:'sailor_cap',crown:'crown',moon:'crown',glasses:'sunglasses'};
 // The drawings' moves, in Tiny's own clips
 
 class Model3Ctl{
@@ -11498,6 +11586,7 @@ function homeBuild(o,W){
   // the fountain in the middle
   { const f=new THREE.Group(); f.add(cyl3(.9,.98,.34,18,'#ECE6DA',0,0,0)); f.add(cyl3(.78,.78,.04,18,'#6FB7E8',0,.3,0)); f.add(cyl3(.13,.17,.8,8,'#ECE6DA',0,.32,0)); f.add(cyl3(.38,.28,.14,12,'#ECE6DA',0,1.08,0));
     const w=mesh3(new THREE.ConeGeometry(.34,.5,12,1,true),new THREE.MeshBasicMaterial({color:0x9ED3F2,transparent:true,opacity:.6}),0,1.45,0); w.rotation.x=Math.PI; w.userData.fount=1; f.add(w);
+    if(WINTER) winterFountain3(f,w);
     f.position.set(0,TOP3,0); g.add(f); }
   // the home itself, facing the plaza
   { const [x,z]=HOME_AT.home, ry=FACE3(x,z), h=new THREE.Group(), toL=(wx,wz)=>{ const dx=wx-x, dz=wz-z, c=Math.cos(ry), s=Math.sin(ry); return [dx*c-dz*s,dx*s+dz*c]; };
@@ -11567,7 +11656,8 @@ function isl3Build(o){ ISL3.shadowDirty=true;
   for(const i of ISL3.chars3||[]) i.ctl.dispose(); ISL3.chars3=[]; ISL3.b3=ISL3.p3=ISL3.l3=null;
   const W=new THREE.Group(), n=worldCount(o); ISL3.world=W; ISL3.hits=[]; ISL3.labels=[]; ISL3.pieces={}; ISL3.isles={};
   const add=(g,info,x,z,ry)=>{ if(x!=null) g.position.set(x,g.position.y,z); if(ry) g.rotation.y=ry; if(info) tag3(g,info); W.add(g); return g; };
-  ISL3.lufu=0; if(inLufu()) lufuBuild(o,W,add); else isl3BuildBloppitopia(o,W,add);   // Chapter 2: lufu's world, or Bloppitopia
+  ISL3.snow=null;
+  ISL3.lufu=0; if(inLufu()) lufuBuild(o,W,add); else { isl3BuildBloppitopia(o,W,add); if(WINTER) winter3(W); }   // Chapter 2: lufu's world, or Bloppitopia (snowy in winter)
   ISL3.sc.add(W);
   W.traverse(x=>{ if(x.isMesh||x.isSprite||x.isInstancedMesh) ISL3.hits.push(x); });
   const AK=['face3','flame','firepool','beam','pulse','belt','bloppit','bob','burst','cheer','cloud','crane','flap','coral','float','fly','fount','hand','kite','longtail','mist','race','roty','smoke','spin','sway','swing','twinkle','upright','waddle','wheel','zzz'];
@@ -11587,6 +11677,43 @@ function isleGlow3(id,r){
   const d=new THREE.Mesh(new THREE.PlaneGeometry(r*3.3,r*3.3),m); d.rotation.x=-Math.PI/2; d.position.y=-1.27; d.renderOrder=-1; d.userData.glow=id; d.raycast=()=>{}; return d;
 }
 window.bloppitIsleGlows=dbg=>{ const out=[]; if(ISL3.world) ISL3.world.traverse(x=>{ if(x.userData&&x.userData.glow) out.push(dbg?[x.userData.glow,x.visible,x.parent.visible,x.material.opacity,x.getWorldPosition(new THREE.Vector3()).y]:x.userData.glow); }); return dbg?out:out.sort(); };   // for tests
+// Winter Wonderland on Bloppitopia: the fountain freezes and a Christmas tree stands in it, fairy lights round the plaza,
+// ice floes along the shores and snow falling over the map (grass, trees and roofs turn snowy in m3, tree3 and gable3)
+function winterFountain3(f,w){
+  w.visible=false; w.userData.fount=null;
+  f.children.forEach(m=>{ if(m.isMesh&&m.material&&m.material.color&&m.geometry.parameters&&m.geometry.parameters.radiusTop===.78) m.material=m3('#DDEFF8'); });   // ice
+  const t=new THREE.Group(), green=['#1F7A4A','#23875A','#2A9564'];
+  [[.62,.7,.55],[.5,.62,.98],[.36,.55,1.38],[.22,.45,1.72]].forEach(([r,h,y],i)=>t.add(mesh3(new THREE.ConeGeometry(r,h,9),m3(green[i%3]),0,y,0)));
+  [[.6,.62],[.48,1.02],[.33,1.42],[.2,1.76]].forEach(([r,y],k)=>{ for(let i=0;i<7-k;i++){ const a=i/(7-k)*Math.PI*2+k*.7, c=['#E8343A','#F4BC22','#3E8FE0','#FFFFFF'][(i+k)%4];
+    t.add(mesh3(new THREE.SphereGeometry(.05,6,5),glow3(c),Math.cos(a)*r*.86,y-.16,Math.sin(a)*r*.86)); } });
+  const star=new THREE.Shape(); for(let i=0;i<10;i++){ const a=i/10*Math.PI*2-Math.PI/2, rr=i%2?.07:.17; i?star.lineTo(Math.cos(a)*rr,-Math.sin(a)*rr):star.moveTo(Math.cos(a)*rr,-Math.sin(a)*rr); }
+  const st=mesh3(new THREE.ExtrudeGeometry(star,{depth:.05,bevelEnabled:false}),glow3('#FFD84A'),0,2.05,-.025); t.add(st);
+  t.position.y=.3; f.add(t);
+}
+function winter3(W){
+  // fairy lights round the plaza
+  const n=40, bulbs=['#E8343A','#F4BC22','#38B26A','#3E8FE0','#FFFFFF'];
+  for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; W.add(mesh3(new THREE.SphereGeometry(.055,6,5),glow3(bulbs[i%5]),Math.cos(a)*1.42,TOP3+.07,Math.sin(a)*1.42)); }
+  // ice floes along the shores
+  const rnd=i=>{ const v=Math.sin(i*91.7+3.1)*43758.5; return v-Math.floor(v); };
+  const near=(a,b,w)=>Math.abs(((a-b+Math.PI*3)%(Math.PI*2))-Math.PI)<w;   // keep clear of the jetty, the boat's path and the bridges
+  const ring=(cx,cz,R,k,seed,avoid)=>{ for(let i=0,tries=0;i<k&&tries<60;tries++){ const a=rnd(seed+tries)*Math.PI*2; if(avoid.some(b=>near(a,b,.42))) continue; i++;
+    const rr=R+.9+rnd(seed+tries+50)*1.8, s=.18+rnd(seed+tries+90)*.3;
+    const fl=mesh3(new THREE.CylinderGeometry(s,s*1.08,.1,5+(i%3)),m3('#F2F8FC'),cx+Math.cos(a)*rr,-1.25,cz+Math.sin(a)*rr); fl.rotation.y=rnd(seed+tries+7)*6; fl.raycast=()=>{}; fl.castShadow=false; W.add(fl); } };
+  const toIsle=Object.values(ISLES).filter(I=>!I.mystery).map(I=>Math.atan2(I.z,I.x));
+  ring(0,0,HOME_R,10,1,[Math.PI/2,...toIsle]); for(const [id,I] of Object.entries(ISLES)) if(!I.mystery) ring(I.x,I.z,I.r,5,id.length*13,[Math.atan2(-I.z,-I.x)]);
+  // falling snow
+  const N=ISL3.lite?350:900, P=new Float32Array(N*3), sp=new Float32Array(N);
+  for(let i=0;i<N;i++){ P[i*3]=(rnd(i)-.5)*60; P[i*3+1]=rnd(i+3000)*24-1; P[i*3+2]=(rnd(i+6000)-.5)*60; sp[i]=.6+rnd(i+9000)*.8; }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(P,3));
+  if(!ISL3.flakeTex){ const cv=document.createElement('canvas'); cv.width=cv.height=32; const x=cv.getContext('2d'), g=x.createRadialGradient(16,16,0,16,16,16); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.45,'rgba(255,255,255,.85)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,32,32); ISL3.flakeTex=new THREE.CanvasTexture(cv); }
+  const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:.13,map:ISL3.flakeTex,transparent:true,depthWrite:false,fog:false,opacity:.95}));
+  pts.raycast=()=>{}; pts.frustumCulled=false; pts.userData.snow=1; W.add(pts); ISL3.snow={pts,sp,N,last:null};
+}
+function snowStep3(t){ const S=ISL3.snow; if(reduceMotion){ S.last=t; return; } const dt=S.last==null?0:Math.min(.1,t-S.last); S.last=t; if(!dt) return;
+  const P=S.pts.geometry.attributes.position, a=P.array;
+  for(let i=0;i<S.N;i++){ a[i*3+1]-=S.sp[i]*1.1*dt; a[i*3]+=Math.sin(t*.7+i)*.25*dt; if(a[i*3+1]<-1.2) a[i*3+1]+=24; }
+  P.needsUpdate=true; }
 function isl3BuildBloppitopia(o,W,add){
   // Home Island
   add(islandBody3(HOMEP,0,0,1.3,true),'land:beach');
@@ -11930,7 +12057,7 @@ function isl3Frame(now){
   ISL3.raf=0; if(!ISL3.on) return;
   // never more than 30 frames a second, even under a finger (asking a phone's GPU for every screen refresh piles up work faster
   // than it can draw it, and touches start to lag); 30 while touched, flying or animating, 15 when the world is still
-  const touching=ISL3.dragging||ISL3.fly||ISL3.down||now-(ISL3.input||0)<2500, anim=ISL3.react||ISL3.say||(ISL3.chars3&&ISL3.chars3.length&&!reduceMotion&&!ISL3.lite)||(ISL3.pops&&ISL3.pops.length)||(ISL3.parts&&ISL3.parts.length), busy=touching||anim||!!ISL3.cine;
+  const touching=ISL3.dragging||ISL3.fly||ISL3.down||now-(ISL3.input||0)<2500, anim=ISL3.react||ISL3.say||(ISL3.chars3&&ISL3.chars3.length&&!reduceMotion&&!ISL3.lite)||(ISL3.pops&&ISL3.pops.length)||(ISL3.parts&&ISL3.parts.length)||(ISL3.snow&&!reduceMotion), busy=touching||anim||!!ISL3.cine;
   if(ISL3.hidden){ return; }   // scrolled off screen: the observer starts it again
   const gap=ISL3.cine?ISL3.cine.film?200:(ISL3.coarse??(ISL3.coarse=matchMedia('(pointer: coarse)').matches)?24:16):busy?33:66;   // the arrival film runs smoother
   if(now-(ISL3.last||0)<gap-6){ ISL3.raf=requestAnimationFrame(isl3Frame); return; } ISL3.last=now;
@@ -11938,6 +12065,7 @@ function isl3Frame(now){
   if(ISL3.cine) isl3CineStep(now); else if(ISL3.fly) isl3FlyStep(now); else if(ISL3.ctl) ISL3.ctl.update();
   const A=ISL3.anim||[]; if(!reduceMotion) for(const x of A) isl3Animate(x,t); else for(const x of A) if(x.userData.hand) isl3Animate(x,t);
   isl3Pops(now);
+  if(ISL3.snow) snowStep3(t);
   isl3ReactStep(now);
   if(ISL3.r.shadowMap.enabled){ const sh=ISL3.shadowDirty||ISL3.dragging||(ISL3.pops&&ISL3.pops.length)||ISL3.revealing||ISL3.arrive||now-(ISL3.shT||0)>400; ISL3.r.shadowMap.needsUpdate=!!sh; if(sh){ ISL3.shT=now; ISL3.shadowDirty=false; } }
   ISL3.r.render(ISL3.sc,ISL3.cam); isl3SayPlace(); { const k=ISL3.cam.matrixWorld.elements.join()+'|'+ISL3.r.domElement.width; if(k!==ISL3.labK||ISL3.dirty){ ISL3.labK=k; isl3PlaceLabels(); } } ISL3.dirty=false;
@@ -12295,10 +12423,12 @@ const ACC=[
   {id:'sailor',name:'Sailor cap',slot:'head',lvl:11},
   {id:'crown',name:'Legend crown',slot:'head',legend:1},
   {id:'moon',name:'Moonstone crown',slot:'head',finale:1},   // the reward for completing all of Bloppitopia
+  {id:'santa',name:'Christmas hat',slot:'head',winter:1},   // Winter Wonderland (11 Dec 2026): earned by finishing a build between 1 Dec and 6 Jan, kept after
   {id:'shoes',name:'Shoes',slot:'feet',lvl:2,d3:1},   // with the living characters: earned like the rest
   {id:'prop',name:'Toy',slot:'prop',lvl:6,d3:1},      // a toy boat, a skateboard, a laptop bag, by age
 ];
-const accOwned=(a,o)=>a.finale?worldComplete(o):a.legend?pupStage(o)>=2:otterLevel(o)>=a.lvl;
+const winterBuilt=o=>Object.values((o&&o.builds)||{}).some(b=>{ if(!b||!b.t) return false; const d=new Date(b.t), m=d.getMonth()+1; return m===12||(m===1&&d.getDate()<=6); });
+const accOwned=(a,o)=>a.winter?winterBuilt(o):a.finale?worldComplete(o):a.legend?pupStage(o)>=2:otterLevel(o)>=a.lvl;
 const accOn=(a,w)=>(w[a.slot]||[])[0]===a.id;
 function accWear(o){ const w=o&&o.wear&&typeof o.wear==='object'?o.wear:{}, out={}; for(const s of ['neck','head','face','feet','prop']){ const v=w[s]; if(Array.isArray(v)&&ACC.some(a=>a.id===v[0]&&a.slot===s)) out[s]=[v[0],Number.isInteger(v[1])?v[1]:0]; } return out; }
 // The shapes, in the pup drawing's own coordinates (239×300, the head's top at y≈0, the chin at y≈140)
@@ -12314,6 +12444,10 @@ function accShapes(id,c,st){ const d=pupShade(c,-.3), l=pupShade(c,.35);
     case 'beanie': return [{d:'M50 30 C48 -22 206 -26 204 22 Z',f:c,r:[-11,128,20]},{d:'M46 18 L206 10 L208 32 L48 40 Z',f:d,r:[-11,128,20]},{c:[126,-24,15],f:l,r:[-11,128,20]}];
     case 'straw': return [{e:[128,22,104,20],f:'#E9C46A',r:[-10,128,22]},{d:'M74 22 C72 -26 184 -30 182 18 Z',f:'#F2D58A',r:[-10,128,22]},{d:'M74 10 L182 6 L183 18 L74 22 Z',f:c,r:[-10,128,22]}];
     case 'sailor': return [{d:'M64 28 C60 -14 194 -18 192 22 Z',f:'#FFFFFF',r:[-11,128,22]},{d:'M60 18 L196 10 L198 30 L62 38 Z',f:c,r:[-11,128,22]},{e:[126,34,72,9],f:'#14202C',r:[-11,128,22]}];
+    case 'santa': { const R=[-11,128,20]; return [   // the Christmas hat: red cap flopping right, fluffy brim, pom-pom (the same hat as the friends')
+      {d:'M52 26 C56 -30 120 -62 176 -66 C204 -68 220 -52 218 -32 C206 -44 190 -46 178 -38 C172 -14 190 6 204 22 Z',f:'#E0332F',r:R},
+      {d:'M44 14 Q52 4 62 12 Q72 2 82 10 Q92 0 102 8 Q112 -2 122 6 Q132 -2 142 6 Q152 -2 162 6 Q172 0 182 8 Q192 2 200 10 Q212 12 210 26 Q204 40 192 36 Q182 44 172 36 Q162 46 152 38 Q142 46 132 38 Q122 46 112 38 Q102 46 92 38 Q82 44 72 38 Q62 42 54 36 Q42 32 44 14 Z',f:'#FBFBF7',r:R},
+      {c:[218,-32,15],f:'#FBFBF7',r:R}]; }
     case 'moon': return [{d:'M74 26 L76 -26 L100 0 L126 -36 L152 0 L176 -30 L180 22 Z',f:'#D9E2EC',r:[-11,128,10]},{d:'M74 26 L180 22 L180 12 L75 16 Z',f:c,r:[-11,128,10]},{d:'M126 -22 L136 -4 L126 12 L116 -4 Z',f:'#AC78BA',r:[-11,128,10]},{c:[126,-4,4],f:'#FFFFFF',r:[-11,128,10]},{c:[94,6,5],f:'#9FC3E9',r:[-11,128,10]},{c:[158,2,5],f:'#9FC3E9',r:[-11,128,10]}];
     case 'crown': return [{d:'M78 24 L80 -22 L102 2 L126 -30 L150 -2 L172 -26 L176 20 Z',f:'#F4BC22',r:[-11,128,10]},{c:[126,-6,7],f:c,r:[-11,128,10]},{c:[100,4,5],f:c,r:[-11,128,10]},{c:[152,0,5],f:c,r:[-11,128,10]}];
     case 'glasses': return [{e:[113,78,22,18],f:'rgba(20,32,44,.82)',s:c,w:5},{e:[181,63,19,16],f:'rgba(20,32,44,.82)',s:c,w:5},{d:'M134 72 Q148 62 162 66',s:c,w:5}];
@@ -12340,7 +12474,7 @@ function wardrobeOpen(){ const d=$('#accDlg'), o=worldStore(), w=accWear(o), fir
 function accRender(all){ const o=worldStore(), D=ISL3.accDraft, prev={...o,wear:{...accWear(o),[D.slot]:[D.id,D.ci]}};
   $('#accPic').innerHTML=pupFig(prev,{vb:PUP_ROUND,par:'xMidYMid slice',svg:1});
   { const h=$('#accPic'), feet=D.slot==='feet'||D.slot==='prop'; cv3(h,{who:'pup',frame:feet?'full':'bust',o:prev,wear:prev.wear}); if(h.__try!==D.id+D.ci){ const first=h.__try==null; h.__try=D.id+D.ci; if(!first) setTimeout(()=>cv3Play(h,'spin'),30); } }
-  $('#accList').innerHTML=ACC.filter(a=>!a.d3||ch3On()).map(a=>{ const own=accOwned(a,o), on=accOn(a,accWear(o)); return `<button type="button" data-acc="${a.id}" aria-pressed="${a.id===D.id}" ${own?'':'disabled'}>${escapeHTML(accName(a,o))}<small>${own?(on?'Wearing':'Yours'):a.finale?'Finish Bloppitopia':a.legend?'At Legend':'Level '+a.lvl}</small></button>`; }).join('');
+  $('#accList').innerHTML=ACC.filter(a=>!a.d3||ch3On()).map(a=>{ const own=accOwned(a,o), on=accOn(a,accWear(o)); return `<button type="button" data-acc="${a.id}" aria-pressed="${a.id===D.id}" ${own?'':'disabled'}>${escapeHTML(accName(a,o))}<small>${own?(on?'Wearing':'Yours'):a.winter?'A build in December':a.finale?'Finish Bloppitopia':a.legend?'At Legend':'Level '+a.lvl}</small></button>`; }).join('');
   $('#accCols').innerHTML=PUP_COLORS.map((c,i)=>`<button type="button" role="radio" aria-checked="${i===D.ci}" aria-label="${c.n}" title="${c.n}" data-col="${i}" style="--c:${c.c}"></button>`).join('');
   $('#accOff').hidden=!accOn(ACC.find(a=>a.id===D.id)||{slot:D.slot},accWear(o)); }
 function accSave(on){ const o=worldStore(), D=ISL3.accDraft, w=accWear(o); if(on) w[D.slot]=[D.id,D.ci]; else delete w[D.slot]; o.wear=w; o.wearAt=Date.now(); worldSet(o); track(on?'acc_wear:'+D.id:'acc_off'); sfx.chirp(); isl3PupRedress(); }
@@ -12964,6 +13098,7 @@ const BOARD_KEY='bloppit-board-v1';
 function boardOn(){ try{ return localStorage.getItem(pkey(BOARD_KEY))!=='0'; }catch(e){ return true; } }   // on by default; off only once a grown-up switches it off
 function boardSet(on){ try{ localStorage.setItem(pkey(BOARD_KEY),on?'1':'0'); }catch(e){} track(on?'board_on':'board_off'); renderBoard(); }
 $('#grownBoard').addEventListener('change',e=>boardSet(e.target.checked));
+$('#grownWinter').addEventListener('change',e=>{ try{ if(e.target.checked) localStorage.removeItem('bloppit-winter-off'); else localStorage.setItem('bloppit-winter-off','1'); }catch(x){} track(e.target.checked?'winter_on':'winter_off'); });
 function boardRows(b){ return b.length?b.map(e=>`<div class="${e.me?'me':''}"><span class="rk">${e.rank}</span><span>${escapeHTML(e.name)}${e.me?' (you)':''}</span><span>${e.clean?'✨ clean':''}</span>${wsStars(e.rating??OLD_STARS[e.stars]??0)}</div>`).join(''):'<p class="note">Nobody on the board yet this week. Finish Bibi’s Weekly Bloppit to be first.</p>'; }
 async function renderBoard(){
   const card=$('#dyBoard'); if(!boardOn()){ card.hidden=true; return; }

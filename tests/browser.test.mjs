@@ -34,7 +34,7 @@ async function open(url, { viewport = { width: 1000, height: 800 }, init, at, to
   const page = await ctx.newPage(); const errors = []; page.on('pageerror', (e) => { errors.push(e.message); if (process.env.STACKS) console.log('STACK', e.stack); });
   if (init) await page.addInitScript(init.fn, init.arg);
   if (at) await page.clock.setFixedTime(new Date(at));
-  const u = url.replace(/^([^#]*)/, (m) => m + (m.includes('?') ? '&' : '?') + 'lite3d=1' + (/films=/.test(m) ? '' : '&films=0') + (/intros=/.test(m) ? '' : '&intros=0') + (/who=/.test(m) ? '' : '&who=0'));   // and no first-time "how it works" guides, except in the tests about them   // a light 3D world: the test machine has no GPU; the island films only in the tests about them
+  const u = url.replace(/^([^#]*)/, (m) => m + (m.includes('?') ? '&' : '?') + 'lite3d=1' + (/films=/.test(m) ? '' : '&films=0') + (/intros=/.test(m) ? '' : '&intros=0') + (/who=/.test(m) ? '' : '&who=0') + (/winter=/.test(m) ? '' : '&winter=0'));   // winter off unless a test asks (the tests run in December too)   // and no first-time "how it works" guides, except in the tests about them   // a light 3D world: the test machine has no GPU; the island films only in the tests about them
   await page.goto(BASE + u, { waitUntil: 'load' }); await page.waitForTimeout(2500);
   return { page, ctx, errors, view: () => page.evaluate(() => [...document.querySelectorAll('section.view')].find((v) => !v.hidden)?.id), text: (sel) => page.evaluate((s) => document.querySelector(s)?.textContent.replace(/\s+/g, ' ').trim(), sel) };
 }
@@ -678,6 +678,26 @@ test('a race against Swoop starts and shows him in the banner on his turn', { sk
   await t.page.evaluate(() => document.getElementById('mpRoomBtn').click()); await t.page.waitForTimeout(600);
   assert.equal(await t.page.evaluate(() => document.getElementById('mpBar').hidden), true);
   assert.deepEqual(t.errors, []); await t.ctx.close();
+});
+
+test('Winter Wonderland: snow on Bloppitopia, a tree in the frozen fountain, snow on the home page, a grown-ups switch (Steff, 11 Dec 2026)', { skip: skip() }, async () => {
+  const seed = { fn: () => { localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })); } };
+  const t = await open('?nosplash=1&welcome=0&winter=1', { init: seed });
+  assert.equal(await t.page.evaluate(() => document.documentElement.classList.contains('winter')), true, 'winter is on');
+  await t.page.waitForFunction(() => { const c = document.getElementById('winterSnow'); return c && c.style.display !== 'none'; }, null, { timeout: 8000 });   // snow over the home page
+  assert.equal(await t.page.evaluate(() => getComputedStyle(document.getElementById('winterSnow')).pointerEvents), 'none', 'the snow takes no taps');
+  await t.page.evaluate(() => document.getElementById('tab-island').click());
+  await t.page.waitForFunction(() => document.getElementById('winterSnow').style.display === 'none', null, { timeout: 8000 });   // not over Bloppitopia (it has its own) or a build
+  await t.page.waitForFunction(() => !!(window.bloppitIsland3 && window.bloppitIsland3().snow), null, { timeout: 20000 });
+  const w = await t.page.evaluate(() => { const I = window.bloppitIsland3(); let star = 0, bulbs = 0; I.world.traverse(m => { if (m.isMesh && m.geometry && m.geometry.type === 'ExtrudeGeometry' && (m.material.userData || {}).glow) star++; if (m.isMesh && m.geometry && m.geometry.type === 'SphereGeometry' && (m.material.userData || {}).glow) bulbs++; });
+    return { flakes: I.snow.N, star, bulbs }; });
+  assert.ok(w.flakes > 100, 'snow falls'); assert.ok(w.star >= 1, 'a star on the tree'); assert.ok(w.bulbs >= 40, 'fairy lights');
+  // the grown-ups switch turns it off on this device (from the next visit)
+  await t.page.evaluate(() => { localStorage.setItem('bloppit-winter-off', '1'); });
+  await t.ctx.close();
+  const u = await open('?nosplash=1&welcome=0&winter=', { init: { fn: () => { localStorage.setItem('bloppit-winter-off', '1'); localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })); } }, at: '2026-12-11T15:00:00Z' });
+  assert.equal(await u.page.evaluate(() => document.documentElement.classList.contains('winter')), false, 'switched off by a grown-up');
+  assert.deepEqual(t.errors, []); assert.deepEqual(u.errors, []); await u.ctx.close();
 });
 
 test('the parts box stays shut while Swoop builds: no getting bricks ready on his turn (Steff, 10 Dec 2026)', { skip: skip() }, async () => {
