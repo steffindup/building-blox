@@ -109,7 +109,7 @@
 // Sound plays alongside the player's own music (Music, Spotify): the game's sounds are "ambient", so they mix in and follow
 // the silent switch. A film with its sound on switches to "playback" while it plays (always heard; other music pauses),
 // then back. iPhone and iPad (app and Safari) know navigator.audioSession; elsewhere this does nothing.
-window.bloppitAudioType=function(t){ try{ var s=navigator.audioSession; if(s&&s.type!==t) s.type=t; }catch(x){} };
+window.bloppitAudioType=function(t){ try{ var s=navigator.audioSession; if(s&&s.type!==t){ s.type=t; window.bloppitAudioRenew=1; } }catch(x){} };   // a switch can leave iOS's sound engine silent while it says it's running: the next tap starts a fresh one (Steff, 12 Dec 2026)
 window.bloppitAudioType('ambient');
 </script>
 <script>
@@ -4931,7 +4931,7 @@ function showPage(k){
 const sfx=(()=>{
   let ac=null, master=null, out=null, mbus=null, on=true, musicOn=true, last={};
   try{ on=localStorage.getItem('bloppit-sound')!=='off'; musicOn=localStorage.getItem('bloppit-music')!=='off'; }catch(e){}
-  const ctx=()=>{ if(!ac){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ac=new C();
+  const ctx=()=>{ if(!ac){ const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; ac=new C(); try{ ac.addEventListener('statechange',()=>{ if(ac&&ac.state==='interrupted') window.bloppitAudioRenew=1; }); }catch(e){}
       master=ac.createGain(); master.gain.value=.6; master.connect(ac.destination);
       const comp=ac.createDynamicsCompressor(); comp.threshold.value=-14; comp.ratio.value=3; comp.attack.value=.004; comp.release.value=.2; comp.connect(master);
       out=ac.createGain(); out.gain.value=.95; out.connect(comp);
@@ -4939,7 +4939,7 @@ const sfx=(()=>{
     wake(); return ac; };
   // Back from the background (or a phone call), iPhone leaves the sound 'interrupted', not 'suspended': wake it from
   // either. If a tap can't wake it, start a fresh one (it was stuck), so the sound never stays off until a restart.
-  let stuckT=0;
+  let stuckT=0; const IOS_SOUND=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   function wake(tap){ if(!ac||ac.state==='running') return; if(ac.state!=='closed'){ try{ const r=ac.resume(); r&&r.catch&&r.catch(()=>{}); }catch(e){} }
     if(tap&&!stuckT) stuckT=setTimeout(()=>{ stuckT=0; if(ac&&ac.state!=='running'&&!document.hidden) fresh(); },600); }
   function fresh(){ const old=ac; ac=null; master=out=mbus=null; rev=echo=null; clearInterval(M.timer); M.playing=false; last={};
@@ -5043,11 +5043,16 @@ const sfx=(()=>{
     if(want&&!M.playing){ M.playing=true; M.next=n+.1; M.timer=setInterval(musicTick,60); }
     else if(!want&&M.playing){ clearTimeout(M.stopT); M.stopT=setTimeout(()=>{ if(mbus.gain.value<.01){ M.playing=false; clearInterval(M.timer); } },500); } }
   // starts with the first tap (browsers only allow sound after one), steps aside for films and when the page is hidden
-  const kick=()=>{ if(ac) wake(true); if(!on||!musicOn) return; if(ctx()) musicLevel(); };
+  // iPhone can leave the sound engine silent while it still says 'running' (Steff, 12 Dec 2026: no sound at all, silent
+  // switch on or off): after a film switches the sound mode and back, and after the app was in the background or Control
+  // Center was open. So the first tap after any of those starts a fresh engine, inside the tap, where iOS allows sound.
+  const kick=()=>{ if(window.bloppitAudioRenew&&ac&&!filmLoud()){ window.bloppitAudioRenew=0; fresh(); }
+    if(ac) wake(true); if(!on||!musicOn) return; if(ctx()) musicLevel(); };
+  const renewLater=()=>{ if(IOS_SOUND) window.bloppitAudioRenew=1; };
   ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,kick,{capture:true,passive:true}));
-  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) wake(); musicLevel(); });
-  addEventListener('pageshow',()=>{ wake(); musicLevel(); }); addEventListener('focus',()=>{ wake(); musicLevel(); });
-  try{ const App=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App; App&&App.addListener&&App.addListener('resume',()=>{ wake(); musicLevel(); }); }catch(e){}
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden){ renewLater(); wake(); } musicLevel(); });
+  addEventListener('pageshow',()=>{ wake(); musicLevel(); }); addEventListener('focus',()=>{ renewLater(); wake(); musicLevel(); });
+  try{ const App=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App; App&&App.addListener&&App.addListener('resume',()=>{ renewLater(); wake(); musicLevel(); }); App&&App.addListener&&App.addListener('pause',renewLater); }catch(e){}
   ['play','playing','pause','ended','volumechange','emptied'].forEach(ev=>document.addEventListener(ev,()=>{ sessionType(); setTimeout(()=>{ sessionType(); musicLevel(); },30); },true));
 
   return {

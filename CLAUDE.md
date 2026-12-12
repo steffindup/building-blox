@@ -684,6 +684,12 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   signs with the key must use it.
 - **Xcode 27 by April 2027.** Apple's notice on build 230 (ITMS-90725, 18 Nov 2026): from April 2027 uploads must be
   built with the iOS 27 SDK. Done 20 Nov 2026: both iOS workflows pin `xcode: 27.2` ("latest" was landing on overloaded machines).
+- **iPhone sound went silent while saying "running"** (Steff, 12 Dec 2026: no music or effects at all, silent switch on or
+  off). A switch of `navigator.audioSession.type` (ambient ↔ playback around a film), the app going to the background, or
+  Control Center can leave WebKit's AudioContext at `running` with nothing coming out, and `wake()` only resumed contexts
+  that weren't running. Now `bloppitAudioType`, an `interrupted` state, focus/visibility and the app's pause/resume set
+  `window.bloppitAudioRenew` (iPhone/iPad only, except the type switch), and the next tap's `kick` calls `fresh()`: a new
+  context made inside the tap. Not tested on a real iPhone from the sandbox: confirm with Steff in TestFlight.
 - **Dark mode: no fixed pale backgrounds behind text** (10 Dec 2026): the game follows the device's dark mode, where text is
   white, so a box with a fixed pale colour (`#FDEEF3`, `#FFF6D6`, `#fff`) hid its words. Steff found the ticked builder in
   Pass the Puzzle's "who takes part" unreadable. Tint from the theme instead: `color-mix(in srgb,var(--c-crew) 14%,var(--page))`.
