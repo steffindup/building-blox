@@ -435,6 +435,11 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   It sits under a film (z-index 55 vs 60), so a film that opens a build plays first. `?preview=0` switches it off; the
   browser tests add it. **Bloppitopia's goal line:** the small bar beside "1 more …" is hidden when the goal is one build
   away (it always sat at an empty sliver); it shows when there's progress to see.
+- **The 3D pup's outfits take their colour (Steff, 12 Dec 2026):** the wardrobe's colour buttons used to change nothing on
+  the 3D pup (only its brick was coloured; the GLB outfits kept their built-in colours). `Model3Ctl.tintWear` now colours
+  each piece's main fabric (its largest `Pup_Wardrobe_mint|blue|navy|brown` material) in the picked colour and its other
+  coloured parts a darker shade; cream, gold and lenses stay, like the drawn outfits. `window.bloppitWearSnap(id,ci,wear)`
+  pictures a pup in an outfit for checks.
 - **Winter Wonderland (Steff, 11 Dec 2026):** on by itself from 1 Dec to 6 Jan (`winterOn()`, `WINTER`, class `winter` on
   `<html>`); `?winter=1|0` forces it; a grown-up can switch it off (Grown-ups corner, `bloppit-winter-off`). Bloppitopia's
   grass turns to snow (`WINTER_COL` in `m3`), trees and roofs get snow caps, Home Island's fountain freezes with a Christmas

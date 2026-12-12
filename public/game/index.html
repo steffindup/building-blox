@@ -10938,6 +10938,7 @@ function hat3On(id,sc,box){ const H=HAT3[id], h0=box.max.y-box.min.y; let node=n
 // The pup's: on its head like the friends' (fixed to its Head bone), shown only when it's worn (outfit 'santa')
 function hat3Pup(sc,box){ HAT3.pup=HAT3.pup||{on:['Head'],k:.16,dy:.11,tilt:-.18}; hat3On('pup',sc,box); const hat=[]; sc.traverse(n=>{ if(n.userData&&n.userData.xmas) hat.push(n); });
   for(const h of hat){ h.userData.xmas=0; h.userData.outfit='santa'; h.visible=false; } }
+window.bloppitWearSnap=async(id,ci,wear,frame)=>{ await ch3Get(id); await ch3Model(id); return cv3Snap(id,null,frame||'full',320,{ci,wear}); };   // the 3D pup in an outfit, as a picture (tests)
 window.bloppitHat3Sheet=async()=>{ const ids=['bloppit','tiny','nora','pippa','swoop','bibi'], out=[];
   for(const id of ids){ try{ await ch3Get(id); await ch3Model(id); out.push([id,cv3Snap(id,null,'bust',320)]); }catch(e){ out.push([id,null,String(e)]); } }
   for(const id of ['pup0','pup1','pup2']){ try{ await ch3Get(id); await ch3Model(id); out.push([id,cv3Snap(id,null,'bust',320,{ci:3,wear:{head:['santa',0],neck:['scarf',1]}})]); }catch(e){ out.push([id,null,String(e)]); } } return out; };
@@ -10998,7 +10999,21 @@ class Model3{
         n.traverse(m=>{ if(!m.isMesh) return; if(!m.userData.ownBrick){ m.material=Array.isArray(m.material)?m.material.map(x=>x.clone()):m.material.clone(); [].concat(m.material).forEach(ch3Filmic); m.userData.ownBrick=1; }
           for(const mt of [].concat(m.material)) mt.color.copy(col).multiplyScalar(/Side/.test(mt.name)?.4:/Top/.test(mt.name)?1:.7); }); }
       else if(u.outfit) n.visible=on.has(u.outfit);
-      else if(u.wardrobeSlot) n.visible=!!(u.wardrobeSlot==='shoes'?w.feet:u.wardrobeSlot==='accessory'?w.prop:0); }); }
+      else if(u.wardrobeSlot) n.visible=!!(u.wardrobeSlot==='shoes'?w.feet:u.wardrobeSlot==='accessory'?w.prop:0); });
+    this.tintWear(w); }
+  // The colour picked for an outfit piece (Steff, 12 Dec 2026: the colours did nothing in 3D, only the brick took one).
+  // Each piece's main fabric takes the colour and its other coloured parts a darker shade of it; cream, gold and the
+  // lenses stay as they are, like the drawn outfits (a beanie's cuff and pom, a sailor cap's white, a crown's gold).
+  tintWear(w){ if(!this.wearMain){ const vol=new Map(), meshes=[];
+      this.obj.traverse(m=>{ const u=m.userData||{}, g=u.outfit||u.wardrobeSlot; if(!g||!m.isMesh) return;
+        const mt=[].concat(m.material)[0], nm=(mt&&mt.name)||''; if(!/^Pup_Wardrobe_(mint|blue|navy|brown)/.test(nm)) return;
+        m.material=Array.isArray(m.material)?m.material.map(x=>x.clone()):m.material.clone(); m.geometry.computeBoundingBox(); const bb=m.geometry.boundingBox, v=(bb.max.x-bb.min.x)*(bb.max.y-bb.min.y)*(bb.max.z-bb.min.z);
+        const key=g+'|'+nm; vol.set(key,(vol.get(key)||0)+v); meshes.push([m,g,nm]); });
+      const main={}; for(const [k,v] of vol){ const [g]=k.split('|'); if(!main[g]||v>main[g][1]) main[g]=[k.split('|')[1],v]; }
+      this.wearMain={meshes,main}; }
+    const ciOf=g=>{ if(g==='shoes') return w.feet&&w.feet[1]; if(g==='accessory') return w.prop&&w.prop[1]; for(const sl of ['neck','head','face']){ const v=w[sl]; if(v&&PUP3_WEAR[v[0]]===g) return v[1]; } return null; };
+    for(const [m,g,nm] of this.wearMain.meshes){ const ci=ciOf(g); if(ci==null) continue; const c=new THREE.Color((PUP_COLORS[ci]||PUP_COLORS[0]).c).convertSRGBToLinear();
+      if(this.wearMain.main[g][0]!==nm) c.multiplyScalar(.55); for(const mt of [].concat(m.material)) mt.color.copy(c); } }
   dispose(){ this.mixer.stopAllAction(); this.mixer.uncacheRoot(this.obj); this.blob.geometry.dispose(); this.blob.material.dispose(); }
 }
 // The game's outfits in the 3D pup's wardrobe (the straw hat is the model's hat; the Moonstone crown wears the crown)
