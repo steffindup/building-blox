@@ -7672,8 +7672,8 @@ function makePuzzle(rung){
       if(r<.55){ const [n,d]=pickOne([[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],[1,8],[3,8],[5,8],[7,8],[1,10],[3,10],[7,10],[9,10]]), tot=d*rnd(2,12); return W(`${n}/${d} of ${tot} = ?`,tot/d*n,`Find 1/${d} of ${tot} first, then multiply by ${n}.`); }
       const a=rnd(2,6), b=rnd(2,6), c=rnd(2,5); return W(`A box is ${a} by ${b} by ${c} studs. How many 1-stud cubes fill it?`,a*b*c,`Multiply ${a} × ${b} × ${c}.`,{long:true}); }
     case 6: {    // 6th grade: exponents, one-step equations, percent of a quantity, unit rate, GCF, triangle area (6.EE.1,7, 6.RP.3, 6.NS.4, 6.G.1)
-      if(s===0){ if(r<.5){ const a=rnd(2,12), x=rnd(2,30); return W(`x + ${a} = ${x+a}.  x = ?`,x,`Take ${a} from both sides.`); }
-        if(r<.75){ const a=rnd(2,9), x=rnd(2,12); return W(`${a}x = ${a*x}.  x = ?`,x,`Divide both sides by ${a}.`); }
+      if(s===0){ if(r<.5){ const a=rnd(2,12), x=rnd(2,30); return W(`Find x: x + ${a} = ${x+a}`,x,`Take ${a} from both sides.`); }
+        if(r<.75){ const a=rnd(2,9), x=rnd(2,12); return W(`Find x: ${a}x = ${a*x}`,x,`Divide both sides by ${a}.`); }
         const n=rnd(2,12); return W(`${n}² = ?`,n*n,`${n}² means ${n} × ${n}.`); }
       if(s===1){ if(r<.55){ const p=pickOne([10,20,25,50]), tot=(p===10||p===20?10:p===25?4:2)*rnd(3,25); return W(`${p}% of ${tot} = ?`,tot*p/100,p===50?'50% is half.':p===25?'25% is a quarter.':`Find 10% (divide by 10)${p===20?', then double it':''}.`); }
         if(r<.8){ const b=pickOne([2,3,5]), e=b===5?2:3; return W(`${b}^${e} = ?`.replace('^2','²').replace('^3','³'),b**e,`Multiply ${b} by itself ${e} times.`); }
@@ -7686,14 +7686,14 @@ function makePuzzle(rung){
         const a=rnd(1,12), b=rnd(a+1,a+15); return W(`${a} − ${b} = ?`,a-b,`Go down ${b} from ${a}. You will pass zero.`); }
       if(s===1){ if(r<.5){ const a=rnd(2,9), b=rnd(2,9), sg=pickOne([[-1,1],[1,-1],[-1,-1]]); const x=sg[0]*a, y=sg[1]*b;
           return W(`${x<0?'−'+a:a} × ${y<0?'(−'+b+')':b} = ?`,x*y,'Same signs make a positive answer; different signs make a negative one.'); }
-        const a=rnd(2,9), x=rnd(1,12), b=rnd(1,20); return W(`${a}x + ${b} = ${a*x+b}.  x = ?`,x,`Take ${b} from both sides, then divide by ${a}.`); }
+        const a=rnd(2,9), x=rnd(1,12), b=rnd(1,20); return W(`Find x: ${a}x + ${b} = ${a*x+b}`,x,`Take ${b} from both sides, then divide by ${a}.`); }
       if(r<.5){ const pr=rnd(2,20)*20, p=pickOne([10,25,50,20]), off=r<.25; return W(`A brick set costs $${pr}. ${off?`It is ${p}% off.`:`The price goes up ${p}%.`} What is the new price?`,off?pr-pr*p/100:pr+pr*p/100,`Find ${p}% of ${pr}, then ${off?'take it away':'add it on'}.`,{long:true}); }
-      const a=rnd(2,6), x=rnd(-9,-1), b=rnd(1,15); const c=a*x+b; return W(`${a}x + ${b} = ${c<0?'−'+(-c):c}.  x = ?`,x,`Take ${b} from both sides, then divide by ${a}. The answer is negative.`); }
+      const a=rnd(2,6), x=rnd(-9,-1), b=rnd(1,15); const c=a*x+b; return W(`Find x: ${a}x + ${b} = ${c<0?'−'+(-c):c}`,x,`Take ${b} from both sides, then divide by ${a}. The answer is negative.`); }
     default: {   // 8th grade: square and cube roots, exponent rules, variables on both sides, Pythagorean theorem (8.EE.1-2, 8.EE.7b, 8.G.7)
       if(s===0){ if(r<.45){ const n=rnd(4,15); return W(`√${n*n} = ?`,n,'Which number times itself makes this?'); }
         if(r<.7){ const n=rnd(2,5); return W(`∛${n**3} = ?`,n,'Which number times itself three times makes this?'); }
         const m=rnd(2,6), n=rnd(2,6), sup=k=>String(k).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''); return W(`2${sup(m)} × 2${sup(n)} = 2 to the power of ?`,m+n,'When you multiply powers of the same number, add the exponents.'); }
-      if(s===1){ let x,c,a,b,d; do{ x=rnd(2,12); c=rnd(1,4); a=c+rnd(1,4); b=rnd(1,15); d=(a-c)*x-b; }while(d===0); const cx=c===1?'x':c+'x'; return W(`${a}x − ${b} = ${cx} ${d<0?'−':'+'} ${Math.abs(d)}.  x = ?`,x,`Get the x’s on one side: ${a-c===1?'':a-c}x = ${d+b}.`); }
+      if(s===1){ let x,c,a,b,d; do{ x=rnd(2,12); c=rnd(1,4); a=c+rnd(1,4); b=rnd(1,15); d=(a-c)*x-b; }while(d===0); const cx=c===1?'x':c+'x'; return W(`Find x: ${a}x − ${b} = ${cx} ${d<0?'−':'+'} ${Math.abs(d)}`,x,`Get the x’s on one side: ${a-c===1?'':a-c}x = ${d+b}.`); }
       const [p,q,h]=pickOne([[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15],[12,16,20]]);
       if(r<.6) return W(`A right triangle has legs of ${p} and ${q}. How long is the longest side?`,h,'a² + b² = c². Square, add, then take the square root.',{long:true});
       return W(`A right triangle has a longest side of ${h} and one leg of ${p}. How long is the other leg?`,q,'c² − a² = b². Square, subtract, then take the square root.',{long:true}); }
