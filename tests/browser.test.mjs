@@ -2225,8 +2225,10 @@ test('after a build the camera stays over the new piece while it appears, even a
   await t.page.waitForTimeout(600);
   const near = await t.page.evaluate(() => { const I = window.bloppitIsland3(); return I.cam.position.distanceTo(I.ctl.target); });
   assert.ok(near < whole * .3, `close to the new piece while its line shows (${near.toFixed(1)} vs the whole map's ${whole.toFixed(1)})`);
-  await t.page.waitForFunction(() => !window.bloppitIsland3().revealing, null, { timeout: 15000 }); await t.page.waitForTimeout(1500);
-  const back = await t.page.evaluate(() => { const I = window.bloppitIsland3(); return [I.cam.position.distanceTo(I.ctl.target), I.ctl.minDistance]; });
+  await t.page.waitForFunction(() => !window.bloppitIsland3().revealing, null, { timeout: 15000 });
+  // wait for the flight home to land rather than a fixed 1.5 s (GitHub's slower machine was still flying, 13 Dec 2026)
+  await t.page.waitForFunction((w) => { const I = window.bloppitIsland3(); return Math.abs(I.cam.position.distanceTo(I.ctl.target) - w) < 2; }, whole, { timeout: 15000 }).catch(() => {});
+  const back =await t.page.evaluate(() => { const I = window.bloppitIsland3(); return [I.cam.position.distanceTo(I.ctl.target), I.ctl.minDistance]; });
   assert.ok(Math.abs(back[0] - whole) < 2, 'then back to the whole map'); assert.ok(back[1] > whole * .5, 'with the whole map’s zoom limits again');
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
