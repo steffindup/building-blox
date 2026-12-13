@@ -3547,7 +3547,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x8a97a8,.75));
 const sun=new THREE.DirectionalLight(0xffffff,.85); sun.position.set(-1.2,2.4,1.6); scene.add(sun);
 const fillL=new THREE.DirectionalLight(0xffffff,.3); fillL.position.set(1.5,.6,-1); scene.add(fillL);
 const modelGroup=new THREE.Group(), current=new THREE.Group(); modelGroup.add(current); scene.add(modelGroup);
-const printGroup=new THREE.Group(); modelGroup.add(printGroup);   // the prints on printed bricks (special pieces)
+const printGroup=new THREE.Group(); modelGroup.add(printGroup); const lineGroup=new THREE.Group(); modelGroup.add(lineGroup);   // light bricks' outlines (withLine)   // the prints on printed bricks (special pieces)
 const sc=document.createElement('canvas'); sc.width=sc.height=128;
 {const g=sc.getContext('2d'),gr=g.createRadialGradient(64,64,4,64,64,64); gr.addColorStop(0,'rgba(0,0,0,.26)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128);}
 const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
@@ -3815,6 +3815,11 @@ function mat(c){
   matCache.set(c,m); return m;
 }
 const edgeMat=new THREE.LineBasicMaterial({color:new THREE.Color('#F4BC22').convertSRGBToLinear()});
+// Light bricks (white, pale yellow…) get a thin grey outline wherever they're built, as in a paper booklet (Steff, 13 Dec
+// 2026: the white snowman's bricks ran together on the white build area). Other colours have no outline.
+const LIGHT_C=new Set(PALETTE.map((p,i)=>{ const n=parseInt(p[1].slice(1),16); return .2126*(n>>16)+.7152*(n>>8&255)+.0722*(n&255)>215?i:-1; }).filter(i=>i>=0));
+const lightEdgeMat=new THREE.LineBasicMaterial({color:new THREE.Color('#7F8C99').convertSRGBToLinear()});
+const withLine=(ms,b,c)=>{ if(LIGHT_C.has(c)) ms.add(new THREE.LineSegments(pieceEdge(b),lightEdgeMat)); return ms; };
 let instanced=[], frameInfo=null, anim=null;
 
 let basePlate=null, playBase=null;
@@ -3842,6 +3847,7 @@ function buildScene(m){
   }
   for(const pm of printGroup.children) pm.geometry.dispose(); printGroup.clear();
   for(const b of m.bricks){ const pm=printMesh(b); if(!pm) continue; pm.position.set(b.x,b.y*1.2,b.z); pm.userData.step=b.step; printGroup.add(pm); }
+  lineGroup.clear(); for(const b of m.bricks){ if(!LIGHT_C.has(showC(m,b))) continue; const ln=new THREE.LineSegments(pieceEdge(b),lightEdgeMat); ln.position.set(b.x,b.y*1.2,b.z); ln.userData.step=b.step; lineGroup.add(ln); }
   shadow.scale.set(m.W*1.7+4,m.D*1.7+4,1);
   const size=new THREE.Vector3(m.W,m.kind==='picture'?TILE_H:m.H*1.2,m.D);
   frameInfo={center:new THREE.Vector3(0,size.y/2,0),r:m.kind==='picture'?Math.max(m.W,m.D*1.1)/2:size.length()/2};
@@ -3864,6 +3870,7 @@ function showStep(k,animate){
   sceneK=k;
   for(const im of instanced) im.count=below(im.userData.steps,k);
   for(const pm of printGroup.children) pm.visible=pm.userData.step<k;
+  for(const ln of lineGroup.children) ln.visible=ln.userData.step<k;
   while(current.children.length) current.remove(current.children[0]);
   anim=null;
   bookGrid(k);
@@ -5464,7 +5471,7 @@ function placeBrick(t,ax,az){
   if(mega) megaQueue({b:model.bricks.indexOf(t),x:ax,z:az});
   placedN++; placedBoxes.push({x:ax,y:t.y*1.2,z:az,sx:t.sx,sz:t.sz});
   const pc=model.paint&&sel?sel.c:t.c; if(model.paint) model.paint.set(t.x+','+t.y+','+t.z+','+t.sx+','+t.sz,pc);
-  const ms=withPrint(new THREE.Mesh(pieceGeo(t),mat(pc)),t); ms.position.set(ax,t.y*1.2,az); placedGroup.add(ms);
+  const ms=withLine(withPrint(new THREE.Mesh(pieceGeo(t),mat(pc)),t),t,pc); ms.position.set(ax,t.y*1.2,az); placedGroup.add(ms);
   if(!reduceMotion){ const dir=model.steps[cur]&&model.steps[cur].hang?-1:1; ms.position.y+=2.2*dir; drops.push({m:ms,ty:t.y*1.2,t0:performance.now(),dir}); }
   sfx.snap(reduceMotion?0:.23);  // lands at the end of the drop
   if(t.sp) specialIn(t);
@@ -8158,7 +8165,7 @@ function applyMoveCore(m){
   if(off) placed.add(t);
   placedN++;
   const o=curOff(), ax=t.x+o.x, az=t.z+o.z;
-  const ms=withPrint(new THREE.Mesh(pieceGeo(t),mat(t.c)),t); ms.position.set(ax,t.y*1.2,az); placedGroup.add(ms);
+  const ms=withLine(withPrint(new THREE.Mesh(pieceGeo(t),mat(t.c)),t),t,t.c); ms.position.set(ax,t.y*1.2,az); placedGroup.add(ms);
   if(!reduceMotion&&tab==='build'){ const dir=model.steps[t.step]&&model.steps[t.step].hang?-1:1; ms.position.y+=2.2*dir; drops.push({m:ms,ty:t.y*1.2,t0:performance.now(),dir}); }
   placedBoxes.push({x:ax,y:t.y*1.2,z:az,sx:t.sx,sz:t.sz});
   if(!off&&cands.length&&cands[0].used.size>=model.steps[cur].bricks.length) lock();
@@ -9421,7 +9428,7 @@ function applyProgress(o){
   placedGroup.clear(); placedBoxes=[]; drops=[];
   const o2=off||cands[0], list=off?[...placed]:(cands[0]?[...cands[0].used]:[]);
   for(const t of list){ const ax=t.x+o2.x, az=t.z+o2.z;
-    const ms=withPrint(new THREE.Mesh(pieceGeo(t),mat(t.c)),t); ms.position.set(ax,t.y*1.2,az); placedGroup.add(ms);
+    const ms=withLine(withPrint(new THREE.Mesh(pieceGeo(t),mat(t.c)),t),t,t.c); ms.position.set(ax,t.y*1.2,az); placedGroup.add(ms);
     placedBoxes.push({x:ax,y:t.y*1.2,z:az,sx:t.sx,sz:t.sz}); }
   // If the save was taken just as a step finished, move on to the next step
   const used=()=>off?placed:(cands[0]?cands[0].used:new Set());

@@ -440,6 +440,10 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   each piece's main fabric (its largest `Pup_Wardrobe_mint|blue|navy|brown` material) in the picked colour and its other
   coloured parts a darker shade; cream, gold and lenses stay, like the drawn outfits. `window.bloppitWearSnap(id,ci,wear)`
   pictures a pup in an outfit for checks.
+- **Light bricks have a thin grey outline (Steff, 13 Dec 2026: "the white on white doesn't work", the snowman Weekly's white
+  bricks ran together on the white build area):** white, pale yellow, yellowish green and light nougat bricks (`LIGHT_C`,
+  brightness over 215) get grey edges (`lightEdgeMat`, `withLine`) in the build, the booklet (`lineGroup`) and the
+  finished picture. Other colours have none; the current step keeps its yellow edges.
 - **Winter Wonderland (Steff, 11 Dec 2026):** on by itself from 1 Dec to 6 Jan (`winterOn()`, `WINTER`, class `winter` on
   `<html>`); `?winter=1|0` forces it; a grown-up can switch it off (Grown-ups corner, `bloppit-winter-off`). Bloppitopia's
   grass turns to snow (`WINTER_COL` in `m3`), trees and roofs get snow caps, Home Island's fountain freezes with a Christmas
