@@ -397,3 +397,27 @@ test('crews: a second identical "Make the crew" in a row gives back the same cre
   assert.notEqual(t.body.group.code, a.body.group.code);
   assert.equal((await group('GET', { pid: A, mine: 1 }, null, store)).body.groups.length, 2);
 });
+
+test('weekly board: a player counted before they had a Player Unique ID gets their row later, without being counted twice; a better re-build moves them up (14 Dec 2026)', async () => {
+  mem.clear();
+  const week = weekOf(Date.now()), A = 'c'.repeat(24), B = 'd'.repeat(24);
+  assert.equal((await challenge('POST', { pid: A }, { action: 'weekly-board', week, clean: false, stars: 5, scale: 10, board: true }, store)).status, 404, 'nothing counted yet');
+  await challenge('POST', { pid: B }, { action: 'weekly', week, ms: 60000, miss: 1, hint: 0, nBricks: 20, board: true, stars: 7, scale: 10 }, store);
+  await challenge('POST', {}, { action: 'weekly', week, ms: 60000, miss: 2, hint: 0, nBricks: 20, board: true, stars: 6, scale: 10 }, store);   // counted, no ID: no row
+  let g = await challenge('GET', { weekly: week, board: '1' }, null, store); assert.equal(g.body.n, 2); assert.equal(g.body.board.length, 1);
+  assert.equal((await challenge('POST', {}, { action: 'weekly-board', week, clean: false, stars: 6, scale: 10 }, store)).status, 400, 'needs a Player Unique ID');
+  let r = await challenge('POST', { pid: A }, { action: 'weekly-board', week, clean: false, stars: 6, scale: 10, board: true }, store);
+  assert.equal(r.status, 200); assert.equal(r.body.board.length, 2); assert.equal(r.body.board[1].me, true);
+  r = await challenge('POST', { pid: A }, { action: 'weekly-board', week, clean: false, stars: 4, scale: 10, board: true }, store);
+  assert.equal(r.body.board.find((e) => e.me).rating, 6, 'a worse one never replaces it');
+  r = await challenge('POST', { pid: A }, { action: 'weekly-board', week, clean: true, stars: 5, scale: 10, board: true }, store);
+  assert.equal(r.body.board[0].me, true, 'clean goes first'); assert.equal(r.body.board[0].clean, true);
+  g = await challenge('GET', { weekly: week }, null, store); assert.equal(g.body.n, 2, 'never counted twice'); assert.equal(g.body.clean, 0);
+});
+
+test('pup: world merge keeps the larger Galaxy Blocks from re-builds (14 Dec 2026)', () => {
+  const w = merge({ world: { builds: { 'm:Duck:12': { n: 12, l: 0, t: 1, c: 3, g: 10 } } } }, cleanData({ world: { builds: { 'm:Duck:12': { n: 12, l: 1, t: 2, c: 2, g: 4 } } } })).world;
+  assert.equal(w.builds['m:Duck:12'].g, 10); assert.equal(w.builds['m:Duck:12'].l, 0);
+  const v = merge({ world: { builds: { 'm:Duck:12': { n: 12, l: 0, t: 1, c: 3, g: 3 } } } }, cleanData({ world: { builds: { 'm:Duck:12': { n: 12, l: 1, t: 2, c: 4, g: 9 } } } })).world;
+  assert.equal(v.builds['m:Duck:12'].g, 9);
+});

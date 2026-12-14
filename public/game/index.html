@@ -8989,11 +8989,14 @@ async function trialEnd(){
       let cleanRow=clean?'<div class="tot"><span>Clean build</span><span>✓</span></div>':`<div><span>Not clean yet</span><span>${r.miss?`${r.miss} miss${r.miss===1?'':'es'}`:''}${r.miss&&r.hint?', ':''}${r.hint?`${r.hint} hint${r.hint===1?'':'s'}`:''}</span></div>`;
       { const rows=starRows(model?niceName(model.name||'Weekly'):'Weekly',worldLast,{miss:r.miss,help:r.hint}); cleanRow=cleanRow+rows; }
       const streakNote=()=>{ const k=weeklyStreak(); return k>1?` Streak: ${k} weeks 🔥.`:''; };
-      if(!first){ trialDialog({icon:'📅',card:true,next:true,isle:'brickworks',title:clean?'Clean build!':'Nice practice!',rows:cleanRow,note:(clean&&!prev.clean?'That one counts as clean now. ':'')+'Come back on Monday for a new puzzle!'+streakNote()}); return; }
+      if(!first){ weeklyBoardSync(info.week); trialDialog({icon:'📅',card:true,next:true,isle:'brickworks',title:clean?'Clean build!':'Nice practice!',rows:cleanRow,note:(clean&&!prev.clean?'That one counts as clean now. ':'')+'Come back on Monday for a new puzzle!'+streakNote()}); return; }
       trialDialog({icon:'📅',title:'Bibi’s Weekly Bloppit done!',rows:cleanRow,note:'Checking how everyone else did…'});
       try{
+        // The board row needs the Player Unique ID, which is made just after a first finished build: a player whose very first
+        // build was this Weekly used to be counted with no row (Steff, 14 Dec 2026). Make it first.
+        if(boardOn()&&curPlayer()&&!curPlayer().pup){ try{ await pupSync(); }catch(e){} }
         const j=await chApi('POST',{action:'weekly',week:info.week,ms:r.ms,miss:r.miss,hint:r.hint,nBricks:model.bricks.length,board:boardOn(),stars:worldLast?worldLast.stars:0,scale:10});
-        if(j.board) $('#dyBoardList').innerHTML=boardRows(j.board);
+        if(j.board){ $('#dyBoardList').innerHTML=boardRows(j.board); W.weeks[info.week].bd={clean,stars:worldLast?worldLast.stars:0}; }
         weeklyPeek={week:info.week,n:j.n,clean:j.clean,pct:j.pct};
         W.weeks[info.week].n=j.n; W.weeks[info.week].pct=j.pct; weeklyStoreSet(W);
         const beat=weeklyPuzzle(info.week).beat;
@@ -9528,7 +9531,7 @@ function worldStore(){ try{ const o=JSON.parse(localStorage.getItem(pkey(WORLD_K
 // Join two world records (same rules as the server): best stars per model, higher XP, decorations and the name kept.
 function worldMerge(a,b){
   a=a||{}; b=b||{}; const builds={...(a.builds||{})};
-  for(const k of Object.keys(b.builds||{})){ const x=builds[k], y=b.builds[k]; builds[k]=x?{...x,...y,...((Number.isInteger(x.lv)||Number.isInteger(y.lv))?{lv:Math.max(Number.isInteger(x.lv)?x.lv:-1,Number.isInteger(y.lv)?y.lv:-1)}:{}),s:Math.max(x.s||0,y.s||0),...((Number.isFinite(x.l)||Number.isFinite(y.l)||Number.isFinite(x.r)||Number.isFinite(y.r))?{l:Math.min(lostOf(x),lostOf(y)),r:Math.max(rateOf(x),rateOf(y))}:{}),t:Math.min(x.t||Infinity,y.t||Infinity),c:Math.max(x.c||1,y.c||1),...((x.m||y.m)?{m:1}:{}),...((x.d||y.d)?{d:Math.min(x.d||Infinity,y.d||Infinity)}:{})}:y; }
+  for(const k of Object.keys(b.builds||{})){ const x=builds[k], y=b.builds[k]; builds[k]=x?{...x,...y,...((Number.isInteger(x.lv)||Number.isInteger(y.lv))?{lv:Math.max(Number.isInteger(x.lv)?x.lv:-1,Number.isInteger(y.lv)?y.lv:-1)}:{}),s:Math.max(x.s||0,y.s||0),...((Number.isFinite(x.l)||Number.isFinite(y.l)||Number.isFinite(x.r)||Number.isFinite(y.r))?{l:Math.min(lostOf(x),lostOf(y)),r:Math.max(rateOf(x),rateOf(y))}:{}),t:Math.min(x.t||Infinity,y.t||Infinity),c:Math.max(x.c||1,y.c||1),...((x.m||y.m)?{m:1}:{}),...((x.d||y.d)?{d:Math.min(x.d||Infinity,y.d||Infinity)}:{}),...((x.g||y.g)?{g:Math.max(x.g||0,y.g||0)}:{})}:y; }
   for(const k of Object.keys(builds)){ const x=(a.builds||{})[k], y=(b.builds||{})[k]; if(x&&y&&!(x.pre&&y.pre)) delete builds[k].pre; }   // a copy built after sailing wins
   const log=[]; for(const k of [...(a.log||[]),...(b.log||[]),...Object.keys(builds)]) if(builds[k]&&!log.includes(k)) log.push(k);
   // The name (typed or picked) and brick colour: whichever was set last (pupAt); a later 'no name yet' never wipes one
@@ -9568,7 +9571,10 @@ const decorOut=o=>(o.decor||[]).filter(id=>!isAway(o,'decor:'+id));   // decorat
 // What the shop took: the price paid (o.paid), or for decorations bought before prices went ×2.5 (9 Nov 2026), the old price
 const OLD_COST={8:3,12:5,20:8,25:10,30:12,40:15,45:18,50:20,60:25,90:35,100:40,125:50};
 const worldStarsSpent=o=>(o.decor||[]).reduce((a,id)=>{ if((o.free||[]).includes(id)) return a; const d=DECOR.find(x=>x.id===id), p=(o.paid||{})[id]; return a+(Number.isFinite(p)?p:d?(OLD_COST[d.cost]??d.cost):0); },0);
-const worldStars=o=>Math.max(0,worldStarsEarned(o)-worldStarsSpent(o));   // Galaxy Blocks to spend: every ★ earned, less the shop
+// Galaxy Blocks from building a model again (Steff, 14 Dec 2026): a re-build earns its ★ as Galaxy Blocks, though the model's ★
+// (and so the Otter Level) only grow when the build beats its best. Kept per model in b.g; merges keep the larger.
+const rebuildBlocks=o=>Object.values(o.builds||{}).reduce((a,b)=>a+(b&&Number.isFinite(b.g)&&b.g>0?Math.floor(b.g):0),0);
+const worldStars=o=>Math.max(0,worldStarsEarned(o)+rebuildBlocks(o)-worldStarsSpent(o));   // Galaxy Blocks to spend: every ★ earned, plus re-builds, less the shop
 const worldRating=o=>worldStarsEarned(o);   // ★ earned, everything
 const stageOf=(list,n)=>{ let k=0; list.forEach((st,i)=>{ if(n>=st.at) k=i; }); return k; };
 const pupHeld=o=>{ const n=Object.values(o.builds||{}).filter(b=>b&&(b.t||Infinity)<PUP_SWITCH).length; return n>=PUP_STAGES_OLD[2]?2:n>=PUP_STAGES_OLD[1]?1:0; };
@@ -9610,6 +9616,8 @@ function worldFinish(kind){
   let dur=0; try{ dur=(mp&&mp.state&&mp.state.mode==='blitz')?((mpScores(mp.state).find(x=>x.i===mp.me)||{}).ms||0):(run.t0?Date.now()-run.t0:0); }catch(e){}
   const rec=prev?{...prev,l:Math.min(lostOf(prev),lost),c:(prev.c||1)+1}:{n:N,l:lost,k:kind,t:Date.now(),c:1}; if(memory) rec.m=1;
   rec.r=rateOf(rec); rec.s=oldScale(rec.r,starCap(rec.n));
+  const up=first?stars:Math.max(0,rec.r-was);   // ★ the model gained; a re-build's other ★ come as Galaxy Blocks only
+  if(!first&&stars>up) rec.g=(Number.isFinite(prev.g)?prev.g:0)+stars-up;
   if(first&&pre) rec.pre=1; else if(rec.pre&&!pre){ delete rec.pre; o.log=o.log.filter(k=>k!==key); o.log.push(key); }   // before sailing: not on the island (see onIsle)
   if(first&&typeof inLufu==='function'&&inLufu()) rec.realm='lufu';   // built in lufu's world: it stands there, not on Home Island
   if(blitz){ const lv=['easy','medium','hard'].indexOf(mp.state.cpuLevel); if(lv>=0) rec.lv=Math.max(prev&&Number.isInteger(prev.lv)?prev.lv:-1,lv); if(cpu&&cpu.boss) rec.boss=1; }   // which longtail was beaten; the Grand Prix
@@ -9618,7 +9626,7 @@ function worldFinish(kind){
   worldSet(o);
   worldThumbSave(key); worldShapeSave(key);
   const after={pup:pupStage(o),island:islandStage(o),n:worldCount(o),lv:otterLevel(o)};
-  const r={key,kind,place,stars,cap,lvUp:after.lv>before.lv,best:rec.r,gained:(first?stars:Math.max(0,rec.r-was))+bonus,xp:0,bonus,first,clean,noHint,memory,miss,hint:hint+auto,before,after,
+  const r={key,kind,place,stars,cap,lvUp:after.lv>before.lv,best:rec.r,gained:stars+bonus,starsUp:up+bonus,xp:0,bonus,first,clean,noHint,memory,miss,hint:hint+auto,before,after,
     pupUp:after.pup>before.pup,islandUp:after.island>before.island,total:worldStars(o),count:after.n,decor:r_decor};
   track('world_finish:'+stars+'star'+(first?'':'_again'), memory?'from_memory':'', r.pupUp?'pup_stage:'+PUP_STAGES[after.pup].name.toLowerCase():'', r.islandUp?'island_stage:'+ISLAND_STAGES[after.island].name.toLowerCase():'');
   return r;
@@ -9644,7 +9652,9 @@ function worldStripHTML(r){
   if(!r) return '';
   const o=worldStore(), what=r.kind==='blitz'?(r.place>1?`${ordinal(r.place)} place`:'Race won'):r.clean?'Clean build!':'Finished!';   // ("No hints!" read like a bonus; the card's rows say what the ★ were for)
   const parts=[wsStars(r.stars,r.cap),`<span>${what}</span>`];
-  if(r.gained) parts.push(`<span class="ws-gb">+${r.gained} ★ = +${r.gained} ${gbIc()}</span>`); else if(!r.first) parts.push('<span>Built before · best kept</span>');
+  const su=r.starsUp??r.gained;
+  if(r.first||su===r.gained){ if(r.gained) parts.push(`<span class="ws-gb">+${r.gained} ★ = +${r.gained} ${gbIc()}</span>`); }
+  else parts.push(`<span class="ws-gb">${su?`+${su} ★ · `:''}+${r.gained} ${gbIc()}</span>`,...(su?[]:['<span>Built before · best kept</span>']));
   if(r.lvUp) parts.push(`<span class="ws-up">⬆ Otter Level ${r.after.lv}!</span>`);
   if(r.memory) parts.push('<span>🧠 From memory!</span>');
   if(r.decor) parts.push(`<span class="ws-up">🏝️ A ${r.decor.name.toLowerCase()} for your island</span>`);
@@ -13166,9 +13176,26 @@ function boardSet(on){ try{ localStorage.setItem(pkey(BOARD_KEY),on?'1':'0'); }c
 $('#grownBoard').addEventListener('change',e=>boardSet(e.target.checked));
 $('#grownWinter').addEventListener('change',e=>{ try{ if(e.target.checked) localStorage.removeItem('bloppit-winter-off'); else localStorage.setItem('bloppit-winter-off','1'); }catch(x){} track(e.target.checked?'winter_on':'winter_off'); });
 function boardRows(b){ return b.length?b.map(e=>`<div class="${e.me?'me':''}"><span class="rk">${e.rank}</span><span>${escapeHTML(e.name)}${e.me?' (you)':''}</span><span>${e.clean?'✨ clean':''}</span>${wsStars(e.rating??OLD_STARS[e.stars]??0)}</div>`).join(''):'<p class="note">Nobody on the board yet this week. Finish Bibi’s Weekly Bloppit to be first.</p>'; }
+// This week's finish on the board: a row for a player who was counted before they had a Player Unique ID, and a better row after
+// a clean or better re-build. The counts never change (the server counts only the first finish of the week).
+let boardSyncing=null;
+async function weeklyBoardSync(week){
+  if(boardSyncing) return boardSyncing;
+  boardSyncing=(async()=>{ try{
+    week=week||weekOf(); if(!boardOn()) return false;
+    const W=weeklyStore(), rec=W.weeks[week], me=curPlayer(); if(!rec||!me) return false;
+    if(!me.pup){ try{ await pupSync(); }catch(e){} if(!me.pup) return false; }
+    const clean=!!rec.clean, stars=rateOf(worldStore().builds['w:'+week])||0, bd=rec.bd;
+    if(bd&&(bd.clean||!clean)&&!(clean===!!bd.clean&&stars>(bd.stars||0))) return false;   // the board already has this or better
+    await chApi('POST',{action:'weekly-board',week,clean,stars,scale:10,board:true});
+    const W2=weeklyStore(); if(W2.weeks[week]){ W2.weeks[week].bd={clean,stars}; weeklyStoreSet(W2); }
+    return true;
+  }catch(e){ return false; } finally{ boardSyncing=null; } })();
+  return boardSyncing;
+}
 async function renderBoard(){
   const card=$('#dyBoard'); if(!boardOn()){ card.hidden=true; return; }
-  card.hidden=false; const me=curPlayer(), pid=me&&me.pup;
+  card.hidden=false; await weeklyBoardSync(); const me=curPlayer(), pid=me&&me.pup;
   try{ const r=await fetch(API_BASE+'/api/challenge?weekly='+weekOf()+'&board=1',{headers:pid?{'x-pup':pid}:{},cache:'no-store'}); const j=await r.json(); $('#dyBoardList').innerHTML=boardRows(j.board||[]); }
   catch(e){ $('#dyBoardList').innerHTML='<p class="note">Couldn’t load the board just now.</p>'; }
 }

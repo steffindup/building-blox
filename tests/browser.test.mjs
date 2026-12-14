@@ -804,6 +804,22 @@ test('Who\'s building? on the first trip: the player\'s own name and age before 
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
+test('a player counted for this week\'s Weekly with no row on the board gets their row when the board shows, and is never counted twice (14 Dec 2026)', { skip: skip() }, async () => {
+  const { weekOf } = await import('../netlify/functions/challenge/logic.mjs'); const wk = weekOf(Date.now());
+  const t = await open('?nosplash=1&welcome=0', { init: { fn: () => localStorage.setItem('bloppit-ev-v1', JSON.stringify({ started: 2, finished: 2, welcome: 1 })) } });
+  // this device finished the Weekly while it had no Player Unique ID: counted on the server, no row (the bug)
+  const n0 = await t.page.evaluate(async (wk) => { await fetch('/api/challenge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'weekly', week: wk, ms: 60000, miss: 0, hint: 0, nBricks: 30, board: true, stars: 8, scale: 10 }) });
+    localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: { ['w:' + wk]: { n: 30, l: 0, k: 'weekly', t: Date.now(), c: 1 } }, log: ['w:' + wk], decor: [] }));
+    localStorage.setItem('bloppit-weekly-v1', JSON.stringify({ total: 1, weeks: { [wk]: { best: 60000, first: 60000, at: Date.now(), clean: true, n: 1 } } }));
+    return (await (await fetch('/api/challenge?weekly=' + wk)).json()).n; }, wk);
+  await t.page.reload(); await t.page.waitForTimeout(1500);
+  await t.page.evaluate(() => { document.getElementById('tab-cove').click(); document.getElementById('qbWeekly').click(); });
+  await t.page.waitForFunction(() => /\(you\)/.test(document.getElementById('dyBoardList').textContent), null, { timeout: 20000 });
+  assert.match(await t.text('#dyBoardList'), /clean/);
+  assert.equal(await t.page.evaluate(async (wk) => (await (await fetch('/api/challenge?weekly=' + wk)).json()).n, wk), n0, 'never counted twice');
+  assert.deepEqual(t.errors, []); await t.ctx.close();
+});
+
 test('a new player who starts with the Weekly: Done goes to the menu with nothing found yet; Start here meets the otter, sails, and lands to build the first home, with the Weekly kept off the island', { skip: skip() }, async () => {
   const t = await open('?nosplash=1#daily');   // a fresh device: no otter, never sailed
   await t.page.evaluate(() => document.getElementById('dyGo').click());
@@ -813,6 +829,10 @@ test('a new player who starts with the Weekly: Done goes to the menu with nothin
   // the card: Done (the main button), Go to Bloppitopia, the Weekly card; no second Done (Steff, 17 Nov 2026)
   const vis = () => t.page.evaluate(() => [...document.querySelectorAll('#trialDlg .win-btns button')].filter((b) => !b.hidden).map((b) => b.textContent.trim()));
   assert.deepEqual(await vis(), ['Done', 'Go to Bloppitopia', 'Bibi’s Weekly Bloppit card']);
+  // the first-ever finish is on the top-100 board too: the Player Unique ID is made before the result goes up (Steff, 14 Dec 2026: counted, but no row)
+  const row = await t.page.evaluate(async () => { const pl = JSON.parse(localStorage.getItem('bloppit-players-v1')), me = pl.list.find((p) => p.id === pl.cur) || pl.list[0];
+    const wk = Object.keys(JSON.parse(localStorage.getItem('bloppit-weekly-v1')).weeks)[0]; const j = await (await fetch('/api/challenge?weekly=' + wk + '&board=1', { headers: { 'x-pup': me.pup || '' } })).json(); return { pup: !!me.pup, me: j.board.some((e) => e.me) }; });
+  assert.deepEqual(row, { pup: true, me: true });   // (other tests share the server, so other rows may be there)
   await t.page.evaluate(() => document.getElementById('trIsland').click());
   await t.page.waitForFunction(() => !document.getElementById('view-home').hidden, null, { timeout: 10000 }); await t.page.waitForTimeout(1500);
   // the menu: no otter card pops up, "Start here" stands where Bloppitopia will be, and nothing counts as found
@@ -1294,7 +1314,7 @@ test('island: tap anything for its card; drag a model anywhere on the grass; put
   await t.page.evaluate(() => { document.getElementById('tab-cove').click(); document.getElementById('qbWeekly').click(); }); await t.page.waitForTimeout(1200);
   assert.equal(await t.page.evaluate(() => document.getElementById('dyBoard').hidden), false);
   await t.page.waitForFunction(() => document.getElementById('dyBoardList').textContent.trim().length > 0, null, { timeout: 15000 });   // the board comes from the server
-  assert.match(await t.text('#dyBoardList'), /Nobody on the board yet/);
+  assert.match(await t.text('#dyBoardList'), /Nobody on the board yet|\d/);   // empty, or rows from other tests' Weeklies (the server is shared)
   // the grown-up switch turns it off (and it stays off)
   assert.equal(await t.page.evaluate(() => { const c = document.getElementById('grownBoard'); c.checked = false; c.dispatchEvent(new Event('change')); return document.getElementById('dyBoard').hidden; }), true, 'off hides the board');
   assert.equal(await t.page.evaluate(() => Object.keys(localStorage).some(k => k.includes('bloppit-board-v1') && localStorage.getItem(k) === '0')), true, 'off is remembered');
@@ -1947,6 +1967,17 @@ test('stars, Galaxy Blocks and the Otter Level: one job each; the otter grows by
   await t.page.waitForFunction(() => document.getElementById('winDlg').open, null, { timeout: 20000 });
   const rows = await t.text('#winRows'); assert.match(rows, /Built the Heart/); assert.match(rows, /Help used \(1\)/); assert.match(rows, /Galaxy Blocks ?\+4/); assert.doesNotMatch(rows, /point/i);
   assert.match(await t.text('#winBest'), /Frog Trail: 4 ★ so far/);
+  // built again, perfectly: the Heart's ★ go up by one (4 → 5) and the re-build earns all 5 as Galaxy Blocks; a third
+  // perfect build adds no ★ but 5 more Galaxy Blocks (Steff, 14 Dec 2026: re-builds earn Galaxy Blocks)
+  const g0 = (await t.page.evaluate(() => window.bloppitWorld())).galaxy, s0 = (await t.page.evaluate(() => window.bloppitWorld())).stars;
+  for (const k of [1, 2]) {
+    await t.page.evaluate(() => { document.getElementById('winDlg').close(); window.bloppitLevel('otter', 0); }); await t.page.waitForTimeout(1200);
+    for (let i = 0; i < 120; i++) { const d = await t.page.evaluate(() => { if (document.getElementById('winDlg').open) return true; const m = /(\d+) of (\d+)/.exec(document.getElementById('progress').textContent); if (m && m[1] === m[2]) return true; window.bloppitPlaceRight(); return false; }); if (d) break; await t.page.waitForTimeout(150); }
+    await t.page.waitForFunction(() => document.getElementById('winDlg').open, null, { timeout: 20000 });
+    assert.match(await t.text('#winRows'), /Galaxy Blocks ?\+5/, 'build ' + (k + 1));
+    const w2 = await t.page.evaluate(() => window.bloppitWorld());
+    assert.equal(w2.galaxy, g0 + 5 * k, 'Galaxy Blocks after build ' + (k + 1)); assert.equal(w2.stars, s0 + 1, '★ only grow when the best is beaten (' + (k + 1) + ')');
+  }
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 

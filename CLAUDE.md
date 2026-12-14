@@ -592,8 +592,20 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   3, for app 1.1). Older records: `r` out of 10 → lost 10−r; only `s` → lost 0/2/4; old Blitz wins lost 0. Merges
   (game `worldMerge` and `pup/logic.mjs`) keep the lowest `l` and the lowest price paid.
 - The Weekly board takes `scale:10` and answers `rating` and `stars` (out of 3, for app 1.1). "Clean" is unchanged.
+- **Re-builds earn Galaxy Blocks (Steff, 14 Dec 2026).** A model built again earns that run's ★ as Galaxy Blocks; its ★ (and so
+  the Otter Level) still only grow when the build beats its best. The extra goes in the build record as `g` (the run's ★
+  less any improvement), added by `rebuildBlocks` into `worldStars`; both merges (`worldMerge`, `pup/logic.mjs`) keep the
+  larger `g`. The finish strip says "+1 ★ · +5 [block]" or "+5 [block] · Built before · best kept". Before, a re-build at
+  its best showed "Galaxy Blocks +0". Bonuses (Weekly +3 and the rest) are still first time only.
 
 ## Gotchas
+
+- **The Weekly board needs the Player Unique ID, which is made just after a player's first finished build** (fixed 14 Dec
+  2026). A player whose very first build was the Weekly was counted ("2 built it this week") with no row, because the
+  result went up 1.5 s before the ID existed, and only the first finish of a week is sent. Now the Weekly finish waits for
+  `pupSync()` first, and `weeklyBoardSync` (run when the board shows and after a re-build) sends the action
+  `weekly-board`: the row only, never the counts, replacing a row only with a better one (clean first, then ★). It
+  remembers what it sent in the week's record (`bd`). So a clean re-build now moves a player up the board too.
 
 - The app bundles its own copy of `public/game`; a fix pushed to `main` reaches App Store players only after the next
   app release. Say so whenever it matters.

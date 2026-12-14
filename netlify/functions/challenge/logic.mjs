@@ -207,6 +207,28 @@ export async function handle(method, query, body, store) {
 
   if (a === 'daily') return { status: 410, body: { error: 'The Daily Bloppit is now the Weekly Bloppit. Please update the app.' } };
 
+  // The Weekly board alone, never the counts (14 Dec 2026): a player whose first finish went up before they had a Player Unique ID
+  // (the ID is made just after the first finished build) was counted with no row, and a clean re-build never moved them up.
+  // Adds the row, or replaces it only with a better one (clean first, then stars).
+  if (a === 'weekly-board') {
+    const week = String(body.week || ''), pid = cleanPid(query.pid);
+    if (!weekOk(week, now)) return { status: 400, body: { error: 'That week\'s Bloppit has finished.' } };
+    if (!pid) return { status: 400, body: { error: 'This player isn\'t saved on Bloppit yet.' } };
+    const clean = !!body.clean, ten = Number(body.scale) === 10, stars = Math.max(0, Math.min(ten ? 10 : 3, Math.floor(Number(body.stars)) || 0));
+    for (let i = 0; i < 8; i++) {
+      const r = await store.get(weekKey(week));
+      if (!r || !r.data.n) return { status: 404, body: { error: 'Nobody has finished this week\'s Bloppit yet.' } };
+      const d = r.data, old = (d.board || []).find((e) => e.id === pid), next = { id: pid, clean, stars, ...(ten ? { ten: 1 } : {}), at: now };
+      const better = !old || (clean && !old.clean) || (clean === !!old.clean && ratingOf(next) > ratingOf(old));
+      if (!better) return { status: 200, body: { week, board: publicBoard(d, pid) } };
+      d.board = sortBoard([...(d.board || []).filter((e) => e.id !== pid), next]).slice(0, BOARD_MAX);
+      const { modified } = await store.set(weekKey(week), d, { onlyIfMatch: r.etag });
+      if (modified) return { status: 200, body: { week, board: publicBoard(d, pid) } };
+      await new Promise((res) => setTimeout(res, 40 + Math.random() * 120));
+    }
+    return { status: 409, body: { error: 'Lots of people are building right now. Please try again.' } };
+  }
+
   // Weekly Bloppit: count a finish (and whether it was clean: no misses, no hints). A player's first finish of the week only.
   if (a === 'weekly') {
     const week = String(body.week || '');
