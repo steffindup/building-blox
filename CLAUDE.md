@@ -89,7 +89,8 @@ the **Weekly** (see below) is fetched from the site by app 1.1.1 and later (not 
 - `design/characters/`: character reference art.
 - `public/press/`: the press page (bloppit.com/press, made 12 Nov 2026): fact sheet, press images (`images/`, with
   `thumbs/` and `bloppit-press-images.zip`, which must be rebuilt when an image changes) and the launch video. Update
-  its "Current version" line with each App Store release. It also carries a press release (added 17 Nov 2026) with
+  its "Current version" line with each App Store release. Its "In the press" card lists articles about Bloppit, newest first
+  (first: Gamezebo, 14 Dec 2026); add each new one with its headline, outlet, writer and date. It also carries a press release (added 17 Nov 2026) with
   Steff's approved quote; change its wording only with him. Seven wide 1280×720 browser screenshots (`wide-*.png`, added 7 Dec 2026 for a Gamezebo
   article) come from `SHOTS=wide node tests/store-screens.mjs` (devserver on 8788) then `python3 tests/press-wide.py`; the
   Moonstone sign is hidden for them (launch rule). No lufu and no Moonstone Isle beyond the mist (Steff's launch
