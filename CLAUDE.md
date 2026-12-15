@@ -155,8 +155,10 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   `beat` story line. A Weekly should be 24–48 bricks (`WEEKLY_MAX` = 48). A Weekly joins the Library only after its
   week is over. Unplanned weeks fall back to a hash pick from the Library. The top-100 board is on by default (a
   grown-up can switch it off).
-- **Every Sunday at 6:13 am Eastern a scheduled task reviews next week's Weekly** and sends Steff a strip (picture,
-  step 1, halfway, finished) and the preview link. He approves or asks for changes there.
+- **Every Friday at 6:13 am Eastern a scheduled task reviews next week's Weekly** and sends Steff a strip (picture,
+  step 1, halfway, finished) and the preview link. He approves or asks for changes there. It moved from Sunday to Friday
+  (Steff, 13 Dec 2026) so a change that needs an App Store release still clears Apple's review before Monday (1.1.17
+  took about 2.5 days). The review also flags a special piece the live app doesn't know yet.
 - **Preview** any week before it's live: `https://bloppit.com/game/?weekly=next` or `?weekly=YYYY-MM-DD` (nothing
   saved, no analytics).
 - **After changing `WEEKLY_PLAN` or a Weekly's model, run the export and commit `public/weekly/` with the change**:
