@@ -4397,6 +4397,18 @@ function appBack(){
 window.bloppitAppBack=appBack;   // test hook
 try{ const CapApp=APP&&window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'&&Capacitor.Plugins&&Capacitor.Plugins.App;
   if(CapApp) CapApp.addListener('backButton',()=>appBack()); }catch(e){}
+// Links into the app, for the App Store's In-App Events (15 Dec 2026): bloppit://weekly opens Bibi's Weekly page,
+// bloppit://bloppitopia (or bloppit://winter) opens Bloppitopia. Never during a build or with a card open, and a player
+// who hasn't sailed yet stays on the menu ("Start here"), so the first trip keeps its order.
+function appLink(url){ try{ const m=String(url||'').match(/^bloppit:\/\/([a-z-]*)/i); if(!m) return 'none'; const w=m[1].toLowerCase();
+  if(tab==='build'||tab==='game'||document.querySelector('dialog[open]')||document.body.classList.contains('film-on')) return 'busy';
+  if(w==='weekly'){ setTab('daily'); return 'weekly'; }
+  if(w==='bloppitopia'||w==='winter'){ if(preSail()){ setTab('home'); return 'home'; } setTab('island'); return 'island'; }
+  return 'none'; }catch(e){ return 'none'; } }
+window.bloppitAppLink=appLink;   // test hook
+try{ const CapApp=APP&&window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
+  if(CapApp){ CapApp.addListener('appUrlOpen',e=>setTimeout(()=>appLink(e&&e.url),300));
+    if(CapApp.getLaunchUrl) CapApp.getLaunchUrl().then(r=>{ if(r&&r.url) setTimeout(()=>appLink(r.url),2500); }).catch(()=>{}); } }catch(e){}
 document.querySelectorAll('.tab[data-tab]').forEach(b=>b.addEventListener('click',()=>{ quickPlaySet(false); if(b.dataset.tab!=='build') mpDoneLeave();
   if(b.dataset.tab==='create'&&mp){ if(!leaveArmed){ leaveArmed=true; setTimeout(()=>leaveArmed=false,3000); if(tab==='build') setStatus(`You’re in ${mpWhat()}. Tap Brickyard Cove again to leave it.`,'err'); else showToastLeave(); return; } mpLeave(); }
   if(b.dataset.tab==='game'&&mp){ const w=weeklyOn(); setTab(mpHomeTab()); if(w){ const m=$('#dyMsg'); m.hidden=false; m.dataset.kind='ok'; m.textContent='Finish this week’s Bloppit, or tap Start again here, to play the levels.'; } else mpMsg(`Leave ${mpWhat()} first to play the levels on your own.`); return; }

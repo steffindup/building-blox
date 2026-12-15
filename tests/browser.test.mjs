@@ -2181,6 +2181,22 @@ test('Back in the app (Android): the same steps as the website, then the menu, t
   assert.deepEqual(t.errors, []); await t.ctx.close();
 });
 
+test('links into the app (bloppit://weekly, bloppit://bloppitopia) open their page, never during a build (15 Dec 2026)', { skip: skip(), timeout: 120000 }, async () => {
+  const t = await open('?nosplash=1&welcome=0', { init: { fn: () => { if (!localStorage.getItem('bloppit-world-v1')) localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })); } } });
+  await t.page.waitForTimeout(1500);
+  assert.equal(await t.page.evaluate(() => window.bloppitAppLink('bloppit://weekly')), 'weekly');
+  assert.equal(await t.page.evaluate(() => document.getElementById('view-daily').hidden), false);
+  assert.equal(await t.page.evaluate(() => window.bloppitAppLink('bloppit://bloppitopia')), 'island');
+  assert.equal(await t.page.evaluate(() => document.getElementById('view-island').hidden), false);
+  assert.equal(await t.page.evaluate(() => window.bloppitAppLink('https://example.com/')), 'none');
+  // mid-build the link does nothing
+  await t.page.evaluate(() => { window.bloppitHome(); document.getElementById('qbWeekly').click(); }); await t.page.waitForTimeout(800);
+  await t.page.evaluate(() => document.getElementById('dyGo').click()); await t.page.waitForTimeout(2500);
+  await t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+  assert.equal(await t.page.evaluate(() => window.bloppitAppLink('bloppit://bloppitopia')), 'busy');
+  assert.deepEqual(t.errors, []); await t.ctx.close();
+});
+
 test('mid-island films with films on: build 15 on Frog Forest plays its Midway film (frog-forest-mid.mp4), then Tiny speaks, and it joins My films', { skip: skip() }, async () => {
   const seed = { fn: () => { if (localStorage.getItem('bloppit-world-v1')) return; const builds = {}, log = [];
     for (let i = 0; i < 13; i++) { const k = `m:Model${i}:10`; builds[k] = { n: 10, s: 2, t: 1e12 + i, c: 1, k: 'quick' }; log.push(k); }
