@@ -31,9 +31,23 @@ Bermuda), so time is short and decisions are his.
   landmark in Bloppitopia, the school named, never the children), their own Weekly, a champion's outfit for their pups,
   helping design and name a Chapter 2 character (Steff draws it and decides), the school in Chapter 2's credits, a
   Galaxy Block trophy, a $5,000 grant to the school, and for each child a plush, a medal and a signed certificate.
-  Cash outlay roughly $13-17k (shirts and plush about $6-9.5k; plush makers want about 100 at least). Still open: the
-  entry fee or a paid app (a paid app needed to compete counts as paying to enter; check Apple's contest and
-  real-money gaming rules), a parent's consent for each child, a lawyer's check of the official rules, a pilot first.
+  Cash outlay roughly $13-17k (shirts and plush about $6-9.5k; plush makers want about 100 at least). It runs only
+  with about 400 teams (break-even on $15k is about 354 teams through the app, 312 through the website; more with legal
+  and outreach costs). **Plan (Steff, 17 Dec 2026), no pilot season, full national run:** emails and invitations to
+  teachers in January (computer/STEM teachers, librarians, club leaders; a bought teacher email list, a free classroom
+  pack), sign-ups close mid-February; regionals 1 March to mid-April, finals mid-April to mid-May, winners announced
+  before Memorial Day (schools break up late May). The competition's builds and story go live on 1 March.
+  **Paywall:** Bloppit becomes 7 days free, then $4.99 once to unlock Chapter 1 (all of Bloppitopia and Bloppitmania);
+  Bibi's Weekly stays free; existing players keep everything. Bloppitmania needs an unlocked player, on the website too
+  (most schools use Chromebooks). Unlock in the app (Apple purchase) or on the website with Paddle (Steff's account from
+  I Do, My Love, which already works this way); a teacher buys a team pack of 10 for $49.90 (no discount) on the website,
+  and the team code then carries 10 unlocks. Codes are redeemed only on the website (Apple rejects unlocking the app
+  with a code bought elsewhere); the unlock sits with the anonymous player ID, so linked devices and the app get it,
+  and the app also sells the same unlock. Codes are made by Bloppit's server when Paddle confirms the payment; a
+  teacher can free a seat so a wiped device never loses a paid unlock; no child's data goes to Paddle. Scores must be
+  checked by the server. **Chapter 2 will be its own app** (its own price); the pup should carry over through the
+  player ID, and Chapter 1's last card will link to it. Still open: a lawyer's check of the official rules (states such
+  as Arizona), Apple's contest and real-money gaming rules, a parent's consent for each child.
 - Contact: hello@bloppit.com. Socials: @playbloppit (TikTok, Instagram, X), @bloppit (YouTube), facebook.com/playbloppit.
 
 ## Working with Steff
