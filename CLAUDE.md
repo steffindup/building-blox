@@ -22,9 +22,18 @@ Bermuda), so time is short and decisions are his.
   a film, and a player who hasn't sailed stays on the menu). That needs 1.1.19; submit the events (with those links) once
   it is live. An event lasts at most 31 days and can be published up to 14 days before it starts.
 - **Bloppitmania (idea, Steff, 17 Dec 2026):** a US schools competition inside Bloppit (teams of 10 per school, a
-  2-month qualifier, top 5 teams per state to a 2-month final, the winners get a trip to Bermuda). Not planned or built
-  yet; raised so far: pure-skill rules (entry fees are then allowed in most states), a parent's consent for each child,
-  a cheaper or sponsored prize, and a pilot before a national run. Bloppit had about 12 downloads at the time.
+  2-month qualifier, top 5 teams per state to a 2-month final). Not planned or built yet. Bloppit had about 12
+  downloads at the time. **Prize decisions (Steff, 17 Dec 2026):** prizes are fixed and announced before entry opens,
+  never tied to the number of teams or the fees (a prize that grows with entries looks like a bet); it runs only if a
+  minimum number of teams enter. No sponsors for now, no Bermuda or Disney trip (both about $20-35k for 20 people).
+  Each state winner: one plush for the class, a shirt for each child (posted to the school, one box per team), a state
+  champion banner on their pups, a certificate. The overall winners: Champions' Isle (their model as a permanent
+  landmark in Bloppitopia, the school named, never the children), their own Weekly, a champion's outfit for their pups,
+  helping design and name a Chapter 2 character (Steff draws it and decides), the school in Chapter 2's credits, a
+  Galaxy Block trophy, a $5,000 grant to the school, and for each child a plush, a medal and a signed certificate.
+  Cash outlay roughly $13-17k (shirts and plush about $6-9.5k; plush makers want about 100 at least). Still open: the
+  entry fee or a paid app (a paid app needed to compete counts as paying to enter; check Apple's contest and
+  real-money gaming rules), a parent's consent for each child, a lawyer's check of the official rules, a pilot first.
 - Contact: hello@bloppit.com. Socials: @playbloppit (TikTok, Instagram, X), @bloppit (YouTube), facebook.com/playbloppit.
 
 ## Working with Steff
