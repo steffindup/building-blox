@@ -27,27 +27,39 @@ Bermuda), so time is short and decisions are his.
   never tied to the number of teams or the fees (a prize that grows with entries looks like a bet); it runs only if a
   minimum number of teams enter. No sponsors for now, no Bermuda or Disney trip (both about $20-35k for 20 people).
   Each state winner: one plush for the class, a shirt for each child (posted to the school, one box per team), a state
-  champion banner on their pups, a certificate. The overall winners: Champions' Isle (their model as a permanent
-  landmark in Bloppitopia, the school named, never the children), their own Weekly, a champion's outfit for their pups,
-  helping design and name a Chapter 2 character (Steff draws it and decides), the school in Chapter 2's credits, a
-  Galaxy Block trophy, a $5,000 grant to the school, and for each child a plush, a medal and a signed certificate.
-  Cash outlay roughly $13-17k (shirts and plush about $6-9.5k; plush makers want about 100 at least). It runs only
-  with about 400 teams (break-even on $15k is about 354 teams through the app, 312 through the website; more with legal
-  and outreach costs). **Plan (Steff, 17 Dec 2026), no pilot season, full national run:** emails and invitations to
-  teachers in January (computer/STEM teachers, librarians, club leaders; a bought teacher email list, a free classroom
-  pack), sign-ups close mid-February; regionals 1 March to mid-April, finals mid-April to mid-May, winners announced
-  before Memorial Day (schools break up late May). The competition's builds and story go live on 1 March.
-  **Paywall:** Bloppit becomes 7 days free, then $4.99 once to unlock Chapter 1 (all of Bloppitopia and Bloppitmania);
-  Bibi's Weekly stays free; existing players keep everything. Bloppitmania needs an unlocked player, on the website too
-  (most schools use Chromebooks). Unlock in the app (Apple purchase) or on the website with Paddle (Steff's account from
-  I Do, My Love, which already works this way); a teacher buys a team pack of 10 for $49.90 (no discount) on the website,
-  and the team code then carries 10 unlocks. Codes are redeemed only on the website (Apple rejects unlocking the app
-  with a code bought elsewhere); the unlock sits with the anonymous player ID, so linked devices and the app get it,
-  and the app also sells the same unlock. Codes are made by Bloppit's server when Paddle confirms the payment; a
-  teacher can free a seat so a wiped device never loses a paid unlock; no child's data goes to Paddle. Scores must be
-  checked by the server. **Chapter 2 will be its own app** (its own price); the pup should carry over through the
-  player ID, and Chapter 1's last card will link to it. Still open: a lawyer's check of the official rules (states such
-  as Arizona), Apple's contest and real-money gaming rules, a parent's consent for each child.
+  champion banner on their pups, a certificate. The overall winners: Champions' Isle (their chosen model as a landmark
+  in Bloppitopia for at least 3 years, the school named, never the children), a Weekly featuring the school, a
+  champion's outfit for their pups, helping design and name a Chapter 2 character (Steff draws it and decides), the
+  school in Chapter 2's credits, a Galaxy Block trophy, a $5,000 award paid to the school or district, and for each
+  child a plush, a medal and a signed certificate. Prizes at most $12,485 (51 state titles); cash outlay roughly
+  $13-17k with costs (plush makers want about 100 at least), paid from Bloppit's own funds as marketing.
+  **Entry is free (Steff, 17 Dec 2026, after an outside review of the rules):** no purchase of any kind to enter or
+  win, nothing competition-linked is sold. Registered teams get 10 free single-use player codes, which unlock only the
+  competition for its length (website and app; most schools use Chromebooks). This avoids the gambling question, Paddle's
+  ban on selling contest entries, Google Play's rule against paying to compete for real prizes, and a budget that had
+  to work at zero new sales. **Plan, no pilot season, full national run:** teacher outreach in January
+  (computer/STEM teachers, librarians, club leaders; a bought teacher email list, a free classroom pack); free
+  provisional sign-up (school official authorises; no student data) 5 Jan to 15 Feb; it runs only with 400 teams
+  signed up, confirmed or cancelled on 17 Feb; codes and parent permissions 17-26 Feb; regionals 1 Mar to 15 Apr
+  (state title = top regional team; top 5 per state and DC to the final, at most 255); final 26 Apr to 14 May, scores
+  reset; winners confirmed by 28 May. Scoring: a point per brick right first time without help, no time, two counted
+  attempts per model, team score summed over all 10 players, checked by the server; ties by perfect builds, then fewer
+  helped bricks, then a supervised tie-break. Parent permission slips are kept at school; a competition privacy notice
+  replaces "no personal information" (player IDs and server logs still count). Sponsor: Bloppit LLC; the app should
+  move from Steff's personal Apple account to the LLC first (needs the D-U-N-S number). Drafts (Claude Docs, 17 Dec
+  2026): "Bloppitmania 2027: Official rules (draft for the lawyer)", "Bloppitmania: question to Apple App Review",
+  "Bloppitmania: parent permission slip". Still open: the lawyer's review (state list, Arizona, Wyoming, COPPA/FERPA,
+  tax forms for the award), Apple's answer.
+  **Paywall (separate from Bloppitmania):** Bloppit becomes 7 days free, then $4.99 once to unlock Chapter 1;
+  Bibi's Weekly stays free; existing players keep everything; the unlock gives no advantage in Bloppitmania. Unlock in
+  the app (Apple purchase) or on the website with Paddle, sold by Bloppit LLC (a Paddle account of its own, not Steff's
+  personal one from I Do, My Love). The unlock sits with the anonymous player ID, so linked devices and the app get it.
+  No team discount. **Chapter 2 will be its own app** (its own price); the pup should carry over through the player
+  ID, and Chapter 1's last card will link to it.
+- **Bloppit LLC:** Wyoming, formed 7 Nov 2026 through Northwest Registered Agent (mailing address 30 N Gould St Ste
+  71088, Sheridan, WY 82801); operating agreement signed by Stephanus du Preez, sole member, 8 Nov 2026. EIN applied for
+  by fax (Form SS-4, 17 Dec 2026, from a Fax.Plus Basic monthly number +1 686 210 2442, to cancel once the EIN arrives;
+  a check is scheduled for 23 Dec). Next: a bank account, Paddle for the LLC, D-U-N-S, the IP assignment.
 - Contact: hello@bloppit.com. Socials: @playbloppit (TikTok, Instagram, X), @bloppit (YouTube), facebook.com/playbloppit.
 
 ## Working with Steff
