@@ -4,6 +4,7 @@
 import type { Config } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 import { handle } from "./logic.mjs";
+import { confirmEmail, sendEmail } from "./email.mjs";
 
 function adapter() {
   const store = getStore({ name: "building-blox-rooms", consistency: "strong" });
@@ -27,9 +28,15 @@ export default async (req: Request) => {
     try { body = await req.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400 }); }
   }
   try {
-    const { status, body: out } = await handle(req.method, query, body, adapter(), {
+    const { status, body: out, mail } = await handle(req.method, query, body, adapter(), {
       key: req.headers.get("x-admin") || "", adminKey: process.env.MANIA_KEY || "",
     });
+    if (mail) {
+      // The sign-up is saved either way; a failed email is only logged.
+      const m = confirmEmail(mail.kind, mail.rec, mail.updated);
+      const r = await sendEmail({ to: mail.rec.email, ...m });
+      if (!r.sent) console.error("mania email not sent:", r.why);
+    }
     return Response.json(out, { status, headers: { "cache-control": "no-store" } });
   } catch (e) {
     console.error("mania error", e);

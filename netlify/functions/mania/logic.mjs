@@ -1,8 +1,8 @@
 // Bloppitmania 2027 sign-up (bloppit.com/mania). A teacher or club leader registers a school team; no student data is
 // ever sent or kept. Before sign-up opens the same form takes an "interested" list instead (the fallback in the contact
 // plan). Everything lives in two blobs, each updated with an etag check so two sign-ups at once can't lose one:
-//   mania/teams    -> { regs: { id: { school, city, state, lead, email, teams, src, at, upd } } }
-//   mania/interest -> { regs: { id: { name, email, school, state, src, at } } }
+//   mania/teams    -> { regs: { id: { school, city, state, lead, email, teams, src, at, upd, mailed } } }
+//   mania/interest -> { regs: { id: { name, email, school, state, src, at, mailed } } }
 // The public can read only the counts (total teams, teams per state). The full lists need MANIA_KEY in x-admin.
 //
 // Store adapter: get(key) -> { data, etag } | null; set(key, data, { onlyIfMatch?, onlyIfNew? }) -> { modified }.
@@ -12,6 +12,7 @@ export const OPEN_AT = Date.parse('2027-01-05T05:00:00Z');
 export const CLOSE_AT = Date.parse('2027-02-16T04:59:59Z');
 export const MIN_TEAMS = 400;
 export const MAX_TEAMS_PER_ENTRY = 10;
+export const MAIL_GAP = 60 * 60 * 1000;
 
 export const STATES = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
@@ -81,9 +82,12 @@ async function save(store, key, id, rec, now) {
     const r = await store.get(key);
     const d = r ? r.data : { regs: {} };
     const before = d.regs[id];
-    d.regs[id] = { ...rec, at: before ? before.at : now, ...(before ? { upd: now } : {}) };
+    // A confirmation email goes out for a new entry, and for a change at most once an hour (so the form can't be
+    // used to flood someone's inbox).
+    const mail = !before || !(now - (before.mailed || 0) < MAIL_GAP);
+    d.regs[id] = { ...rec, at: before ? before.at : now, ...(before ? { upd: now } : {}), mailed: mail ? now : before.mailed };
     const { modified } = await store.set(key, d, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true });
-    if (modified) return { d, updated: !!before };
+    if (modified) return { d, updated: !!before, mail };
     await new Promise((res) => setTimeout(res, 30 + Math.random() * 120));
   }
   return null;
@@ -114,5 +118,6 @@ export async function handle(method, query, body, store, opts = {}) {
   if (!res) return { status: 503, body: { error: 'Busy: please try again in a moment.' } };
   const out = { ok: true, kind, updated: res.updated };
   if (kind === 'signup') Object.assign(out, counts(res.d.regs));
-  return { status: 200, body: out };
+  // `mail` is for the handler (it sends the confirmation email); it never goes back to the browser.
+  return { status: 200, body: out, mail: res.mail ? { kind, rec: v.rec, updated: res.updated } : null };
 }

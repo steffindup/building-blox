@@ -1,0 +1,100 @@
+// Bloppitmania confirmation emails, sent through Amazon SES (AWS account of Bloppit LLC, us-east-1, bloppit.com
+// verified with DKIM and the MAIL FROM domain mail.bloppit.com). No SDK: one signed HTTPS call to the SES v2 API.
+// Environment (Netlify, functions scope): SES_ACCESS_KEY_ID, SES_SECRET_ACCESS_KEY, optional SES_REGION (us-east-1)
+// and MAIL_FROM. Without the keys nothing is sent and the sign-up still works.
+import { createHash, createHmac } from 'node:crypto';
+
+export const FROM = 'Bloppitmania <hello@bloppit.com>';
+export const ADDRESS = 'Bloppit LLC, 30 N Gould St, Ste 71088, Sheridan, WY 82801, USA';
+const SITE = 'https://bloppit.com';
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const first = (name) => { const n = String(name || '').trim(); return n ? n : 'there'; };
+
+// The words of each email: paragraphs of plain text, with {link|url} for a link. Both versions are made from them.
+export function confirmEmail(kind, rec, updated = false) {
+  const hi = `Hi ${first(rec.lead || rec.name)},`;
+  let subject, paras;
+  if (kind === 'interest') {
+    subject = 'You’re on the list for Bloppitmania 2027';
+    paras = [
+      hi,
+      `Thanks for your interest in Bloppitmania 2027, the free brick-building competition for US school teams in grades 3 to 8. We’ll email you at this address when team sign-up opens on 5 January 2027.`,
+      `Registering your interest doesn’t enter ${rec.school} or count towards the 400 teams. Sign-up runs from 5 January to 15 February, and Bloppitmania goes ahead only if at least 400 teams sign up.`,
+      `Everything about it, including the dates, the prizes and the parent permission slip, is at {bloppit.com/mania|${SITE}/mania/}.`,
+      `Questions? Just reply to this email.`,
+    ];
+  } else {
+    const t = rec.teams === 1 ? '1 team' : `${rec.teams} teams`;
+    subject = updated ? `Your Bloppitmania 2027 sign-up is updated: ${rec.school}` : `You’re signed up for Bloppitmania 2027: ${rec.school}`;
+    paras = [
+      hi,
+      updated ? `We’ve updated your sign-up for Bloppitmania 2027. Here’s what we now have:` : `Thank you for signing up for Bloppitmania 2027. Here’s what we have:`,
+      `School: ${rec.school}, ${rec.city}, ${rec.state}\nTeams: ${t} of 10 students\nTeam lead: ${rec.lead} (${rec.email})`,
+      `What happens next:\n- 15 February: sign-up closes.\n- 17 February: if 400 teams have signed up, we confirm Bloppitmania by email. If not, we cancel it and tell you. Either way, you’ll have spent nothing.\n- 17 to 26 February: send the parent permission slip home with each player. Once the slips are back (they stay at school), you get 10 free player codes per team.\n- 1 March to 15 April: the regional round.`,
+      `You can print the permission slip now: {bloppit.com/mania/bloppitmania-permission-slip.pdf|${SITE}/mania/bloppitmania-permission-slip.pdf}.`,
+      `To change anything, send the form at {bloppit.com/mania|${SITE}/mania/} again with the same email and school name, or reply to this email. Please don’t send us any student information.`,
+    ];
+  }
+  const sign = `Steffin du Preez\nBloppit: World of Bricks`;
+  const foot = `You’re getting this because ${rec.email} was entered at bloppit.com/mania. If that wasn’t you, or you’d rather not hear from us, reply “stop” and we’ll remove you.\n${ADDRESS}`;
+  const linkText = (p) => p.replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => (t.startsWith('bloppit.com') ? u : `${t} (${u})`));
+  const linkHtml = (p) => esc(p).replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => `<a href="${u}" style="color:#0369BD">${t}</a>`).replace(/\n/g, '<br>');
+  const text = [...paras, sign, '--', foot].map(linkText).join('\n\n') + '\n';
+  const html = `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#f4f6f8">
+<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:28px 24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#142022">
+<p style="margin:0 0 18px;font-size:22px;font-weight:bold;color:#0369BD">Bloppitmania 2027</p>
+${paras.map((p) => `<p style="margin:0 0 14px">${linkHtml(p)}</p>`).join('\n')}
+<p style="margin:18px 0 0">${linkHtml(sign)}</p>
+</div>
+<p style="max-width:560px;margin:14px auto 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#5b6770">${linkHtml(foot)}</p>
+</body></html>`;
+  return { subject, text, html };
+}
+
+// AWS Signature Version 4 for one POST with a JSON body.
+export function signRequest({ region, accessKeyId, secretAccessKey, host, path, body, now = new Date() }) {
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const day = amzDate.slice(0, 8);
+  const service = 'ses';
+  const hash = (s) => createHash('sha256').update(s, 'utf8').digest('hex');
+  const hmac = (k, s) => createHmac('sha256', k).update(s, 'utf8').digest();
+  const headers = { 'content-type': 'application/json', host, 'x-amz-date': amzDate };
+  const signed = Object.keys(headers).sort();
+  const canonical = ['POST', path, '', ...signed.map((h) => `${h}:${headers[h]}`), '', signed.join(';'), hash(body)].join('\n');
+  const scope = `${day}/${region}/${service}/aws4_request`;
+  const toSign = ['AWS4-HMAC-SHA256', amzDate, scope, hash(canonical)].join('\n');
+  let k = hmac('AWS4' + secretAccessKey, day);
+  k = hmac(k, region); k = hmac(k, service); k = hmac(k, 'aws4_request');
+  const sig = createHmac('sha256', k).update(toSign, 'utf8').digest('hex');
+  return {
+    'content-type': headers['content-type'], 'x-amz-date': amzDate,
+    authorization: `AWS4-HMAC-SHA256 Credential=${accessKeyId}/${scope}, SignedHeaders=${signed.join(';')}, Signature=${sig}`,
+  };
+}
+
+// Sends one email. Returns { sent: true, id } or { sent: false, why }. Never throws.
+export async function sendEmail({ to, subject, text, html }, env = process.env, fetchImpl = fetch) {
+  const accessKeyId = env.SES_ACCESS_KEY_ID, secretAccessKey = env.SES_SECRET_ACCESS_KEY;
+  if (!accessKeyId || !secretAccessKey) return { sent: false, why: 'no keys' };
+  const region = env.SES_REGION || 'us-east-1';
+  const host = `email.${region}.amazonaws.com`, path = '/v2/email/outbound-emails';
+  const body = JSON.stringify({
+    FromEmailAddress: env.MAIL_FROM || FROM,
+    Destination: { ToAddresses: [to] },
+    ReplyToAddresses: ['hello@bloppit.com'],
+    Content: { Simple: {
+      Subject: { Data: subject, Charset: 'UTF-8' },
+      Body: { Text: { Data: text, Charset: 'UTF-8' }, Html: { Data: html, Charset: 'UTF-8' } },
+    } },
+  });
+  try {
+    const r = await fetchImpl(`https://${host}${path}`, { method: 'POST', headers: signRequest({ region, accessKeyId, secretAccessKey, host, path, body }), body });
+    const out = await r.text();
+    if (!r.ok) return { sent: false, why: `SES ${r.status}: ${out.slice(0, 300)}` };
+    let id = ''; try { id = JSON.parse(out).MessageId || ''; } catch {}
+    return { sent: true, id };
+  } catch (e) {
+    return { sent: false, why: String(e && e.message || e) };
+  }
+}

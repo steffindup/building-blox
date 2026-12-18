@@ -276,11 +276,11 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
       // A copy to Netlify Forms too, so Steff gets an email for each sign-up.
       try{var fd=new URLSearchParams();fd.set('form-name','mania');Object.keys(body).forEach(function(k){if(k!=='hp')fd.set(k,String(body[k]))});fd.set('kind',x.d.kind);fetch('/forms.html',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:fd.toString()}).catch(function(){})}catch(e){}
       f.hidden=true;$('formDone').hidden=false;try{$('formDone').scrollIntoView({block:'center'})}catch(e){}
-      if(x.d.kind==='interest'){$('doneTitle').textContent='Thank you!';$('doneText').textContent='We\u2019ll email you when sign-up opens on 5 January.'}
+      if(x.d.kind==='interest'){$('doneTitle').textContent='Thank you!';$('doneText').textContent='We\u2019ve sent you a short confirmation email, and we\u2019ll email you again when sign-up opens on 5 January.'}
       else{
         var t=body.teams===1?'Your team is':'Your '+body.teams+' teams are';
         $('doneTitle').textContent=x.d.updated?'Your sign-up is updated':'You\u2019re in!';
-        $('doneText').textContent=t+' signed up for Bloppitmania 2027. We\u2019ll email you at '+body.email+' on 17 February to confirm, with your player codes and the permission slips. Know another teacher who\u2019d like this? Send them bloppit.com/mania.';
+        $('doneText').textContent=t+' signed up for Bloppitmania 2027. We\u2019ve sent a confirmation to '+body.email+'. On 17 February we\u2019ll email you to say whether Bloppitmania goes ahead, and then how to get your player codes. Know another teacher who\u2019d like this? Send them bloppit.com/mania.';
         showCounts(x.d);
       }
     }).catch(function(){btn.disabled=false;err.textContent='We couldn\u2019t reach Bloppit. Please check your connection and try again.';err.hidden=false});
