@@ -62,7 +62,10 @@ Bermuda), so time is short and decisions are his.
   Bibi's Weekly stays free; existing players keep everything; the unlock gives no advantage in Bloppitmania. Unlock in
   the app (Apple purchase) or on the website with Paddle, sold by Bloppit LLC (a Paddle account of its own, not Steff's
   personal one from I Do, My Love). The unlock sits with the anonymous player ID, so linked devices and the app get it.
-  No team discount. **Chapter 2 will be its own app** (its own price); the pup should carry over through the player
+  No team discount. **What stays free after the 7 days (Steff, 18 Dec 2026):** all of Bibi (the Weekly and Build
+  Anything) and one puzzle in Play with Friends; Quick Play, Crews, the rest of Play with Friends and the rest of the
+  game (Bloppitopia, Chapter 1) are locked until the unlock. Bloppitmania codes open only the competition. Not built yet.
+  **Chapter 2 will be its own app** (its own price); the pup should carry over through the player
   ID, and Chapter 1's last card will link to it.
 - **Bloppit LLC:** Wyoming, formed 7 Nov 2026 through Northwest Registered Agent (mailing address 30 N Gould St Ste
   71088, Sheridan, WY 82801); operating agreement signed by Stephanus du Preez, sole member, 8 Nov 2026. EIN applied for
