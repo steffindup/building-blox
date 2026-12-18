@@ -55,7 +55,7 @@ Bermuda), so time is short and decisions are his.
   email, school, city, state, 1-10 teams, two ticks; no student data); after that it says sign-up is closed. A sign-up
   from the same email and school replaces the earlier one. The page shows teams so far, against 400, and the states.
   Each one is also posted to the Netlify form `mania` (an email to Steff if form notifications are on). The full list:
-  `GET /api/mania?list=1` with header `x-admin` = the Netlify env var `MANIA_KEY`. No confirmation email yet (no email
+  `GET /api/mania?list=1` with header `x-admin` = the Netlify env var `MANIA_KEY` (set 18 Dec 2026, secret, production, functions scope; a new key needs a new deploy). No confirmation email yet (no email
   service). Locally `MANIA_NOW=2027-01-10T12:00:00Z` on the devserver shows the sign-up phase. Still open: the lawyer's review (state list, Arizona, Wyoming, COPPA/FERPA,
   tax forms for the award), Apple's answer.
   **Paywall (separate from Bloppitmania):** Bloppit becomes 7 days free, then $4.99 once to unlock Chapter 1;
