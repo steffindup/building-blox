@@ -25,7 +25,7 @@ def fields(rows):
                            ('VALIGN', (0, 0), (-1, -1), 'BOTTOM')]))
     return t
 
-address = 'Bloppit LLC, 30 N Gould St # 71088, Sheridan, WY 82801, USA · hello@bloppit.com · ' + VERSION
+address = 'Bloppit LLC, 30 N Gould St #71088, Sheridan, WY 82801, USA · hello@bloppit.com · ' + VERSION
 story = [
     P('Bloppitmania 2027: letter to parents and guardians', title),
     P("From your child's teacher. Please read it, then sign and return the form on page 2.", sub),

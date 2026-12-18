@@ -6,7 +6,7 @@ import { createHash, createHmac } from 'node:crypto';
 const charter = (r) => r.type === 'charter';
 
 export const FROM = 'Bloppitmania <hello@bloppit.com>';
-export const ADDRESS = 'Bloppit LLC, 30 N Gould St # 71088, Sheridan, WY 82801, USA';
+export const ADDRESS = 'Bloppit LLC, 30 N Gould St #71088, Sheridan, WY 82801, USA';
 const SITE = 'https://bloppit.com';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

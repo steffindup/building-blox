@@ -4,7 +4,7 @@ Version 2027-v1, 18 December 2026. A school official accepts this agreement onli
 
 ## 1. Parties, purpose and data
 
-**Parties.** Bloppit LLC, a Wyoming limited liability company, 30 N Gould St # 71088, Sheridan, WY 82801, USA (“Bloppit”), and the school, or the district acting for it, named in the online acceptance record (“the School”).
+**Parties.** Bloppit LLC, a Wyoming limited liability company, 30 N Gould St #71088, Sheridan, WY 82801, USA (“Bloppit”), and the school, or the district acting for it, named in the online acceptance record (“the School”).
 
 **Purpose.** The School authorises its students to take part in Bloppitmania 2027, a free online brick-building competition, as a school-supervised educational or extracurricular activity, and authorises Bloppit to collect and use the student information below solely to provide, run, secure and check the fairness of the competition for the School's use and benefit (“the Purpose”).
 

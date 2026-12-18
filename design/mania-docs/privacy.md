@@ -4,7 +4,7 @@ Version 2027-v1, 18 December 2026. This notice explains what Bloppit LLC collect
 
 ## 1. Who we are and what this covers
 
-Bloppitmania 2027 is run by **Bloppit LLC**, a Wyoming limited liability company, 30 N Gould St # 71088, Sheridan, WY 82801, USA. Bloppit LLC is run by its founder, Steffin du Preez, from Bermuda.
+Bloppitmania 2027 is run by **Bloppit LLC**, a Wyoming limited liability company, 30 N Gould St #71088, Sheridan, WY 82801, USA. Bloppit LLC is run by its founder, Steffin du Preez, from Bermuda.
 
 **Privacy officer:** Steffin du Preez, [hello@bloppit.com](mailto:hello@bloppit.com).
 
