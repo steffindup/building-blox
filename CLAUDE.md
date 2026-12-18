@@ -43,8 +43,10 @@ Bermuda), so time is short and decisions are his.
   signed up, confirmed or cancelled on 17 Feb; codes and parent permissions 17-26 Feb; regionals 1 Mar to 15 Apr
   (state title = top regional team; top 5 per state and DC to the final, at most 255); final 26 Apr to 14 May, scores
   reset; winners confirmed by 28 May. Scoring: a point per brick right first time without help, no time, two counted
-  attempts per model, team score summed over all 10 players, checked by the server; ties by perfect builds, then fewer
-  helped bricks, then a supervised tie-break. Parent permission slips are kept at school; a competition privacy notice
+  attempts per model, team score summed over all 10 players, checked by the server; ties (rules reviewed 18 Dec 2026) by perfect builds,
+  then first-attempt score, then players reaching 90%, then lower total building time measured by the server (Steff, 18
+  Dec 2026: time only as the last tie-breaker, never in the score), then a supervised tie-break; teams still tied share
+  the place (a tied $5,000 is split). Parent permission slips are kept at school; a competition privacy notice
   replaces "no personal information" (player IDs and server logs still count). Sponsor: Bloppit LLC; the app should
   move from Steff's personal Apple account to the LLC first (needs the D-U-N-S number). Drafts (Claude Docs, 17 Dec
   2026): "Bloppitmania 2027: Official rules (draft for the lawyer)", "Bloppitmania: question to Apple App Review",
