@@ -91,6 +91,7 @@ form.mania .btn{justify-self:start}
 .done{display:grid;gap:10px}
 form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display:none!important}
 .done h3{font-size:26px;color:var(--red)}
+.official{border:2px solid var(--line,#d9e2ea);border-radius:14px;padding:12px 14px 4px;margin:4px 0 12px}.official legend{font-weight:800;padding:0 6px}.official .hint{font-size:.9rem;margin:0 0 8px;opacity:.85}fieldset.official[hidden]{display:none!important}
 </style>
 
 <main id="main" class="wrap">
@@ -128,7 +129,7 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
       <ol class="timeline">
         <li><b>5 January to 15 February</b><span>Sign up your team below. It takes two minutes and commits you to nothing yet.</span></li>
         <li><b>17 February</b><span>If 400 teams have signed up, we confirm Bloppitmania by email. If not, we cancel it and tell you.</span></li>
-        <li><b>17 to 26 February</b><span>Parents sign the permission slips, which stay at school. Once they're back, you get 10 free player codes per team.</span></li>
+        <li><b>17 to 26 February</b><span>Parents sign the permission slips, which stay at school. Once your school official has approved and you've confirmed the slips are back, you get 10 free player codes per team.</span></li>
         <li><b>1 March to 15 April</b><span>Regional round: teams compete against the other teams in their state. The top team wins the state title, and the top 5 in each state go to the final, subject to the minimum completion rules in the official rules.</span></li>
         <li><b>26 April to 14 May</b><span>National final: scores start again from zero, and every finalist builds the same final models.</span></li>
         <li><b>By 28 May</b><span>Winners confirmed and announced, before the end of the school year.</span></li>
@@ -138,9 +139,9 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
     <section class="card" aria-labelledby="h-teacher">
       <h2 id="h-teacher">What a teacher or club leader does</h2>
       <ul>
-        <li>Sign up a team (or several) below, with a school official's OK.</li>
+        <li>Sign up a team (or several) below, with a school official's OK. We email the official a link to approve the entry and our school data agreement.</li>
         <li>Pick 10 students and send the parent permission slip home with each of them.</li>
-        <li>Once every slip is signed (you keep them at school), give each student their player code. You keep the list of who has which code; we never see it.</li>
+        <li>Once every slip is signed (you keep them at school), confirm it with the link we email you, and give each student their player code. You keep the list of who has which code; we never see it.</li>
         <li>Give the team a short building session each week, in a club, a class or at lunchtime. Students can also play at home.</li>
       </ul>
       <p>Bloppit runs in any web browser, on the Chromebooks, laptops and iPads schools already have, and as an iPhone and iPad app. Nothing to install on school computers.</p>
@@ -179,7 +180,8 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
         <li>No student accounts and no names. Each player uses a code from their teacher.</li>
         <li>No chat, no voice and no way for players to contact each other.</li>
         <li>Only the school's name, city and state are ever published: never a student's name or photo.</li>
-        <li>Teachers give their school contact details to organise the competition. Students play with random player codes and never give their names. We record competition results and the limited technical information needed to run and protect the competition.</li>
+        <li>Teachers give their school contact details to organise the competition. Students play with random player codes and never give their names. We record competition results and the limited technical information needed to run and protect the competition, and delete each student's records once the results are checked.</li>
+        <li>Nothing about students is ever sold, used for advertising or used to sell the game.</li>
       </ul>
       <p>A competition privacy notice and the official rules will be published here before sign-up opens on 5 January. Bloppit's <a href="/privacy/">privacy policy</a> covers the game itself.</p>
       <p><a class="btn ghost sm" href="/mania/bloppitmania-permission-slip.pdf" download>Download the parent permission slip (PDF)</a></p>
@@ -199,6 +201,14 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
         <label data-signup hidden>Number of teams<small>Each team is 10 different students.</small>
           <select name="teams"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select>
         </label>
+        <label data-signup hidden>Kind of school<select name="type"><option value="">Choose…</option><option value="public">Public</option><option value="charter">Charter</option><option value="private">Private or independent</option></select></label>
+        <fieldset class="official" data-signup hidden>
+          <legend>School official who approves the entry</legend>
+          <p class="hint">Usually the principal. We'll email them a link to approve your school's entry and our school data agreement. If you're the principal, give your own details.</p>
+          <label>Their name<input type="text" name="officialName" maxlength="80"></label>
+          <label>Their role<input type="text" name="officialRole" maxlength="80" placeholder="Principal"></label>
+          <label>Their school email<input type="email" name="officialEmail" maxlength="254"></label>
+        </fieldset>
         <label class="tick" data-signup hidden><input type="checkbox" name="authorised"><span>A school official (such as the principal) has agreed to our school taking part.</span></label>
         <label class="tick" data-signup hidden><input type="checkbox" name="noStudentData"><span>I understand that I give no student information here, and that I'll collect a signed parent permission slip for each player before they play.</span></label>
         <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="hp" tabindex="-1" autocomplete="off"></label></div>
@@ -268,7 +278,7 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
     ev.preventDefault();
     var f=ev.target,err=$('formErr');err.hidden=true;
     var body={lead:f.lead.value,email:f.email.value,school:f.school.value,state:f.state.value,src:src,hp:f.hp.value};
-    if(phase==='signup'){body.city=f.city.value;body.teams=Number(f.teams.value);body.authorised=f.authorised.checked;body.noStudentData=f.noStudentData.checked}
+    if(phase==='signup'){body.city=f.city.value;body.teams=Number(f.teams.value);body.type=f.type.value;body.officialName=f.officialName.value;body.officialRole=f.officialRole.value;body.officialEmail=f.officialEmail.value;body.authorised=f.authorised.checked;body.noStudentData=f.noStudentData.checked}
     var btn=$('formBtn');btn.disabled=true;
     fetch('/api/mania',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){
       btn.disabled=false;
@@ -280,7 +290,7 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
       else{
         var t=body.teams===1?'Your team is':'Your '+body.teams+' teams are';
         $('doneTitle').textContent=x.d.updated?'Your sign-up is updated':'You\u2019re in!';
-        $('doneText').textContent=t+' signed up for Bloppitmania 2027. We\u2019ve sent a confirmation to '+body.email+'. On 17 February we\u2019ll email you to say whether Bloppitmania goes ahead, and then how to get your player codes. Know another teacher who\u2019d like this? Send them bloppit.com/mania.';
+        $('doneText').textContent=t+' signed up for Bloppitmania 2027. We\u2019ve sent a confirmation to '+body.email+', and a link to '+body.officialName+' to approve your school\u2019s entry. On 17 February we\u2019ll email you to say whether Bloppitmania goes ahead, and then how to get your player codes. Know another teacher who\u2019d like this? Send them bloppit.com/mania.';
         showCounts(x.d);
       }
     }).catch(function(){btn.disabled=false;err.textContent='We couldn\u2019t reach Bloppit. Please check your connection and try again.';err.hidden=false});

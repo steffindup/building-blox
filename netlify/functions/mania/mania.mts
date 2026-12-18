@@ -31,11 +31,11 @@ export default async (req: Request) => {
     const { status, body: out, mail } = await handle(req.method, query, body, adapter(), {
       key: req.headers.get("x-admin") || "", adminKey: process.env.MANIA_KEY || "",
     });
-    if (mail) {
+    for (const m of mail || []) {
       // The sign-up is saved either way; a failed email is only logged.
-      const m = confirmEmail(mail.kind, mail.rec, mail.updated);
-      const r = await sendEmail({ to: mail.rec.email, ...m });
-      if (!r.sent) console.error("mania email not sent:", r.why);
+      const e = confirmEmail(m.kind, m.rec, m.updated, { to: m.to, link: m.link });
+      const r = await sendEmail({ to: m.to, ...e });
+      if (!r.sent) console.error("mania email not sent:", m.kind, r.why);
     }
     return Response.json(out, { status, headers: { "cache-control": "no-store" } });
   } catch (e) {

@@ -1,6 +1,6 @@
 // Deletes Build together and Blitz rooms (and their shared models and photos) 3 days after their last activity,
 // Blitz challenges 30 days after their last run, Weekly Bloppit counts after 8 weeks, pups not played for a year,
-// and expired transfer codes.
+// expired transfer codes, and Bloppitmania records on the schedule in its privacy notice.
 // Runs once a day as a Netlify scheduled function. The privacy policy (public/privacy/) promises this.
 import type { Config } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
@@ -10,6 +10,7 @@ import { CHALLENGE_TTL_MS, WEEKLY_KEEP_WEEKS, weekOf } from "../challenge/logic.
 import { PUP_TTL_MS } from "../pup/logic.mjs";
 import { EVENT_KEEP_DAYS } from "../event/logic.mjs";
 import { GROUP_TTL_MS } from "../group/logic.mjs";
+import { cleanup as maniaCleanup } from "../mania/logic.mjs";
 
 export default async () => {
   const store = getStore({ name: "building-blox-rooms", consistency: "strong" });
@@ -89,6 +90,18 @@ export default async () => {
     if (!codes.length) { await store.delete(key); deleted++; }
     else if (codes.length !== (m!.codes || []).length) await store.setJSON(key, { codes, updated: now });
   }
+  // Bloppitmania: the retention schedule in its privacy notice (interest notes, team leads, approval records)
+  const mania = await maniaCleanup({
+    async get(key: string) {
+      const r = await store.getWithMetadata(key, { type: "json", consistency: "strong" });
+      return r ? { data: r.data, etag: r.etag } : null;
+    },
+    async set(key: string, data: unknown, opts: { onlyIfMatch?: string; onlyIfNew?: boolean } = {}) {
+      const r = await store.setJSON(key, data, opts as any);
+      return { modified: r.modified };
+    },
+  }, now);
+  console.log(`room-cleanup: Bloppitmania deleted ${mania.interest} interest notes, ${mania.teams} team entries, ${mania.approvals} approval records`);
   console.log(`room-cleanup: ${livePups} pups kept, ${liveGroups.size} crews kept`);
   console.log(`room-cleanup: ${live.size} rooms and ${liveCh.size} challenges kept, ${deleted} blobs deleted`);
 };

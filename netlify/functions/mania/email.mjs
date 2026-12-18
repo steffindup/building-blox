@@ -5,15 +5,16 @@
 import { createHash, createHmac } from 'node:crypto';
 
 export const FROM = 'Bloppitmania <hello@bloppit.com>';
-export const ADDRESS = 'Bloppit LLC, 30 N Gould St, Ste 71088, Sheridan, WY 82801, USA';
+export const ADDRESS = 'Bloppit LLC, 30 N Gould St # 71088, Sheridan, WY 82801, USA';
 const SITE = 'https://bloppit.com';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const first = (name) => { const n = String(name || '').trim(); return n ? n : 'there'; };
 
 // The words of each email: paragraphs of plain text, with {link|url} for a link. Both versions are made from them.
-export function confirmEmail(kind, rec, updated = false) {
-  const hi = `Hi ${first(rec.lead || rec.name)},`;
+export function confirmEmail(kind, rec, updated = false, extra = {}) {
+  const to = extra.to || rec.email;
+  const hi = `Hi ${first(kind === 'official' ? rec.official.name : rec.lead || rec.name)},`;
   let subject, paras;
   if (kind === 'interest') {
     subject = 'You’re on the list for Bloppitmania 2027';
@@ -24,20 +25,41 @@ export function confirmEmail(kind, rec, updated = false) {
       `Everything about it, including the dates, the prizes and the parent permission slip, is at {bloppit.com/mania|${SITE}/mania/}.`,
       `Questions? Just reply to this email.`,
     ];
+  } else if (kind === 'official') {
+    const t = rec.teams === 1 ? 'a team' : `${rec.teams} teams`;
+    subject = `Please approve ${rec.school}’s entry in Bloppitmania 2027`;
+    paras = [
+      hi,
+      `${rec.lead} (${rec.email}) has signed up ${t} of 10 students from ${rec.school}, ${rec.city}, ${rec.state}, for Bloppitmania 2027, the free online brick-building competition for US school teams in grades 3 to 8. They named you as the school official who approves the entry.`,
+      `Students play without names, emails or accounts, using single-use codes from their teacher. Bloppit LLC keeps only their scores and build records under random IDs, for the competition alone, and deletes them after the results are checked. Players’ codes can only be switched on once you approve and parents have signed the permission form.`,
+      `Please read the details and approve here (it takes a minute):
+{${extra.link}|${extra.link}}`,
+      `If you did not expect this, or do not want ${rec.school} to take part, you can simply ignore this email, or reply and tell us.`,
+    ];
+  } else if (kind === 'approved') {
+    subject = `${rec.school}’s entry in Bloppitmania 2027 is approved`;
+    paras = [
+      hi,
+      `${rec.approval.name} (${rec.approval.role}) has approved ${rec.school}’s entry in Bloppitmania 2027.` + (rec.status === 'state' ? ` Because ${rec.school} is a public school in ${rec.state}, your district’s own student data agreement is also needed. We will contact the district and email you when it is done.` : ''),
+      `Next: send the parent permission slip home with each of your players. When you have a signed slip for every player (keep them at school), confirm it here, and your player codes can be switched on:
+{${extra.link}|${extra.link}}`,
+      `The permission slip: {bloppit.com/mania/bloppitmania-permission-slip.pdf|${SITE}/mania/bloppitmania-permission-slip.pdf}. Please don’t send us any student information.`,
+    ];
   } else {
     const t = rec.teams === 1 ? '1 team' : `${rec.teams} teams`;
     subject = updated ? `Your Bloppitmania 2027 sign-up is updated: ${rec.school}` : `You’re signed up for Bloppitmania 2027: ${rec.school}`;
     paras = [
       hi,
       updated ? `We’ve updated your sign-up for Bloppitmania 2027. Here’s what we now have:` : `Thank you for signing up for Bloppitmania 2027. Here’s what we have:`,
-      `School: ${rec.school}, ${rec.city}, ${rec.state}\nTeams: ${t} of 10 students\nTeam lead: ${rec.lead} (${rec.email})`,
+      `School: ${rec.school}, ${rec.city}, ${rec.state}\nTeams: ${t} of 10 students\nTeam lead: ${rec.lead} (${rec.email})` + (rec.official ? `\nSchool official: ${rec.official.name}, ${rec.official.role} (${rec.official.email})` : ''),
+      ...(rec.official && rec.status === 'official' ? [`We have emailed ${rec.official.name} a link to approve your school’s entry. Your player codes can only be switched on once they do.`] : []),
       `What happens next:\n- 15 February: sign-up closes.\n- 17 February: if 400 teams have signed up, we confirm Bloppitmania by email. If not, we cancel it and tell you. Either way, you’ll have spent nothing.\n- 17 to 26 February: send the parent permission slip home with each player. Once the slips are back (they stay at school), you get 10 free player codes per team.\n- 1 March to 15 April: the regional round.`,
       `You can print the permission slip now: {bloppit.com/mania/bloppitmania-permission-slip.pdf|${SITE}/mania/bloppitmania-permission-slip.pdf}.`,
       `To change anything, send the form at {bloppit.com/mania|${SITE}/mania/} again with the same email and school name, or reply to this email. Please don’t send us any student information.`,
     ];
   }
   const sign = `Steffin du Preez\nBloppit: World of Bricks`;
-  const foot = `You’re getting this because ${rec.email} was entered at bloppit.com/mania. If that wasn’t you, or you’d rather not hear from us, reply “stop” and we will remove you.\n${ADDRESS}`;
+  const foot = `You’re getting this because ${to} was entered at bloppit.com/mania. If that wasn’t you, or you’d rather not hear from us, reply “stop” and we will remove you.\n${ADDRESS}`;
   const linkText = (p) => p.replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => (t.startsWith('bloppit.com') ? u : `${t} (${u})`));
   const linkHtml = (p) => esc(p).replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => `<a href="${u}" style="color:#0369BD">${t}</a>`).replace(/\n/g, '<br>');
   const text = [...paras, sign, '--', foot].map(linkText).join('\n\n') + '\n';

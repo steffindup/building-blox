@@ -1,9 +1,20 @@
 // Bloppitmania 2027 sign-up (bloppit.com/mania). A teacher or club leader registers a school team; no student data is
 // ever sent or kept. Before sign-up opens the same form takes an "interested" list instead (the fallback in the contact
 // plan). Everything lives in two blobs, each updated with an etag check so two sign-ups at once can't lose one:
-//   mania/teams    -> { regs: { id: { school, city, state, lead, email, teams, src, at, upd, mailed } } }
-//   mania/interest -> { regs: { id: { name, email, school, state, src, at, mailed } } }
+//   mania/teams     -> { regs: { id: { school, city, state, type, lead, email, teams, src, at, upd, mailed,
+//                                       official: { name, role, email }, status, tok, leadTok, approval, cert } } }
+//   mania/interest  -> { regs: { id: { name, email, school, state, src, at, mailed } } }
+//   mania/approvals -> { list: [ approval records kept 3 years after the team lead's details are deleted ] }
+//   mania/meta      -> { cancelledAt?, prizesDoneAt? }  (set by Steff through the admin actions)
 // The public can read only the counts (total teams, teams per state). The full lists need MANIA_KEY in x-admin.
+//
+// School sign-off (the 18 Dec 2026 privacy review): a team sign-up names a school official. The official gets an email
+// with a link (tok) to approve the entry and accept the school agreement. Then the team lead gets a link (leadTok) to
+// confirm that parent permission was collected for every player. Status, in order:
+//   official  waiting for the school official's approval
+//   state     approved, waiting for the district's own agreement (public schools in STATE_EXTRA), cleared by Steff
+//   approved  waiting for the team lead to confirm parent permission
+//   ready     player codes can be switched on
 //
 // Store adapter: get(key) -> { data, etag } | null; set(key, data, { onlyIfMatch?, onlyIfNew? }) -> { modified }.
 
@@ -13,6 +24,17 @@ export const CLOSE_AT = Date.parse('2027-02-16T04:59:59Z');
 export const MIN_TEAMS = 400;
 export const MAX_TEAMS_PER_ENTRY = 10;
 export const MAIL_GAP = 60 * 60 * 1000;
+const DAY = 24 * 60 * 60 * 1000;
+// Versions of the documents a school official accepts; a change of wording means a new version.
+export const AGREEMENT_VERSION = '2027-v1';
+export const NOTICE_VERSION = '2027-v1';
+// Public schools in these states need the district's own student data agreement before codes switch on.
+export const STATE_EXTRA = new Set(['IL', 'NY', 'CA']);
+export const SCHOOL_TYPES = { public: 'Public', charter: 'Charter', private: 'Private or independent' };
+// Retention (the privacy notice's table). Interest notes: 30 days after sign-up closes. Team lead details: 90 days
+// after the last prize is delivered, or 30 days after a cancellation. Approval records: until 28 May 2030.
+export const INTEREST_DELETE_AT = CLOSE_AT + 30 * DAY;
+export const APPROVAL_DELETE_AT = Date.parse('2030-05-28T12:00:00Z');
 
 export const STATES = {
   AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut',
@@ -27,6 +49,12 @@ export const STATES = {
 // States the lawyer has not cleared yet can be listed here; their schools are told so and not registered.
 export const CLOSED_STATES = new Set([]);
 
+const SITE = 'https://bloppit.com';
+// A long random link code (URL-safe), for the approval and certification links.
+export function newToken() {
+  const a = new Uint8Array(18); globalThis.crypto.getRandomValues(a);
+  return Buffer.from(a).toString('base64url');
+}
 const EMAIL = /^[^\s@<>()]{1,64}@[^\s@<>()]{1,190}\.[a-z]{2,24}$/i;
 const clean = (s, n = 120) => String(s == null ? '' : s).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 const cleanSrc = (s) => (/^[a-z0-9_-]{1,40}$/i.test(String(s || '')) ? String(s).toLowerCase() : '');
@@ -71,10 +99,16 @@ export function validate(body, kind) {
   if (city.length < 2) return { error: 'Please give your school’s city or town.' };
   const teams = Math.floor(Number(b.teams));
   if (!(teams >= 1 && teams <= MAX_TEAMS_PER_ENTRY)) return { error: `Please choose 1 to ${MAX_TEAMS_PER_ENTRY} teams.` };
+  if (!SCHOOL_TYPES[b.type]) return { error: 'Please choose the kind of school.' };
+  const oName = clean(b.officialName, 80), oRole = clean(b.officialRole, 80), oEmail = clean(b.officialEmail, 254).toLowerCase();
+  if (oName.length < 2) return { error: 'Please give the name of the school official who approves your entry.' };
+  if (oRole.length < 2) return { error: 'Please give the school official’s role (for example, principal).' };
+  if (!EMAIL.test(oEmail)) return { error: 'Please give the school official’s school email address.' };
   if (b.authorised !== true) return { error: 'Please confirm that a school official has authorised your school’s entry.' };
   if (b.noStudentData !== true) return { error: 'Please confirm the last box.' };
   if (CLOSED_STATES.has(state)) return { error: `We’re sorry: Bloppitmania 2027 isn’t open to schools in ${STATES[state]}.` };
-  return { ok: true, rec: { school, city, state, lead, email, teams, src: cleanSrc(b.src) } };
+  return { ok: true, rec: { school, city, state, type: b.type, lead, email, teams, src: cleanSrc(b.src),
+    official: { name: oName, role: oRole, email: oEmail } } };
 }
 
 async function save(store, key, id, rec, now) {
@@ -85,9 +119,18 @@ async function save(store, key, id, rec, now) {
     // A confirmation email goes out for a new entry, and for a change at most once an hour (so the form can't be
     // used to flood someone's inbox).
     const mail = !before || !(now - (before.mailed || 0) < MAIL_GAP);
-    d.regs[id] = { ...rec, at: before ? before.at : now, ...(before ? { upd: now } : {}), mailed: mail ? now : before.mailed };
+    const next = { ...rec, at: before ? before.at : now, ...(before ? { upd: now } : {}), mailed: mail ? now : before.mailed };
+    let askOfficial = false;
+    if (rec.official) {
+      // The sign-off carries over an update unless the official changed; a new official is asked again.
+      const same = before && before.official && before.official.email === rec.official.email;
+      if (same) { for (const k of ['status', 'tok', 'leadTok', 'approval', 'cert', 'asked']) if (before[k] !== undefined) next[k] = before[k]; }
+      else { next.status = 'official'; next.tok = newToken(); next.leadTok = newToken(); askOfficial = true; next.asked = now; }
+      if (same && next.status === 'official' && mail) { askOfficial = true; next.asked = now; }  // a reminder, at most hourly
+    }
+    d.regs[id] = next;
     const { modified } = await store.set(key, d, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true });
-    if (modified) return { d, updated: !!before, mail };
+    if (modified) return { d, updated: !!before, mail, askOfficial, rec: d.regs[id] };
     await new Promise((res) => setTimeout(res, 30 + Math.random() * 120));
   }
   return null;
@@ -103,11 +146,20 @@ export async function handle(method, query, body, store, opts = {}) {
       const teams = t ? t.data.regs : {}, interest = i ? i.data.regs : {};
       return { status: 200, body: { phase: ph, ...counts(teams), entries: Object.keys(teams).length, teams, interest } };
     }
+    if (query.t || query.c) {
+      // What the approval or certification page shows: the entry, never anything about students.
+      const which = query.t ? 'tok' : 'leadTok', tok = String(query.t || query.c);
+      const t = await store.get('mania/teams');
+      const hit = t && findTok(t.data.regs, which, tok);
+      if (!hit) return { status: 404, body: { error: 'This link has expired or has already been used. Questions: hello@bloppit.com.' } };
+      return { status: 200, body: summary(hit[1]) };
+    }
     const t = await store.get('mania/teams');
     const c = counts(t ? t.data.regs : {});
     return { status: 200, body: { phase: ph, open: OPEN_AT, close: CLOSE_AT, min: MIN_TEAMS, ...c } };
   }
   if (method !== 'POST') return { status: 405, body: { error: 'Method not allowed' } };
+  if (body && body.action) return action(body, store, now, opts);
   if (ph === 'closed') return { status: 409, body: { error: 'Sign-up for Bloppitmania 2027 has closed.' } };
   const kind = ph === 'interest' ? 'interest' : 'signup';
   const v = validate(body, kind);
@@ -118,6 +170,142 @@ export async function handle(method, query, body, store, opts = {}) {
   if (!res) return { status: 503, body: { error: 'Busy: please try again in a moment.' } };
   const out = { ok: true, kind, updated: res.updated };
   if (kind === 'signup') Object.assign(out, counts(res.d.regs));
-  // `mail` is for the handler (it sends the confirmation email); it never goes back to the browser.
-  return { status: 200, body: out, mail: res.mail ? { kind, rec: v.rec, updated: res.updated } : null };
+  // `mail` is for the handler (it sends the emails); it never goes back to the browser.
+  const mail = [];
+  if (res.mail) mail.push({ kind, rec: res.rec, updated: res.updated, to: res.rec.email });
+  if (res.askOfficial) mail.push({ kind: 'official', rec: res.rec, to: res.rec.official.email, link: `${SITE}/mania/approve/#t=${res.rec.tok}` });
+  return { status: 200, body: out, mail: mail.length ? mail : null };
+}
+
+function findTok(regs, which, tok) {
+  if (!tok || tok.length < 16) return null;
+  for (const [id, r] of Object.entries(regs || {})) if (r[which] === tok) return [id, r];
+  return null;
+}
+
+function summary(r) {
+  return {
+    school: r.school, city: r.city, state: r.state, stateName: STATES[r.state] || r.state, type: r.type, teams: r.teams,
+    lead: r.lead, leadEmail: r.email, official: r.official, status: r.status,
+    approvedAt: r.approval ? r.approval.at : null, certifiedAt: r.cert ? r.cert.at : null,
+    needsDistrict: needsDistrict(r), agreement: AGREEMENT_VERSION, notice: NOTICE_VERSION,
+  };
+}
+
+export function needsDistrict(r) { return r.type === 'public' && STATE_EXTRA.has(r.state); }
+
+// Read-change-write one blob with an etag check, retrying when two changes meet.
+async function edit(store, key, fn, empty) {
+  for (let i = 0; i < 8; i++) {
+    const r = await store.get(key);
+    const d = r ? r.data : JSON.parse(JSON.stringify(empty));
+    const out = fn(d);
+    if (out && out.skip) return out;
+    const { modified } = await store.set(key, d, r ? { onlyIfMatch: r.etag } : { onlyIfNew: true });
+    if (modified) return out || {};
+    await new Promise((res) => setTimeout(res, 30 + Math.random() * 120));
+  }
+  return { busy: true };
+}
+
+const ADMIN_ACTIONS = new Set(['district-ok', 'cancel', 'prizes-done', 'cleanup']);
+
+async function action(b, store, now, opts) {
+  const a = String(b.action);
+  if (ADMIN_ACTIONS.has(a) && (!opts.adminKey || opts.key !== opts.adminKey)) return { status: 403, body: { error: 'Not allowed.' } };
+  if (a === 'approve') {
+    // The school official approves the entry and accepts the school agreement (their link is their proof).
+    if (b.agree !== true) return { status: 400, body: { error: 'Please tick the box to approve and accept the agreement.' } };
+    const name = clean(b.name, 80), role = clean(b.role, 80);
+    if (name.length < 2 || role.length < 2) return { status: 400, body: { error: 'Please give your name and role.' } };
+    let rec = null;
+    const out = await edit(store, 'mania/teams', (d) => {
+      const hit = findTok(d.regs, 'tok', String(b.t || ''));
+      if (!hit) return { skip: true, gone: true };
+      const r = hit[1];
+      if (r.approval) { rec = r; return { skip: true, again: true }; }
+      r.approval = { name, role, email: r.official.email, at: now, agreement: AGREEMENT_VERSION, notice: NOTICE_VERSION,
+        school: r.school, city: r.city, state: r.state, type: r.type, teams: r.teams, lead: r.lead };
+      r.status = needsDistrict(r) ? 'state' : 'approved';
+      delete r.tok;    // the link works once
+      rec = r;
+      return {};
+    }, { regs: {} });
+    if (out.busy) return { status: 503, body: { error: 'Busy: please try again in a moment.' } };
+    if (out.gone) return { status: 404, body: { error: 'This link has expired or has already been used. Questions: hello@bloppit.com.' } };
+    const res = { status: 200, body: { ok: true, status: rec.status, needsDistrict: needsDistrict(rec) } };
+    if (!out.again) res.mail = [{ kind: 'approved', rec, to: rec.email, link: `${SITE}/mania/certify/#t=${rec.leadTok}` }];
+    return res;
+  }
+  if (a === 'certify') {
+    // The team lead confirms parent permission for every player. Only once the school official has approved.
+    if (b.agree !== true) return { status: 400, body: { error: 'Please tick the box to confirm.' } };
+    let rec = null;
+    const out = await edit(store, 'mania/teams', (d) => {
+      const hit = findTok(d.regs, 'leadTok', String(b.t || ''));
+      if (!hit) return { skip: true, gone: true };
+      const r = hit[1];
+      if (r.status === 'official' || r.status === 'state') { rec = r; return { skip: true, early: true }; }
+      if (!r.cert) r.cert = { at: now, teams: r.teams };
+      r.status = 'ready';
+      rec = r;
+      return {};
+    }, { regs: {} });
+    if (out.busy) return { status: 503, body: { error: 'Busy: please try again in a moment.' } };
+    if (out.gone) return { status: 404, body: { error: 'This link has expired. Questions: hello@bloppit.com.' } };
+    if (out.early) return { status: 409, body: { error: rec.status === 'state'
+      ? 'We’re still waiting for your district’s student data agreement. We’ll email you when it’s done.'
+      : 'Your school official hasn’t approved the entry yet. We’ve emailed them a link.' } };
+    return { status: 200, body: { ok: true, status: 'ready' } };
+  }
+  if (a === 'district-ok') {
+    const out = await edit(store, 'mania/teams', (d) => {
+      const r = d.regs[String(b.id || '')];
+      if (!r) return { skip: true, gone: true };
+      r.district = { at: now, note: clean(b.note, 200) };
+      if (r.status === 'state') r.status = 'approved';
+      return { rec: r };
+    }, { regs: {} });
+    if (out.gone) return { status: 404, body: { error: 'No such entry.' } };
+    return { status: 200, body: { ok: true, status: out.rec.status } };
+  }
+  if (a === 'cancel' || a === 'prizes-done') {
+    await edit(store, 'mania/meta', (m) => { m[a === 'cancel' ? 'cancelledAt' : 'prizesDoneAt'] = m[a === 'cancel' ? 'cancelledAt' : 'prizesDoneAt'] || now; }, {});
+    return { status: 200, body: { ok: true } };
+  }
+  if (a === 'cleanup') return { status: 200, body: await cleanup(store, now) };
+  return { status: 400, body: { error: 'Unknown action.' } };
+}
+
+// The retention schedule, run daily by mania-cleanup. Returns what it deleted (counts only).
+export async function cleanup(store, now = Date.now()) {
+  const done = { interest: 0, teams: 0, approvals: 0 };
+  if (now >= INTEREST_DELETE_AT) {
+    await edit(store, 'mania/interest', (d) => {
+      done.interest = Object.keys(d.regs).length;
+      if (!done.interest) return { skip: true };
+      d.regs = {};
+    }, { regs: {} });
+  }
+  const m = await store.get('mania/meta');
+  const meta = m ? m.data : {};
+  const teamsAt = meta.cancelledAt ? meta.cancelledAt + 30 * DAY : meta.prizesDoneAt ? meta.prizesDoneAt + 90 * DAY : null;
+  if (teamsAt && now >= teamsAt) {
+    const kept = [];
+    await edit(store, 'mania/teams', (d) => {
+      done.teams = Object.keys(d.regs).length;
+      if (!done.teams) return { skip: true };
+      for (const r of Object.values(d.regs)) if (r.approval) kept.push(r.approval);
+      d.regs = {};
+    }, { regs: {} });
+    if (kept.length) await edit(store, 'mania/approvals', (d) => { d.list.push(...kept); }, { list: [] });
+  }
+  if (now >= APPROVAL_DELETE_AT) {
+    await edit(store, 'mania/approvals', (d) => {
+      done.approvals = d.list.length;
+      if (!done.approvals) return { skip: true };
+      d.list = [];
+    }, { list: [] });
+  }
+  return done;
 }

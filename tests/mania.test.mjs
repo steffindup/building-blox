@@ -1,7 +1,7 @@
 // Bloppitmania sign-up logic, no network: node --test tests/mania.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, entryId, phase, OPEN_AT, CLOSE_AT } from '../netlify/functions/mania/logic.mjs';
+import { handle, entryId, phase, cleanup, OPEN_AT, CLOSE_AT, INTEREST_DELETE_AT, APPROVAL_DELETE_AT } from '../netlify/functions/mania/logic.mjs';
 
 function mem() {
   const m = new Map(); let n = 0;
@@ -16,7 +16,7 @@ function mem() {
   };
 }
 const open = OPEN_AT + 1000;
-const team = (o = {}) => ({ school: 'Lincoln Elementary', city: 'Springfield', state: 'IL', lead: 'Ms Rivera', email: 'rivera@lincoln.k12.il.us', teams: 2, authorised: true, noStudentData: true, src: 'email1', ...o });
+const team = (o = {}) => ({ school: 'Lincoln Elementary', city: 'Springfield', state: 'IL', lead: 'Ms Rivera', email: 'rivera@lincoln.k12.il.us', teams: 2, authorised: true, noStudentData: true, src: 'email1', type: 'public', officialName: 'Dr Okafor', officialRole: 'Principal', officialEmail: 'okafor@lincoln.k12.il.us', ...o });
 
 test('mania: phases follow the dates', () => {
   assert.equal(phase(OPEN_AT - 1), 'interest');
@@ -40,11 +40,12 @@ test('mania: the lists need the admin key and hold no student data', async () =>
   assert.equal((await handle('GET', { list: '1' }, null, s, { now: open, key: 'x', adminKey: 'k' })).status, 403);
   const l = await handle('GET', { list: '1' }, null, s, { now: open, key: 'k', adminKey: 'k' });
   const rec = Object.values(l.body.teams)[0];
-  assert.deepEqual(Object.keys(rec).sort(), ['at', 'city', 'email', 'lead', 'mailed', 'school', 'src', 'state', 'teams']);
+  assert.deepEqual(Object.keys(rec).sort(), ['asked', 'at', 'city', 'email', 'lead', 'leadTok', 'mailed', 'official', 'school', 'src', 'state', 'status', 'teams', 'tok', 'type']);
+  assert.deepEqual(Object.keys(rec.official).sort(), ['email', 'name', 'role']);
 });
 test('mania: sign-ups are checked', async () => {
   const s = mem();
-  for (const [bad, msg] of [[{ email: 'nope' }, /email/], [{ state: 'ZZ' }, /state/], [{ teams: 0 }, /teams/], [{ teams: 11 }, /teams/], [{ authorised: false }, /authorised/], [{ lead: '' }, /name/], [{ noStudentData: undefined }, /last box/]]) {
+  for (const [bad, msg] of [[{ email: 'nope' }, /email/], [{ state: 'ZZ' }, /state/], [{ teams: 0 }, /teams/], [{ teams: 11 }, /teams/], [{ authorised: false }, /authorised/], [{ lead: '' }, /name/], [{ noStudentData: undefined }, /last box/], [{ type: 'x' }, /kind of school/], [{ officialEmail: 'no' }, /official/], [{ officialName: '' }, /official/]]) {
     const r = await handle('POST', {}, team(bad), s, { now: open });
     assert.equal(r.status, 400); assert.match(r.body.error, msg);
   }
@@ -64,11 +65,14 @@ test('mania: entry ids ignore case and punctuation in the school name', () => {
 test('mania: a confirmation email for each new entry, and for a change at most once an hour', async () => {
   const s = mem();
   let r = await handle('POST', {}, team(), s, { now: open });
-  assert.equal(r.mail.kind, 'signup'); assert.equal(r.mail.updated, false); assert.equal(r.body.mail, undefined);
+  assert.deepEqual(r.mail.map((m) => [m.kind, m.to]), [['signup', 'rivera@lincoln.k12.il.us'], ['official', 'okafor@lincoln.k12.il.us']]);
+  assert.equal(r.mail[0].updated, false); assert.equal(r.body.mail, undefined);
+  assert.match(r.mail[1].link, /^https:\/\/bloppit\.com\/mania\/approve\/#t=[\w-]{24}$/);
   r = await handle('POST', {}, team({ teams: 3 }), s, { now: open + 60e3 });
   assert.equal(r.mail, null, 'a change within the hour sends nothing');
   r = await handle('POST', {}, team({ teams: 4 }), s, { now: open + 61 * 60e3 });
-  assert.equal(r.mail.updated, true); assert.equal(r.mail.rec.teams, 4);
+  assert.equal(r.mail[0].updated, true); assert.equal(r.mail[0].rec.teams, 4);
+  assert.equal(r.mail[1].kind, 'official', 'still unapproved: the official gets a reminder, at most hourly');
   assert.equal((await handle('POST', {}, team({ hp: 'x' }), s, { now: open })).mail, undefined, 'no email for a bot');
   assert.equal((await handle('POST', {}, team({ email: 'x' }), s, { now: open })).mail, undefined);
 });
@@ -96,4 +100,97 @@ test('mania email: the words, both versions, and a signed SES call', async () =>
   assert.deepEqual(sent.Destination.ToAddresses, ['a@b.org']); assert.equal(sent.FromEmailAddress, 'Bloppitmania <hello@bloppit.com>');
   const bad = await sendEmail({ to: 'a@b.org', ...e }, { SES_ACCESS_KEY_ID: 'k', SES_SECRET_ACCESS_KEY: 's' }, async () => new Response('denied', { status: 403 }));
   assert.equal(bad.sent, false); assert.match(bad.why, /403/);
+});
+
+const admin = { key: 'k', adminKey: 'k' };
+async function tokens(s) { const l = await handle('GET', { list: '1' }, null, s, { now: open, ...admin }); return Object.entries(l.body.teams)[0]; }
+
+test('mania: the school official approves through their link, then the team lead confirms permission', async () => {
+  const s = mem();
+  await handle('POST', {}, team({ state: 'TX', school: 'Austin Middle', email: 'lee@austin.org', officialEmail: 'p@austin.org' }), s, { now: open });
+  let [id, r] = await tokens(s);
+  assert.equal(r.status, 'official');
+  // the page reads the entry with the link, and only the entry
+  const g = await handle('GET', { t: r.tok }, null, s, { now: open });
+  assert.equal(g.body.school, 'Austin Middle'); assert.equal(g.body.official.name, 'Dr Okafor'); assert.equal(g.body.needsDistrict, false);
+  assert.equal((await handle('GET', { t: 'x'.repeat(24) }, null, s, { now: open })).status, 404);
+  // too early to certify
+  let c = await handle('POST', {}, { action: 'certify', t: r.leadTok, agree: true }, s, { now: open });
+  assert.equal(c.status, 409); assert.match(c.body.error, /official/);
+  assert.equal((await handle('POST', {}, { action: 'approve', t: r.tok, name: 'Dr Okafor', role: 'Principal' }, s, { now: open })).status, 400, 'needs the tick');
+  const a = await handle('POST', {}, { action: 'approve', t: r.tok, name: 'Dr Okafor', role: 'Principal', agree: true }, s, { now: open + 5 });
+  assert.equal(a.body.status, 'approved');
+  assert.equal(a.mail[0].kind, 'approved'); assert.equal(a.mail[0].to, 'lee@austin.org'); assert.match(a.mail[0].link, /\/mania\/certify\/#t=/);
+  assert.equal((await handle('POST', {}, { action: 'approve', t: r.tok, name: 'x y', role: 'x y', agree: true }, s, { now: open })).status, 404, 'the link works once');
+  [id, r] = await tokens(s);
+  assert.deepEqual([r.approval.name, r.approval.agreement, r.approval.at, r.tok], ['Dr Okafor', '2027-v1', open + 5, undefined]);
+  // an update by the same teacher with the same official keeps the approval
+  await handle('POST', {}, team({ state: 'TX', school: 'Austin Middle', email: 'lee@austin.org', officialEmail: 'p@austin.org', teams: 3 }), s, { now: open + 10 });
+  [id, r] = await tokens(s); assert.equal(r.status, 'approved'); assert.equal(r.teams, 3);
+  c = await handle('POST', {}, { action: 'certify', t: r.leadTok, agree: true }, s, { now: open + 20 });
+  assert.equal(c.body.status, 'ready');
+  [id, r] = await tokens(s); assert.equal(r.status, 'ready'); assert.equal(r.cert.at, open + 20);
+  // a new official means a new approval
+  const n = await handle('POST', {}, team({ state: 'TX', school: 'Austin Middle', email: 'lee@austin.org', officialEmail: 'vp@austin.org' }), s, { now: open + 30 });
+  assert.equal(n.mail.at(-1).to, 'vp@austin.org');
+  [id, r] = await tokens(s); assert.equal(r.status, 'official'); assert.equal(r.approval, undefined);
+});
+
+test('mania: public schools in Illinois, New York and California wait for the district before certifying', async () => {
+  const s = mem();
+  await handle('POST', {}, team(), s, { now: open });
+  let [id, r] = await tokens(s);
+  const a = await handle('POST', {}, { action: 'approve', t: r.tok, name: 'Dr Okafor', role: 'Principal', agree: true }, s, { now: open });
+  assert.equal(a.body.status, 'state'); assert.equal(a.body.needsDistrict, true);
+  assert.equal((await handle('POST', {}, { action: 'certify', t: r.leadTok, agree: true }, s, { now: open })).status, 409);
+  assert.equal((await handle('POST', {}, { action: 'district-ok', id }, s, { now: open })).status, 403, 'only Steff');
+  const d = await handle('POST', {}, { action: 'district-ok', id, note: 'District 186 DPA signed' }, s, { now: open, ...admin });
+  assert.equal(d.body.status, 'approved');
+  assert.equal((await handle('POST', {}, { action: 'certify', t: r.leadTok, agree: true }, s, { now: open })).body.status, 'ready');
+  // a private school in Illinois does not need it
+  const s2 = mem();
+  await handle('POST', {}, team({ type: 'private' }), s2, { now: open });
+  [id, r] = await tokens(s2);
+  assert.equal((await handle('POST', {}, { action: 'approve', t: r.tok, name: 'Dr Okafor', role: 'Principal', agree: true }, s2, { now: open })).body.status, 'approved');
+});
+
+test('mania: the retention schedule deletes interest notes, team leads and approvals on time', async () => {
+  const s = mem();
+  await handle('POST', {}, { lead: 'Mr Lee', email: 'lee@school.org', school: 'Oak Park', state: 'CA' }, s, { now: OPEN_AT - 1000 });
+  await handle('POST', {}, team(), s, { now: open });
+  let [id, r] = await tokens(s);
+  await handle('POST', {}, { action: 'approve', t: r.tok, name: 'Dr Okafor', role: 'Principal', agree: true }, s, { now: open });
+  assert.deepEqual(await cleanup(s, INTEREST_DELETE_AT - 1), { interest: 0, teams: 0, approvals: 0 });
+  assert.deepEqual(await cleanup(s, INTEREST_DELETE_AT), { interest: 1, teams: 0, approvals: 0 });
+  // prizes delivered: team leads go 90 days later, the approval is kept until 28 May 2030
+  const prizes = Date.parse('2027-07-27T12:00:00Z');
+  await handle('POST', {}, { action: 'prizes-done' }, s, { now: prizes, ...admin });
+  assert.equal((await cleanup(s, prizes + 89 * 86400e3)).teams, 0);
+  assert.equal((await cleanup(s, prizes + 90 * 86400e3)).teams, 1);
+  const l = await handle('GET', { list: '1' }, null, s, { now: open, ...admin });
+  assert.deepEqual(l.body.teams, {}); assert.deepEqual(l.body.interest, {});
+  assert.equal((await s.get('mania/approvals')).data.list[0].name, 'Dr Okafor');
+  assert.equal((await cleanup(s, APPROVAL_DELETE_AT)).approvals, 1);
+  assert.deepEqual((await s.get('mania/approvals')).data.list, []);
+});
+
+test('mania: a cancelled competition deletes team leads 30 days later', async () => {
+  const s = mem();
+  await handle('POST', {}, team(), s, { now: open });
+  const cancel = Date.parse('2027-02-17T15:00:00Z');
+  await handle('POST', {}, { action: 'cancel' }, s, { now: cancel, ...admin });
+  assert.equal((await cleanup(s, cancel + 29 * 86400e3)).teams, 0);
+  assert.equal((await cleanup(s, cancel + 30 * 86400e3)).teams, 1);
+});
+
+test('mania email: the approval request and the approved notice', async () => {
+  const { confirmEmail } = await import('../netlify/functions/mania/email.mjs');
+  const rec = { school: 'Lincoln Elementary', city: 'Springfield', state: 'IL', lead: 'Ms Rivera', email: 'rivera@x.org', teams: 2,
+    official: { name: 'Dr Okafor', role: 'Principal', email: 'okafor@x.org' }, status: 'official' };
+  const o = confirmEmail('official', rec, false, { to: 'okafor@x.org', link: 'https://bloppit.com/mania/approve/#t=abc' });
+  assert.match(o.subject, /approve Lincoln Elementary/); assert.match(o.text, /^Hi Dr Okafor,/); assert.match(o.text, /okafor@x\.org was entered/);
+  assert.match(o.html, /href="https:\/\/bloppit\.com\/mania\/approve\/#t=abc"/);
+  assert.match(confirmEmail('signup', rec).text, /We have emailed Dr Okafor a link/);
+  const ap = confirmEmail('approved', { ...rec, status: 'state', approval: { name: 'Dr Okafor', role: 'Principal' } }, false, { link: 'https://bloppit.com/mania/certify/#t=z' });
+  assert.match(ap.text, /district’s own student data agreement/); assert.match(ap.text, /certify\/#t=z/);
 });
