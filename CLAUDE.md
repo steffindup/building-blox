@@ -61,7 +61,7 @@ Bermuda), so time is short and decisions are his.
   plan, Basic support); Amazon SES in us-east-1, bloppit.com verified (Easy DKIM, 3 CNAMEs; MAIL FROM mail.bloppit.com with
   its MX and SPF; `_dmarc` p=none; all in Netlify DNS, ImprovMX records untouched). Production access requested
   (transactional, bloppit.com/mania) the same day; until approved it can only send to verified addresses. Locally `MANIA_NOW=2027-01-10T12:00:00Z` on the devserver shows the sign-up phase. Still open: the lawyer's review (state list, Arizona, Wyoming, COPPA/FERPA,
-  tax forms for the award), Apple's answer (the question was sent 18 Dec 2026 through Apple Developer Support's general email form, asking them to pass it to App Review: the App Review contact form has no topic for a question before building; replies go to steffindup@gmail.com). **Security programme:** version 1 adopted 18 Dec 2026, the Claude Doc "Bloppit: Security programme and incident response plan" (kept out of the repo; the repo was public until 18 Dec 2026, now private; no secrets were found in it or its history that day); its open actions are Steff's, before 17 Feb 2027.
+  tax forms for the award), Apple's answer (the question was sent 18 Dec 2026 through Apple Developer Support's general email form, asking them to pass it to App Review: the App Review contact form has no topic for a question before building; replies go to steffindup@gmail.com). **Security programme:** version 1 adopted 18 Dec 2026, the Claude Doc "Bloppit: Security programme and incident response plan" (kept out of the repo, which is public; no secrets were found in it or its history on 18 Dec 2026; private would block GitHub Actions, see Testing); its open actions are Steff's, before 17 Feb 2027.
   **Paywall (separate from Bloppitmania):** Bloppit becomes 7 days free, then $4.99 once to unlock Chapter 1;
   Bibi's Weekly stays free; existing players keep everything; the unlock gives no advantage in Bloppitmania. Unlock in
   the app (Apple purchase) or on the website with Paddle, sold by Bloppit LLC (a Paddle account of its own, not Steff's
@@ -280,13 +280,12 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   - In the Claude cloud sandbox Chromium is at `/opt/pw-browsers/chromium-1243/real/chrome-linux64/chrome` (older
     sessions: `/usr/bin/google-chrome`). Don't run `playwright install`.
   - **The full suite (~90 tests) overloads the sandbox** (it left 90 Chrome processes and a load average of 35). Run
-    only the relevant tests with `--test-name-pattern="Weekly|Library|Blitz|…"`. GitHub Actions runs the fast tests
-    and a check that `public/weekly` matches `WEEKLY_PLAN` (`tests/weekly-check.mjs`) on every push and pull request
-    (`.github/workflows/tests.yml`). **The full browser suite runs once a night** (`browser.yml`, 07:17 UTC, skipped when
-    nothing was pushed that day) and by hand (`gh workflow run browser.yml --repo steffindup/building-blox`); start it by
-    hand after a change that touches the game's screens. The repository went **private** on 18 Dec 2026 (Steff), and
-    GitHub's free plan gives a private repository 2,000 Actions minutes a month; the browser suite on every push used
-    about 4,000. Steff's Bermuda cards are declined by GitHub billing, so stay inside the free minutes. CI uses the runner's Google Chrome: Playwright's own Chromium can't
+    only the relevant tests with `--test-name-pattern="Weekly|Library|Blitz|…"`. GitHub Actions runs everything on
+    every push and pull request (`.github/workflows/tests.yml`): the fast tests, the full browser suite, and a check
+    that `public/weekly` matches `WEEKLY_PLAN` (`tests/weekly-check.mjs`). **The repository must stay public** (18 Dec
+    2026): Steff made it private for an hour, and GitHub then refused every Actions job ("recent account payments have
+    failed"), including the job that starts the Codemagic app builds; his Bermuda cards are declined by GitHub billing
+    and PayPal wasn't offered, so it went public again. Public repositories get Actions free and unlimited. CI uses the runner's Google Chrome: Playwright's own Chromium can't
     play the .mp4 films, and with it nearly every browser test failed. Results show as a ✓/✗ next to each commit
     on GitHub (the sandbox's proxy blocks the Actions API; the commit's check-runs are readable with `gh api`).
   - The workflow runs on `ubuntu-24.04`, pinned: on `ubuntu-latest` (26.04 from 10 Nov 2026) Playwright can't install
