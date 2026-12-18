@@ -47,7 +47,7 @@ export function confirmEmail(kind, rec, updated = false) {
 <div style="padding:26px 24px 24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#142022">
 ${paras.map((p) => `<p style="margin:0 0 14px">${linkHtml(p)}</p>`).join('\n')}
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-top:1px solid #e3e8ec;padding-top:16px"><tr>
-<td style="padding:16px 14px 0 0;vertical-align:top"><img src="${SITE}/art/head-bloppit.png" width="56" height="56" alt="Bloppit the otter" style="display:block;border:0;border-radius:50%;background:#eaf3fb"></td>
+<td style="padding:16px 14px 0 0;vertical-align:top"><img src="${SITE}/art/bloppit-avatar.png" width="56" height="56" alt="Bloppit the otter" style="display:block;border:0;border-radius:50%"></td>
 <td style="padding:16px 0 0;font:14px/1.45 Arial,Helvetica,sans-serif;color:#142022"><b style="font-size:16px">Steffin du Preez</b><br>Bloppit: World of Bricks<br><a href="${SITE}/" style="color:#0369BD">bloppit.com</a> &middot; <a href="mailto:hello@bloppit.com" style="color:#0369BD">hello@bloppit.com</a></td>
 </tr></table>
 </div>
