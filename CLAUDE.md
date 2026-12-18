@@ -48,7 +48,15 @@ Bermuda), so time is short and decisions are his.
   replaces "no personal information" (player IDs and server logs still count). Sponsor: Bloppit LLC; the app should
   move from Steff's personal Apple account to the LLC first (needs the D-U-N-S number). Drafts (Claude Docs, 17 Dec
   2026): "Bloppitmania 2027: Official rules (draft for the lawyer)", "Bloppitmania: question to Apple App Review",
-  "Bloppitmania: parent permission slip". Still open: the lawyer's review (state list, Arizona, Wyoming, COPPA/FERPA,
+  "Bloppitmania: parent permission slip", "Bloppitmania: school contact plan".
+  **bloppit.com/mania (built 18 Dec 2026, from Steff's comment in the contact plan):** the page (`public/mania/`, with
+  the permission slip PDF) and its sign-up (`netlify/functions/mania`, `/api/mania`, tests `tests/mania.test.mjs`).
+  Before 5 Jan it takes "tell me when it opens" notes; 5 Jan to 15 Feb (US Eastern) team sign-ups (lead's name, school
+  email, school, city, state, 1-10 teams, two ticks; no student data); after that it says sign-up is closed. A sign-up
+  from the same email and school replaces the earlier one. The page shows teams so far, against 400, and the states.
+  Each one is also posted to the Netlify form `mania` (an email to Steff if form notifications are on). The full list:
+  `GET /api/mania?list=1` with header `x-admin` = the Netlify env var `MANIA_KEY`. No confirmation email yet (no email
+  service). Locally `MANIA_NOW=2027-01-10T12:00:00Z` on the devserver shows the sign-up phase. Still open: the lawyer's review (state list, Arizona, Wyoming, COPPA/FERPA,
   tax forms for the award), Apple's answer.
   **Paywall (separate from Bloppitmania):** Bloppit becomes 7 days free, then $4.99 once to unlock Chapter 1;
   Bibi's Weekly stays free; existing players keep everything; the unlock gives no advantage in Bloppitmania. Unlock in

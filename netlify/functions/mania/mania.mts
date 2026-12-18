@@ -1,0 +1,40 @@
+// Bloppitmania 2027 sign-up at /api/mania (see ./logic.mjs). Anyone can read the counts (total teams, teams per state);
+// the lists of sign-ups need the MANIA_KEY environment variable in the x-admin header:
+// curl -H "x-admin: $MANIA_KEY" "https://bloppit.com/api/mania?list=1"
+import type { Config } from "@netlify/functions";
+import { getStore } from "@netlify/blobs";
+import { handle } from "./logic.mjs";
+
+function adapter() {
+  const store = getStore({ name: "building-blox-rooms", consistency: "strong" });
+  return {
+    async get(key: string) {
+      const r = await store.getWithMetadata(key, { type: "json", consistency: "strong" });
+      return r ? { data: r.data, etag: r.etag } : null;
+    },
+    async set(key: string, data: unknown, opts: { onlyIfMatch?: string; onlyIfNew?: boolean } = {}) {
+      const r = await store.setJSON(key, data, opts as any);
+      return { modified: r.modified };
+    },
+  };
+}
+
+export default async (req: Request) => {
+  const url = new URL(req.url);
+  const query: Record<string, string> = Object.fromEntries(url.searchParams);
+  let body: any = null;
+  if (req.method === "POST") {
+    try { body = await req.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400 }); }
+  }
+  try {
+    const { status, body: out } = await handle(req.method, query, body, adapter(), {
+      key: req.headers.get("x-admin") || "", adminKey: process.env.MANIA_KEY || "",
+    });
+    return Response.json(out, { status, headers: { "cache-control": "no-store" } });
+  } catch (e) {
+    console.error("mania error", e);
+    return Response.json({ error: "Something went wrong. Please try again, or email hello@bloppit.com." }, { status: 500 });
+  }
+};
+
+export const config: Config = { path: "/api/mania" };

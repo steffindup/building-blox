@@ -11,6 +11,7 @@ const mods = {
   '/api/pup': await import(ROOT + '/netlify/functions/pup/logic.mjs'),
   '/api/group': await import(ROOT + '/netlify/functions/group/logic.mjs'),
   '/api/event': await import(ROOT + '/netlify/functions/event/logic.mjs'),
+  '/api/mania': await import(ROOT + '/netlify/functions/mania/logic.mjs'),
 };
 export const mem = new Map();
 export const store = {
@@ -30,7 +31,7 @@ export function start(port = +(process.env.PORT || 8788)) {
       const query = Object.fromEntries(url.searchParams);
       if (req.headers['x-player']) query.pid = req.headers['x-player'];
       if (req.headers['x-pup']) query.pid = req.headers['x-pup'];
-      const opts = { country: 'US', key: req.headers['x-admin'] || '', adminKey: 'k' };
+      const opts = { country: 'US', key: req.headers['x-admin'] || '', adminKey: 'k', ...(process.env.MANIA_NOW ? { now: Date.parse(process.env.MANIA_NOW) } : {}) };
       const r = await mods[url.pathname].handle(req.method, query, body, store, opts);
       res.writeHead(r.status, { 'content-type': 'application/json' }); res.end(JSON.stringify(r.body)); return;
     }
