@@ -142,16 +142,27 @@ test('mania: public schools in Illinois, New York and California wait for the di
   let [id, r] = await tokens(s);
   const a = await handle('POST', {}, { action: 'approve', t: r.tok, name: 'Dr Okafor', role: 'Principal', agree: true }, s, { now: open });
   assert.equal(a.body.status, 'state'); assert.equal(a.body.needsDistrict, true);
+  assert.deepEqual(a.mail.map((m) => [m.kind, m.to]), [['approved', 'rivera@lincoln.k12.il.us'], ['district', 'hello@bloppit.com']], 'Steff hears at once');
   assert.equal((await handle('POST', {}, { action: 'certify', t: r.leadTok, agree: true }, s, { now: open })).status, 409);
   assert.equal((await handle('POST', {}, { action: 'district-ok', id }, s, { now: open })).status, 403, 'only Steff');
   const d = await handle('POST', {}, { action: 'district-ok', id, note: 'District 186 DPA signed' }, s, { now: open, ...admin });
   assert.equal(d.body.status, 'approved');
+  assert.equal(d.mail.length, 1); assert.equal(d.mail[0].kind, 'district-done'); assert.equal(d.mail[0].to, 'rivera@lincoln.k12.il.us');
+  assert.match(d.mail[0].link, new RegExp(`certify/#t=${r.leadTok}$`));
+  assert.equal((await handle('POST', {}, { action: 'district-ok', id, note: 'again' }, s, { now: open, ...admin })).mail, undefined, 'no second email');
   assert.equal((await handle('POST', {}, { action: 'certify', t: r.leadTok, agree: true }, s, { now: open })).body.status, 'ready');
   // a private school in Illinois does not need it
   const s2 = mem();
   await handle('POST', {}, team({ type: 'private' }), s2, { now: open });
   [id, r] = await tokens(s2);
   assert.equal((await handle('POST', {}, { action: 'approve', t: r.tok, name: 'Dr Okafor', role: 'Principal', agree: true }, s2, { now: open })).body.status, 'approved');
+  // a charter school in California does (its board signs), a charter in Texas does not
+  for (const [state, want] of [['CA', 'state'], ['TX', 'approved']]) {
+    const s3 = mem();
+    await handle('POST', {}, team({ type: 'charter', state }), s3, { now: open });
+    [id, r] = await tokens(s3);
+    assert.equal((await handle('POST', {}, { action: 'approve', t: r.tok, name: 'Dr Okafor', role: 'Director', agree: true }, s3, { now: open })).body.status, want, state);
+  }
 });
 
 test('mania: the retention schedule deletes interest notes, team leads and approvals on time', async () => {
@@ -193,4 +204,10 @@ test('mania email: the approval request and the approved notice', async () => {
   assert.match(confirmEmail('signup', rec).text, /We have emailed Dr Okafor a link/);
   const ap = confirmEmail('approved', { ...rec, status: 'state', approval: { name: 'Dr Okafor', role: 'Principal' } }, false, { link: 'https://bloppit.com/mania/certify/#t=z' });
   assert.match(ap.text, /district’s own student data agreement/); assert.match(ap.text, /certify\/#t=z/);
+  const st = { ...rec, status: 'state', approval: { name: 'Dr Okafor', role: 'Principal', email: 'okafor@x.org' } };
+  const di = confirmEmail('district', st, false, { to: 'hello@bloppit.com', link: 'https://bloppit.com/mania/admin/' });
+  assert.match(di.subject, /District agreement needed: Lincoln Elementary, IL/); assert.match(di.text, /^Hi Steff,/); assert.match(di.text, /IL addendum/);
+  assert.doesNotMatch(di.text, /reply “stop”/);
+  const dd = confirmEmail('district-done', st, false, { link: 'https://bloppit.com/mania/certify/#t=z' });
+  assert.match(dd.text, /^Hi Ms Rivera,/); assert.match(dd.text, /certify\/#t=z/);
 });

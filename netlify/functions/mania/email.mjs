@@ -3,6 +3,7 @@
 // Environment (Netlify, functions scope): SES_ACCESS_KEY_ID, SES_SECRET_ACCESS_KEY, optional SES_REGION (us-east-1)
 // and MAIL_FROM. Without the keys nothing is sent and the sign-up still works.
 import { createHash, createHmac } from 'node:crypto';
+const charter = (r) => r.type === 'charter';
 
 export const FROM = 'Bloppitmania <hello@bloppit.com>';
 export const ADDRESS = 'Bloppit LLC, 30 N Gould St # 71088, Sheridan, WY 82801, USA';
@@ -14,7 +15,7 @@ const first = (name) => { const n = String(name || '').trim(); return n ? n : 't
 // The words of each email: paragraphs of plain text, with {link|url} for a link. Both versions are made from them.
 export function confirmEmail(kind, rec, updated = false, extra = {}) {
   const to = extra.to || rec.email;
-  const hi = `Hi ${first(kind === 'official' ? rec.official.name : rec.lead || rec.name)},`;
+  const hi = kind === 'district' ? 'Hi Steff,' : `Hi ${first(kind === 'official' ? rec.official.name : rec.lead || rec.name)},`;
   let subject, paras;
   if (kind === 'interest') {
     subject = 'You’re on the list for Bloppitmania 2027';
@@ -36,11 +37,31 @@ export function confirmEmail(kind, rec, updated = false, extra = {}) {
 {${extra.link}|${extra.link}}`,
       `If you did not expect this, or do not want ${rec.school} to take part, you can simply ignore this email, or reply and tell us.`,
     ];
+  } else if (kind === 'district') {
+    // To Steff: a public school in IL, NY or CA has been approved and now waits for its district's own agreement.
+    const t = rec.teams === 1 ? '1 team' : `${rec.teams} teams`;
+    subject = `District agreement needed: ${rec.school}, ${rec.state}`;
+    paras = [
+      hi,
+      `${rec.school} (${rec.city}, ${rec.state}, ${charter(rec) ? 'charter' : 'public'} school) has been approved by ${rec.approval.name} (${rec.approval.role}, ${rec.approval.email}). Because it is a ${charter(rec) ? 'charter' : 'public'} school in ${rec.state}, ${charter(rec) ? 'the charter school’s board' : 'its district'} has to sign its own student data agreement before the team lead can confirm the permission slips and the player codes can switch on.`,
+      `Entry: ${t}. Team lead: ${rec.lead} (${rec.email}).`,
+      `What to do:\n- ${charter(rec) ? `Ask ${rec.approval.name} who signs data agreements for the charter school (often its director, for its board).` : `Find the school's district and its technology or student data privacy office (the district website, or ask ${rec.approval.name}).`}\n- Ask whether they use the state's standard student data privacy agreement. If they do, sign theirs. If not, send our school agreement with the ${rec.state} addendum.\n- When it is signed, mark it done on the admin page. The team lead gets an email at once.`,
+      `Admin page: {bloppit.com/mania/admin|${extra.link}}\nOur agreement: {bloppit.com/mania/agreement|${SITE}/mania/agreement/}`,
+      `Aim to have it signed well before 17 February.`,
+    ];
+  } else if (kind === 'district-done') {
+    subject = `${rec.school}: the student data agreement is done`;
+    paras = [
+      hi,
+      `Good news: the student data agreement with ${charter(rec) ? 'your charter school’s board' : 'your district'} for Bloppitmania 2027 is signed, so ${rec.school}’s entry is fully approved.`,
+      `Next: send the parent permission slip home with each of your players. When you have a signed slip for every player (keep them at school), confirm it here, and your player codes can be switched on:\n{${extra.link}|${extra.link}}`,
+      `The permission slip: {bloppit.com/mania/bloppitmania-permission-slip.pdf|${SITE}/mania/bloppitmania-permission-slip.pdf}. Please don’t send us any student information.`,
+    ];
   } else if (kind === 'approved') {
     subject = `${rec.school}’s entry in Bloppitmania 2027 is approved`;
     paras = [
       hi,
-      `${rec.approval.name} (${rec.approval.role}) has approved ${rec.school}’s entry in Bloppitmania 2027.` + (rec.status === 'state' ? ` Because ${rec.school} is a public school in ${rec.state}, your district’s own student data agreement is also needed. We will contact the district and email you when it is done.` : ''),
+      `${rec.approval.name} (${rec.approval.role}) has approved ${rec.school}’s entry in Bloppitmania 2027.` + (rec.status === 'state' ? (charter(rec) ? ` Because ${rec.school} is a charter school in ${rec.state}, a student data agreement signed by your charter school’s board is also needed. We will contact the school about it and email you when it is done.` : ` Because ${rec.school} is a public school in ${rec.state}, your district’s own student data agreement is also needed. We will contact the district and email you when it is done.`) : ''),
       `Next: send the parent permission slip home with each of your players. When you have a signed slip for every player (keep them at school), confirm it here, and your player codes can be switched on:
 {${extra.link}|${extra.link}}`,
       `The permission slip: {bloppit.com/mania/bloppitmania-permission-slip.pdf|${SITE}/mania/bloppitmania-permission-slip.pdf}. Please don’t send us any student information.`,
@@ -59,7 +80,7 @@ export function confirmEmail(kind, rec, updated = false, extra = {}) {
     ];
   }
   const sign = `Steffin du Preez\nBloppit: World of Bricks`;
-  const foot = `You’re getting this because ${to} was entered at bloppit.com/mania. If that wasn’t you, or you’d rather not hear from us, reply “stop” and we will remove you.\n${ADDRESS}`;
+  const foot = kind === 'district' ? `A note from bloppit.com/mania to Bloppit, not sent to anyone else.\n${ADDRESS}` : `You’re getting this because ${to} was entered at bloppit.com/mania. If that wasn’t you, or you’d rather not hear from us, reply “stop” and we will remove you.\n${ADDRESS}`;
   const linkText = (p) => p.replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => (t.startsWith('bloppit.com') ? u : `${t} (${u})`));
   const linkHtml = (p) => esc(p).replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => `<a href="${u}" style="color:#0369BD">${t}</a>`).replace(/\n/g, '<br>');
   const text = [...paras, sign, '--', foot].map(linkText).join('\n\n') + '\n';

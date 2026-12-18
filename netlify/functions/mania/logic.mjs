@@ -12,7 +12,7 @@
 // with a link (tok) to approve the entry and accept the school agreement. Then the team lead gets a link (leadTok) to
 // confirm that parent permission was collected for every player. Status, in order:
 //   official  waiting for the school official's approval
-//   state     approved, waiting for the district's own agreement (public schools in STATE_EXTRA), cleared by Steff
+//   state     approved, waiting for the district's (or charter board's) own agreement (public and charter schools in STATE_EXTRA), cleared by Steff
 //   approved  waiting for the team lead to confirm parent permission
 //   ready     player codes can be switched on
 //
@@ -192,7 +192,9 @@ function summary(r) {
   };
 }
 
-export function needsDistrict(r) { return r.type === 'public' && STATE_EXTRA.has(r.state); }
+// Charter schools count too: all three states treat them as public schools; their own board signs instead of a district.
+export function needsDistrict(r) { return (r.type === 'public' || r.type === 'charter') && STATE_EXTRA.has(r.state); }
+export const signer = (r) => (r.type === 'charter' ? 'your charter school’s board' : 'your district');
 
 // Read-change-write one blob with an etag check, retrying when two changes meet.
 async function edit(store, key, fn, empty) {
@@ -208,6 +210,7 @@ async function edit(store, key, fn, empty) {
   return { busy: true };
 }
 
+export const ADMIN_EMAIL = 'hello@bloppit.com';   // where Steff hears about schools waiting for their district
 const ADMIN_ACTIONS = new Set(['district-ok', 'cancel', 'prizes-done', 'cleanup']);
 
 async function action(b, store, now, opts) {
@@ -234,7 +237,11 @@ async function action(b, store, now, opts) {
     if (out.busy) return { status: 503, body: { error: 'Busy: please try again in a moment.' } };
     if (out.gone) return { status: 404, body: { error: 'This link has expired or has already been used. Questions: hello@bloppit.com.' } };
     const res = { status: 200, body: { ok: true, status: rec.status, needsDistrict: needsDistrict(rec) } };
-    if (!out.again) res.mail = [{ kind: 'approved', rec, to: rec.email, link: `${SITE}/mania/certify/#t=${rec.leadTok}` }];
+    if (!out.again) {
+      res.mail = [{ kind: 'approved', rec, to: rec.email, link: `${SITE}/mania/certify/#t=${rec.leadTok}` }];
+      // A school that waits for its district: tell Steff the same minute, so the district paperwork starts at once.
+      if (rec.status === 'state') res.mail.push({ kind: 'district', rec, to: ADMIN_EMAIL, link: `${SITE}/mania/admin/` });
+    }
     return res;
   }
   if (a === 'certify') {
@@ -254,7 +261,7 @@ async function action(b, store, now, opts) {
     if (out.busy) return { status: 503, body: { error: 'Busy: please try again in a moment.' } };
     if (out.gone) return { status: 404, body: { error: 'This link has expired. Questions: hello@bloppit.com.' } };
     if (out.early) return { status: 409, body: { error: rec.status === 'state'
-      ? 'We’re still waiting for your district’s student data agreement. We’ll email you when it’s done.'
+      ? `We’re still waiting for the student data agreement with ${signer(rec)}. We’ll email you when it’s done.`
       : 'Your school official hasn’t approved the entry yet. We’ve emailed them a link.' } };
     return { status: 200, body: { ok: true, status: 'ready' } };
   }
@@ -262,12 +269,17 @@ async function action(b, store, now, opts) {
     const out = await edit(store, 'mania/teams', (d) => {
       const r = d.regs[String(b.id || '')];
       if (!r) return { skip: true, gone: true };
+      const was = r.status;
       r.district = { at: now, note: clean(b.note, 200) };
       if (r.status === 'state') r.status = 'approved';
-      return { rec: r };
+      return { rec: r, freed: was === 'state' };
     }, { regs: {} });
+    if (out.busy) return { status: 503, body: { error: 'Busy: please try again in a moment.' } };
     if (out.gone) return { status: 404, body: { error: 'No such entry.' } };
-    return { status: 200, body: { ok: true, status: out.rec.status } };
+    const res = { status: 200, body: { ok: true, status: out.rec.status } };
+    // The team lead was told "we will email you when it is done": this is that email.
+    if (out.freed) res.mail = [{ kind: 'district-done', rec: out.rec, to: out.rec.email, link: `${SITE}/mania/certify/#t=${out.rec.leadTok}` }];
+    return res;
   }
   if (a === 'cancel' || a === 'prizes-done') {
     await edit(store, 'mania/meta', (m) => { m[a === 'cancel' ? 'cancelledAt' : 'prizesDoneAt'] = m[a === 'cancel' ? 'cancelledAt' : 'prizesDoneAt'] || now; }, {});

@@ -105,7 +105,7 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
   <p>A teacher at your school has signed up for <b>Bloppitmania 2027</b>, the free online brick-building competition for US school teams, and named you as the school official who approves the entry.</p>
   <div id="sum"></div>
   <p>Students play without names, emails or accounts, using single-use codes from their teacher. Bloppit LLC keeps only their scores and build records under random IDs, for the competition alone, and deletes them once the results are checked. Please read the <a href="/mania/privacy/" target="_blank" rel="noopener">competition privacy notice</a> and the <a href="/mania/agreement/" target="_blank" rel="noopener">school participation and student data agreement</a>.</p>
-  <p id="districtNote" hidden>Because this is a public school in <span id="stName"></span>, your district's own student data agreement is also needed before players' codes switch on. We'll contact the district after you approve.</p>
+  <p id="districtNote" hidden>Because this is a <span id="kName">public</span> school in <span id="stName"></span>, <span id="whoName">your district's own student data agreement</span> is also needed before players' codes switch on. We'll be in touch about it after you approve.</p>
   <form class="mania" id="f" novalidate>
     <label>Your name<input type="text" name="name" maxlength="80" required></label>
     <label>Your role<input type="text" name="role" maxlength="80" required></label>
@@ -139,14 +139,14 @@ fetch('/api/mania?t='+encodeURIComponent(t),{cache:'no-store'}).then(function(r)
   var d=x.d;
   if(d.approvedAt){$('doneText').textContent=d.school+'\u2019s entry is already approved.';show('done');return}
   $('sum').innerHTML=summary(d);$('f').name.value=d.official&&d.official.name||'';$('f').role.value=d.official&&d.official.role||'';
-  if(d.needsDistrict){$('stName').textContent=d.stateName;$('districtNote').hidden=false}
+  if(d.needsDistrict){$('stName').textContent=d.stateName;if(d.type==='charter'){$('kName').textContent='charter';$('whoName').textContent='a student data agreement signed by your charter school\u2019s board'}$('districtNote').hidden=false}
   show('form');
 }).catch(function(){$('badText').textContent='We couldn\u2019t reach Bloppit. Please check your connection and reload.';show('bad')});
 $('f').addEventListener('submit',function(ev){ev.preventDefault();var f=ev.target;$('err').hidden=true;$('btn').disabled=true;
   fetch('/api/mania',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'approve',t:t,name:f.name.value,role:f.role.value,agree:f.agree.checked})})
   .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){$('btn').disabled=false;
     if(!x.ok){$('err').textContent=x.d.error||'Something went wrong. Please try again.';$('err').hidden=false;return}
-    $('doneText').textContent=x.d.needsDistrict?'Your school\u2019s entry is approved. We\u2019ll be in touch about your district\u2019s student data agreement, and we\u2019ve emailed the team lead what to do next.':'Your school\u2019s entry is approved. We\u2019ve emailed the team lead what to do next: collect the parent permission forms, then confirm them so the player codes can switch on.';
+    $('doneText').textContent=x.d.needsDistrict?'Your school\u2019s entry is approved. We\u2019ll be in touch about the extra student data agreement, and we\u2019ve emailed the team lead what to do next.':'Your school\u2019s entry is approved. We\u2019ve emailed the team lead what to do next: collect the parent permission forms, then confirm them so the player codes can switch on.';
     show('done');
   }).catch(function(){$('btn').disabled=false;$('err').textContent='We couldn\u2019t reach Bloppit. Please try again.';$('err').hidden=false})});
 
