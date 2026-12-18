@@ -281,9 +281,13 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   - In the Claude cloud sandbox Chromium is at `/opt/pw-browsers/chromium-1243/real/chrome-linux64/chrome` (older
     sessions: `/usr/bin/google-chrome`). Don't run `playwright install`.
   - **The full suite (~90 tests) overloads the sandbox** (it left 90 Chrome processes and a load average of 35). Run
-    only the relevant tests with `--test-name-pattern="Weekly|Library|Blitz|…"`. GitHub Actions runs everything on
-    every push and pull request (`.github/workflows/tests.yml`): the fast tests, the full browser suite, and a check
-    that `public/weekly` matches `WEEKLY_PLAN` (`tests/weekly-check.mjs`). CI uses the runner's Google Chrome: Playwright's own Chromium can't
+    only the relevant tests with `--test-name-pattern="Weekly|Library|Blitz|…"`. GitHub Actions runs the fast tests
+    and a check that `public/weekly` matches `WEEKLY_PLAN` (`tests/weekly-check.mjs`) on every push and pull request
+    (`.github/workflows/tests.yml`). **The full browser suite runs once a night** (`browser.yml`, 07:17 UTC, skipped when
+    nothing was pushed that day) and by hand (`gh workflow run browser.yml --repo steffindup/building-blox`); start it by
+    hand after a change that touches the game's screens. The repository went **private** on 18 Dec 2026 (Steff), and
+    GitHub's free plan gives a private repository 2,000 Actions minutes a month; the browser suite on every push used
+    about 4,000. Steff's Bermuda cards are declined by GitHub billing, so stay inside the free minutes. CI uses the runner's Google Chrome: Playwright's own Chromium can't
     play the .mp4 films, and with it nearly every browser test failed. Results show as a ✓/✗ next to each commit
     on GitHub (the sandbox's proxy blocks the Actions API; the commit's check-runs are readable with `gh api`).
   - The workflow runs on `ubuntu-24.04`, pinned: on `ubuntu-latest` (26.04 from 10 Nov 2026) Playwright can't install

@@ -1,6 +1,6 @@
-# Runs Bloppit's tests on GitHub's computers on every push and pull request, so anyone (Steff, or a Claude session)
-# can see at a glance whether a change broke something: a green tick or a red cross next to each commit on GitHub.
-# The full browser suite is too heavy for the Claude sandbox, so this is where it runs in full.
+# Runs Bloppit's quick tests on GitHub's computers on every push and pull request: a green tick or a red cross next
+# to each commit on GitHub. The full browser suite runs once a night instead (browser.yml), so the private repository
+# stays inside GitHub's free 2,000 minutes a month (Steff, 18 Dec 2026).
 name: Tests
 
 on:
@@ -45,22 +45,3 @@ jobs:
       # If this fails: run tests/weekly-export.mjs and commit public/weekly with the Weekly change.
       - name: public/weekly matches WEEKLY_PLAN
         run: node tests/weekly-check.mjs /tmp/weekly-committed public/weekly
-
-  browser:
-    name: Browser (end to end)
-    runs-on: ubuntu-24.04   # pinned: on ubuntu-latest (26.04, Nov 2026) Playwright can't install its Chromium
-    timeout-minutes: 75
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      # Google Chrome (already on the runner), not Playwright's own Chromium: that one can't play the island films
-      # (.mp4), so the film tests failed and the page loads after them timed out (9 Nov 2026).
-      - name: Browser tests
-        env:
-          PLAYWRIGHT_CHROMIUM: /usr/bin/google-chrome
-          PLAYWRIGHT_ARGS: --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist
-        run: node --test --test-concurrency=1 --test-reporter=spec tests/browser.test.mjs
