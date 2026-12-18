@@ -65,7 +65,7 @@ Bermuda), so time is short and decisions are his.
   No team discount. **What stays free after the 7 days (Steff, 18 Dec 2026):** all of Bibi (the Weekly and Build
   Anything) and one puzzle in Play with Friends; Quick Play, Crews, the rest of Play with Friends and the rest of the
   game (Bloppitopia, Chapter 1) are locked until the unlock. The free Play with Friends puzzle is one fixed puzzle that never
-  changes (which one: not picked yet); when one friend has unlocked, they can pick any puzzle and a friend who hasn't
+  changes: the library model "Rocket" (Space theme; Steff, 18 Dec 2026; not the Moon rocket Weekly, whose special piece is untested in games with friends); when one friend has unlocked, they can pick any puzzle and a friend who hasn't
   joins free. Bloppitmania codes open only the competition. Not built yet.
   **Chapter 2 will be its own app** (its own price); the pup should carry over through the player
   ID, and Chapter 1's last card will link to it.
