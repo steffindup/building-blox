@@ -19,8 +19,8 @@ export function confirmEmail(kind, rec, updated = false) {
     subject = 'You’re on the list for Bloppitmania 2027';
     paras = [
       hi,
-      `Thanks for your interest in Bloppitmania 2027, the free brick-building competition for US school teams in grades 3 to 8. We’ll email you at this address when team sign-up opens on 5 January 2027.`,
-      `Registering your interest doesn’t enter ${rec.school} or count towards the 400 teams. Sign-up runs from 5 January to 15 February, and Bloppitmania goes ahead only if at least 400 teams sign up.`,
+      `Thank you for your interest in Bloppitmania 2027, the free brick-building competition for US school teams in grades 3 to 8. We will email you at this address when team sign-up opens on 5 January 2027.`,
+      `Registering your interest does not enter ${rec.school} or count towards the 400 teams. Sign-up runs from 5 January to 15 February, and Bloppitmania goes ahead only if at least 400 teams sign up.`,
       `Everything about it, including the dates, the prizes and the parent permission slip, is at {bloppit.com/mania|${SITE}/mania/}.`,
       `Questions? Just reply to this email.`,
     ];
@@ -37,7 +37,7 @@ export function confirmEmail(kind, rec, updated = false) {
     ];
   }
   const sign = `Steffin du Preez\nBloppit: World of Bricks`;
-  const foot = `You’re getting this because ${rec.email} was entered at bloppit.com/mania. If that wasn’t you, or you’d rather not hear from us, reply “stop” and we’ll remove you.\n${ADDRESS}`;
+  const foot = `You’re getting this because ${rec.email} was entered at bloppit.com/mania. If that wasn’t you, or you’d rather not hear from us, reply “stop” and we will remove you.\n${ADDRESS}`;
   const linkText = (p) => p.replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => (t.startsWith('bloppit.com') ? u : `${t} (${u})`));
   const linkHtml = (p) => esc(p).replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => `<a href="${u}" style="color:#0369BD">${t}</a>`).replace(/\n/g, '<br>');
   const text = [...paras, sign, '--', foot].map(linkText).join('\n\n') + '\n';
