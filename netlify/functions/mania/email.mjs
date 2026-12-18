@@ -19,7 +19,7 @@ export function confirmEmail(kind, rec, updated = false) {
     subject = 'You’re on the list for Bloppitmania 2027';
     paras = [
       hi,
-      `Thank you for your interest in Bloppitmania 2027, the free brick-building competition for US school teams in grades 3 to 8. We will email you at this address when team sign-up opens on 5 January 2027.`,
+      `Thank you for your interest in Bloppitmania 2027, the free online brick-building competition for US school teams in grades 3 to 8. We will email you at this address when team sign-up opens on 5 January 2027.`,
       `Registering your interest does not enter ${rec.school} or count towards the 400 teams. Sign-up runs from 5 January to 15 February, and Bloppitmania goes ahead only if at least 400 teams sign up.`,
       `Everything about it, including the dates, the prizes and the parent permission slip, is at {bloppit.com/mania|${SITE}/mania/}.`,
       `Questions? Just reply to this email.`,
@@ -42,12 +42,17 @@ export function confirmEmail(kind, rec, updated = false) {
   const linkHtml = (p) => esc(p).replace(/\{([^|}]+)\|([^}]+)\}/g, (_, t, u) => `<a href="${u}" style="color:#0369BD">${t}</a>`).replace(/\n/g, '<br>');
   const text = [...paras, sign, '--', foot].map(linkText).join('\n\n') + '\n';
   const html = `<!doctype html><html><body style="margin:0;padding:24px 12px;background:#f4f6f8">
-<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;padding:28px 24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#142022">
-<p style="margin:0 0 18px;font-size:22px;font-weight:bold;color:#0369BD">Bloppitmania 2027</p>
+<div style="max-width:600px;margin:0 auto;background:#fff;border-radius:12px;overflow:hidden">
+<a href="${SITE}/mania/"><img src="${SITE}/mania/email-header.png" width="600" alt="Bloppitmania 2027: the free online brick-building competition for US school teams" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a>
+<div style="padding:26px 24px 24px;font:16px/1.5 Arial,Helvetica,sans-serif;color:#142022">
 ${paras.map((p) => `<p style="margin:0 0 14px">${linkHtml(p)}</p>`).join('\n')}
-<p style="margin:18px 0 0">${linkHtml(sign)}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 0;border-top:1px solid #e3e8ec;padding-top:16px"><tr>
+<td style="padding:16px 14px 0 0;vertical-align:top"><img src="${SITE}/art/head-bloppit.png" width="56" height="56" alt="Bloppit the otter" style="display:block;border:0;border-radius:50%;background:#eaf3fb"></td>
+<td style="padding:16px 0 0;font:14px/1.45 Arial,Helvetica,sans-serif;color:#142022"><b style="font-size:16px">Steffin du Preez</b><br>Bloppit: World of Bricks<br><a href="${SITE}/" style="color:#0369BD">bloppit.com</a> &middot; <a href="mailto:hello@bloppit.com" style="color:#0369BD">hello@bloppit.com</a></td>
+</tr></table>
 </div>
-<p style="max-width:560px;margin:14px auto 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#5b6770">${linkHtml(foot)}</p>
+</div>
+<p style="max-width:600px;margin:14px auto 0;font:12px/1.5 Arial,Helvetica,sans-serif;color:#5b6770">${linkHtml(foot)}</p>
 </body></html>`;
   return { subject, text, html };
 }
