@@ -57,8 +57,10 @@ Bermuda), so time is short and decisions are his.
   email, school, city, state, 1-10 teams, two ticks; no student data); after that it says sign-up is closed. A sign-up
   from the same email and school replaces the earlier one. The page shows teams so far, against 400, and the states.
   Each one is also posted to the Netlify form `mania` (an email to Steff if form notifications are on). The full list:
-  `GET /api/mania?list=1` with header `x-admin` = the Netlify env var `MANIA_KEY` (set 18 Dec 2026, secret, production, functions scope; a new key needs a new deploy). No confirmation email yet (no email
-  service). Locally `MANIA_NOW=2027-01-10T12:00:00Z` on the devserver shows the sign-up phase. Still open: the lawyer's review (state list, Arizona, Wyoming, COPPA/FERPA,
+  `GET /api/mania?list=1` with header `x-admin` = the Netlify env var `MANIA_KEY` (set 18 Dec 2026, secret, production, functions scope; a new key needs a new deploy). No confirmation email yet. **Email service (18 Dec 2026):** AWS account for Bloppit LLC (root hello@bloppit.com, paid
+  plan, Basic support); Amazon SES in us-east-1, bloppit.com verified (Easy DKIM, 3 CNAMEs; MAIL FROM mail.bloppit.com with
+  its MX and SPF; `_dmarc` p=none; all in Netlify DNS, ImprovMX records untouched). Production access requested
+  (transactional, bloppit.com/mania) the same day; until approved it can only send to verified addresses. Locally `MANIA_NOW=2027-01-10T12:00:00Z` on the devserver shows the sign-up phase. Still open: the lawyer's review (state list, Arizona, Wyoming, COPPA/FERPA,
   tax forms for the award), Apple's answer.
   **Paywall (separate from Bloppitmania):** Bloppit becomes 7 days free, then $4.99 once to unlock Chapter 1;
   Bibi's Weekly stays free; existing players keep everything; the unlock gives no advantage in Bloppitmania. Unlock in
