@@ -15,6 +15,7 @@ export function plan(pushed, last) {
   if (last.includes('mobile/store/release.json')) out.push('ios-release');
   else if (app) out.push('ios-testflight'); // never both: they'd ask Apple for the same build number
   if (last.includes('mobile/store/previews/resubmit.json')) out.push('ios-store-media');
+  if (last.includes('mobile/store/events/submit.json')) out.push('ios-app-events');
   return out;
 }
 

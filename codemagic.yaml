@@ -172,6 +172,32 @@ workflows:
         notify:
           success: true
           failure: true
+  ios-app-events:
+    name: App Store events to review
+    instance_type: linux_x2
+    max_build_duration: 15
+    # Started from GitHub (.github/workflows/codemagic.yml) when the last commit changes mobile/store/events/submit.json.
+    integrations:
+      app_store_connect: Bloppit ASC
+    environment:
+      vars:
+        APP_STORE_APPLE_ID: 6821449219
+      node: 22
+    scripts:
+      - name: Finish the In-App Events and submit them
+        script: |
+          if git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -qx 'mobile/store/events/submit.json'; then
+            node mobile/scripts/app-events.mjs mobile/store/events/submit.json
+          else
+            echo "The events file did not change in this commit: nothing to do."
+          fi
+    publishing:
+      email:
+        recipients:
+          - steffindup@gmail.com
+        notify:
+          success: true
+          failure: true
   android-play:
     name: Android for Google Play
     instance_type: linux_x2
