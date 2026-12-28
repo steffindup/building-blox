@@ -80,7 +80,7 @@ Bermuda), so time is short and decisions are his.
   dates, "Grown-ups: find out more" (bloppit.com/mania) and a small **Dev login** behind the grown-ups gate. The key is
   MANIA_KEY (kept in the tab's sessionStorage only); it fetches the builds and lists them, and a tap plays one as a
   preview that saves and counts nothing (`maniaLoad` makes each a hidden model for the visit, `maniaPlay` uses the Weekly
-  preview path; a model marked `mania` is not shrunk to the Weekly's 48 bricks). **A preview plays in its week's style (24 Dec 2026):**
+  preview path; a model marked `mania` is not shrunk to the Weekly's 48 bricks). The tile is in the colours of the USA (Steff, 28 Dec 2026; it was a plain white card): a red block with the medal, a white one with the words, a blue one with three white stars, and red, white and blue studs (`.hm-mania`; fixed colours and fixed dark words, so it reads the same in dark mode). **A preview plays in its week's style (24 Dec 2026):**
   `maniaPlay` reads the build's `style`: Nora's goes through `startLevel` on the Brain Trail with maths on the pages,
   Pippa's the same on her trail as a mirror build (a one-level list of its own, `maniaLevel`, `game.preview`,
   `game.levels`), Swoop's is a race against Swoop at the "Steady" speed (`cpu.preview`; about 75% for a child). The others
