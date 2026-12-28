@@ -62,6 +62,33 @@ Bermuda), so time is short and decisions are his.
   (transactional, bloppit.com/mania) the same day; until approved it can only send to verified addresses. Locally `MANIA_NOW=2027-01-10T12:00:00Z` on the devserver shows the sign-up phase. Still open: the lawyer's review (state list, Arizona, Wyoming, COPPA/FERPA,
   tax forms for the award), Apple's answer (the question was sent 18 Dec 2026 through Apple Developer Support's general email form, asking them to pass it to App Review: the App Review contact form has no topic for a question before building; replies go to steffindup@gmail.com). **Security programme:** version 1 adopted 18 Dec 2026, the Claude Doc "Bloppit: Security programme and incident response plan" (kept out of the repo, which is public; no secrets were found in it or its history on 18 Dec 2026; private would block GitHub Actions, see Testing); its open actions are Steff's, before 17 Feb 2027.
   **Format (Steff, 23 Dec 2026):** one build a week, open for its own week only (no catch-up). Regionals: six builds from 1 Mar in this order: Bloppit (plain), Tiny, Nora (maths), Pippa (mirror), Swoop (a Blitz race with about a 75% chance of winning; winning or losing never changes the score), Bibi; each with a video and in that friend's own style. Final: three larger builds from 26 Apr: two scenes the whole cast is helping to build, then Bloppit alone. The score in every style is only bricks right the first time; time stays the last tie-breaker. On the page (`public/mania/`), in the rules draft (sections 4.4 and 5.2A) and the contact plan from 23 Dec 2026. Not built. Proposed, not yet confirmed by Steff: every build out of 100 per player, maths answers scoring in Nora's week, the grade set by the team lead (for Nora's maths and Swoop's speed), builds growing in size, best five of six for spring break (Easter is 28 Mar 2027). Details: Project doc `claude/bloppitmania-format-2026-12-23.md`.
+  **Scoring (Steff, 24 Dec 2026):** each regional build is out of 100 per player and each final build out of 200, whatever
+  its size (the maximum times the share of the player's own bricks right first time; a special piece is not a brick); in
+  Nora's week maths only opens the pages and a wrong answer costs nothing; the team lead sets each player's grade when
+  codes are issued (it sets the maths level and Swoop's speed); all six regional weeks count, a missed week is zero. In
+  the rules draft (5.2, 5.2A) and on the page. **The nine builds were approved by Steff one at a time on 23 and 24 Dec 2026.**
+  **Their names and drawings are never in this repo or the game's files** (the repo is public; a build must not be
+  known before its week): they are in the Project doc
+  `claude/bloppitmania-builds-2026-12-23.md` and on the server in Blobs (`mania/builds`), read with
+  `GET /api/mania?builds=1` and written with the admin action `builds-put`, both needing MANIA_KEY. Steff uploads the
+  builds file on `bloppit.com/mania/admin/` ("The competition's builds"). Only the new special piece is in the game's
+  code: `brush` (10x2, Bibi's paint brush lying in its cradle; its print is drawn on a clear background to the piece's
+  own outline, because a print is laid on as a rectangle). What the drawings taught: add one empty stud all round a sky
+  background (the game takes the commonest border colour as the background), a closed gap is built as bricks, and loose
+  parts are joined with stray bricks at the back, so give them one base. **Coming soon in the game (24 Dec 2026):** the
+  home page has a "Bloppitmania 2027 · Coming soon" tile (`#hmMania`) that opens a card (`maniaOpen`): what it is, the
+  dates, "Grown-ups: find out more" (bloppit.com/mania) and a small **Dev login** behind the grown-ups gate. The key is
+  MANIA_KEY (kept in the tab's sessionStorage only); it fetches the builds and lists them, and a tap plays one as a
+  preview that saves and counts nothing (`maniaLoad` makes each a hidden model for the visit, `maniaPlay` uses the Weekly
+  preview path; a model marked `mania` is not shrunk to the Weekly's 48 bricks). **A preview plays in its week's style (24 Dec 2026):**
+  `maniaPlay` reads the build's `style`: Nora's goes through `startLevel` on the Brain Trail with maths on the pages,
+  Pippa's the same on her trail as a mirror build (a one-level list of its own, `maniaLevel`, `game.preview`,
+  `game.levels`), Swoop's is a race against Swoop at the "Steady" speed (`cpu.preview`; about 75% for a child). The others
+  use the Weekly preview path. `previewOn()` is the one test for "save and count nothing": `buildFinished`, `saveNow`,
+  `gameStoreSet`, `track`, `buildStarted` and the Blitz pace all stop on it, and a browser test compares the device's
+  storage before and after. The preview shows the Trail's own bar (a star count, "Level map") and Swoop's usual end card.
+  Not built: the weekly release to players, the grade on a code (the preview uses the player's own age and pace) and the
+  scaled score. Tell App Review about the Dev login in the review notes of the release that carries it.
   **Paywall (separate from Bloppitmania):** Bloppit becomes 7 days free, then $4.99 once to unlock Chapter 1;
   Bibi's Weekly stays free; existing players keep everything; the unlock gives no advantage in Bloppitmania. Unlock in
   the app (Apple purchase) or on the website with Paddle, sold by Bloppit LLC (a Paddle account of its own, not Steff's
@@ -354,6 +381,12 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   says it (his own recording, cleaned and matched in loudness; his "-pit!" lands at the same moment as the old one); before, both boys, mixed 50:50.
   While Bloppit winks, "for Elmar" writes itself in white handwriting in the bottom right (`.sp-for`, an SVG of two pen strokes
   drawn by Claude, animated 0.5 to 1.65 s; shown in full with reduced motion). Approved by Steff 30 Nov 2026.
+  **Longer, and the bricks snap on (Steff, 27 Dec 2026):** the launch screen stays about 3.2 s (it was 1.9 s; a tap still
+  skips it), and World, of, Bricks drop in one at a time at 1.0, 1.45 and 1.9 s, each squashing as it lands (`sp-snap`).
+  Each brick lands with a small click (`sfx.click`: the brick click without its note, at 1.2, 1.65 and 2.1 s), only when
+  the sound is on and already awake: on the website a browser keeps sound asleep until the first tap, so the clicks are
+  mostly heard in the app (not checked on a real iPhone from the sandbox). With reduced motion it is still 0.5 s with
+  everything shown and no clicks.
 - **About us** is Steff's own text: light edits only.
 - **Bloppit is made for Steff's youngest son** (Steff, 30 Nov 2026: he is making a separate game for his older son). Public
   text says "a dad for his youngest son" (front page, About us, press release headline and quote), never "two boys", and
@@ -568,6 +601,24 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   finished. `passes` is the list for the game; `pass` is the one an older app shows (your turn first). Turns go round
   the picked builders in join order; someone who left is skipped. "Your turn in Pass the Puzzle" stays crew news (the
   dot) until you've built.
+  **Preview puzzle (Steff, 24 Dec 2026):** beside the crew's Pass the Puzzle picker a "Preview puzzle" button shows the
+  picture and the finished build of the puzzle picked, with its bricks and steps (`puzzlePreview`, `puzzleShot`; any
+  button with `data-pz-preview="#selectId"` works). The model is built to one side with `shapeBuild` and drawn in a
+  scene of its own, so a build in progress is untouched. Also beside the Team Build picker (`#mpModel`) and the Blitz and Race a Friend picker (`#bzModel`; against Swoop it
+  counts the evened-up bricks, as the race does). With no puzzle picked there, the button does nothing.
+  **The whole Library in a crew's Pass the Puzzle (Steff, 24 Dec 2026):** the picker lists the nine ready-made puzzles
+  and then every released Library model by theme (`l<index>` values, `libPick`, `libPickable`; no brick counts, since
+  counting 100+ models would stall the page; Preview puzzle shows them). Models with a special piece are left out. A
+  Library pick travels like any puzzle (picture plus settings), so older apps can take their turn.
+  **Built together (Steff, 24 Dec 2026):** under Pass the Puzzle the crew page lists every finished one the server still
+  has (the newest 12, `KEEP_DONE_PASSES`; it was the last two you were in), for everyone in the crew: name, bricks,
+  steps, the day it was finished, who built which steps, and "See the build" (the look-only view). **Score:** each turn
+  now sends `lost` (`runLost()`: bricks that needed a hint, Place one or another try) with `pass-start`/`pass-turn`; the
+  server keeps `n` and `lost` in the turn's history, and the page shows "x of y bricks right first time" per builder
+  and a "Crew score" when every turn has a result. A turn built on an older app has none, so that puzzle shows no crew
+  score. Builders are the crew's made-up labels, never names.
+  **The crew board stays put (24 Dec 2026):** a post, sticker, report or un-pause redraws the crew's page and used to jump
+  to the top (`crewMode` scrolls up); `crewDo` now puts the page back where it was (`CREW_STAY`).
   **Pass the Puzzle with one friend (Race a Friend): the first player picks how many steps they build (Steff, 21 Nov
   2026):** "You build half" (the default) or 2 to 10 steps (`#bzRelayPer`, `relayStart(choice, per)`); the code's `half`
   carries the split, which the server and older apps already took, so an older app finishes from the right step.

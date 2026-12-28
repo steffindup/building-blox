@@ -116,6 +116,11 @@ form.mania[hidden],.done[hidden],.form-msg[hidden],[data-signup][hidden]{display
   <div class="wait" id="wait"></div>
   <h2>All team entries</h2>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>School</th><th>State</th><th>Kind</th><th>Teams</th><th>Status</th><th>Team lead</th><th>Signed up</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <h2>The competition's builds</h2>
+  <p id="bInfo">Checking…</p>
+  <p>The builds are kept here on the server only, so no one can see one before its week. Choose the builds file to put them up or replace them; the game's Dev login then lists them to try.</p>
+  <p><input type="file" id="bFile" accept=".json,application/json" aria-label="Builds file"> <button class="btn sm" id="bGo" type="button" disabled>Upload builds</button></p>
+  <p id="bMsg" role="status"></p>
 </div>
 </div></main>
 <script>
@@ -132,7 +137,7 @@ function load(){var k=key();if(!k)return;err('');
   fetch('/api/mania?list=1',{headers:{'x-admin':k},cache:'no-store'}).then(function(r){return r.json().then(function(d){return{ok:r.ok,s:r.status,d:d}})}).then(function(x){
     if(!x.ok){if(x.s===403){setKey('');err('That key didn\u2019t work.')}else err(x.d.error||'Something went wrong.');$('board').hidden=true;$('out').hidden=true;return}
     show(x.d)}).catch(function(){err('Couldn\u2019t reach bloppit.com.')})}
-function show(d){$('board').hidden=false;$('out').hidden=false;$('key').value='';
+function show(d){$('board').hidden=false;$('out').hidden=false;$('key').value='';bLoad();
   var list=Object.keys(d.teams||{}).map(function(id){var r=d.teams[id];r.id=id;return r}).sort(function(a,b){return(a.at||0)-(b.at||0)});
   var by={};list.forEach(function(r){by[r.status]=(by[r.status]||0)+r.teams});
   $('stats').innerHTML=['<span>'+d.total+' of 400 teams</span>','<span>'+list.length+' entries</span>','<span>'+Object.keys(d.interest||{}).length+' interest notes</span>','<span>Phase: '+esc(d.phase)+'</span>']
@@ -154,6 +159,19 @@ $('wait').addEventListener('click',function(e){var b=e.target.closest('[data-ok]
   fetch('/api/mania',{method:'POST',headers:{'content-type':'application/json','x-admin':key()},body:JSON.stringify({action:'district-ok',id:id,note:note})})
   .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){if(!x.ok){b.disabled=false;err(x.d.error||'Something went wrong.');return}load()})
   .catch(function(){b.disabled=false;err('Couldn\u2019t reach bloppit.com.')})});
+// The builds file: read here, sent with the key; the first tap asks to tap again (no pop-up dialogs).
+var bData=null;
+function bLoad(){var k=key();if(!k)return;fetch('/api/mania?builds=1',{headers:{'x-admin':k},cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(!d)return;
+  $('bInfo').textContent=d.builds.length?d.builds.length+' builds on the server, saved '+day(d.savedAt)+': '+d.builds.map(function(b){return b.name}).join(', ')+'.':'No builds on the server yet.'}).catch(function(){})}
+$('bFile').addEventListener('change',function(){bData=null;$('bGo').disabled=true;$('bMsg').textContent='';var f=this.files[0];if(!f)return;
+  f.text().then(function(t){var j=JSON.parse(t);bData=Array.isArray(j)?j:j.builds;if(!Array.isArray(bData))throw 0;$('bGo').disabled=false;$('bGo').textContent='Upload builds';delete $('bGo').dataset.sure;$('bMsg').textContent=bData.length+' builds in this file.'})
+  .catch(function(){$('bMsg').textContent='That file isn\u2019t a builds file.'})});
+$('bGo').addEventListener('click',function(){var b=this;if(!bData)return;
+  if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Tap again to replace the builds';setTimeout(function(){delete b.dataset.sure;b.textContent='Upload builds'},5000);return}
+  b.disabled=true;fetch('/api/mania',{method:'POST',headers:{'content-type':'application/json','x-admin':key()},body:JSON.stringify({action:'builds-put',builds:bData})})
+  .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})}).then(function(x){b.disabled=false;delete b.dataset.sure;b.textContent='Upload builds';
+    $('bMsg').textContent=x.ok?'Uploaded '+x.d.builds+' builds.':(x.d.error||'Something went wrong.');if(x.ok)bLoad()})
+  .catch(function(){b.disabled=false;$('bMsg').textContent='Couldn\u2019t reach bloppit.com.'})});
 load();
 </script>
 <footer>

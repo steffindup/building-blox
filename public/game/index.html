@@ -50,16 +50,17 @@
 .splash .sp-face{display:block;width:150px;height:150px;border-radius:34px;background:#0369BD url(/art/bloppit-wink.jpg) 0 0/900% 100% no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:sp-pop .5s cubic-bezier(.3,1.6,.5,1) both,sp-wink 1.04s step-end .5s both}
 .splash .sp-word{font-size:52px;line-height:1;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,0,0,.18);animation:sp-up .4s ease .15s both}
 .splash .sp-tag{display:flex;gap:8px;margin-top:10px}
-.splash .sp-tag span{font-family:"Nunito",system-ui,sans-serif;font-weight:800;font-size:17px;padding:6px 11px 8px;border-radius:9px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);animation:sp-pop .35s cubic-bezier(.3,1.6,.5,1) both}
-.splash .sp-tag span:nth-child(1){background:#F4BC22;color:#142022;animation-delay:.4s}
-.splash .sp-tag span:nth-child(2){background:#fff;color:#0369BD;animation-delay:.6s}
-.splash .sp-tag span:nth-child(3){background:#D62F2A;color:#fff;animation-delay:.8s}
+.splash .sp-tag span{font-family:"Nunito",system-ui,sans-serif;font-weight:800;font-size:17px;padding:6px 11px 8px;border-radius:9px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);animation:sp-snap .32s both}   /* the three bricks snap on one by one: each drops in, squashes as it lands and springs back (Steff, 27 Dec 2026) */
+.splash .sp-tag span:nth-child(1){background:#F4BC22;color:#142022;animation-delay:1s}
+.splash .sp-tag span:nth-child(2){background:#fff;color:#0369BD;animation-delay:1.45s}
+.splash .sp-tag span:nth-child(3){background:#D62F2A;color:#fff;animation-delay:1.9s}
 .splash .sp-for{position:absolute;right:15px;bottom:calc(75px + env(safe-area-inset-bottom));width:42vw;max-width:220px;transform:rotate(-5deg);transform-origin:100% 100%}   /* "for Elmar", written by hand while Bloppit winks (Steff, 30 Nov 2026) */
 .splash .sp-for path{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-write .42s ease-in-out .5s forwards}
 .splash .sp-for path+path{animation-duration:.65s;animation-delay:1s}
 @keyframes sp-write{to{stroke-dashoffset:0}}
 .splash.out{opacity:0;transition:opacity .3s ease;pointer-events:none}
 @keyframes sp-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-snap{0%{transform:translateY(-34px);opacity:0;animation-timing-function:cubic-bezier(.6,0,.9,.4)}15%{opacity:1}62%{transform:translateY(0) scale(1.1,.78);opacity:1;animation-timing-function:ease-out}82%{transform:translateY(-3px) scale(.97,1.05)}100%{transform:none;opacity:1}}
 @keyframes sp-up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @keyframes sp-wink{0.00%{background-position:0.0% 0}17.31%{background-position:12.5% 0}24.04%{background-position:25.0% 0}31.73%{background-position:37.5% 0}41.35%{background-position:50.0% 0}52.88%{background-position:62.5% 0}62.50%{background-position:75.0% 0}70.19%{background-position:87.5% 0}78.85%{background-position:100.0% 0}100%{background-position:0 0}}
 @keyframes sp-fail{to{opacity:0;visibility:hidden}}
@@ -1074,6 +1075,8 @@ body.bz-jump #view-blitz{visibility:hidden}
 .pg-lock b{font-family:var(--f-display);font-weight:400;font-size:22px}
 .pg-lock span{color:var(--muted);font-weight:700;font-size:14px;max-width:220px}
 .mathdlg{text-align:left;width:min(480px,calc(100vw - 24px))}
+.mania-dev{margin:10px 0 0;text-align:center}.linkish{border:0;background:none;color:var(--muted,#5A6468);font:inherit;font-size:12px;line-height:1.3;text-decoration:underline;cursor:pointer;padding:6px 10px}
+#maniaList{display:grid;gap:8px;max-height:min(56vh,420px);overflow:auto}#maniaList .mb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--page);color:var(--ink);font:inherit;cursor:pointer;line-height:1.3}#maniaList .mb small{grid-column:2;opacity:.75;font-size:12px}#maniaList .mb .wk{grid-row:1 / span 2;align-self:center;font-weight:800;font-size:12px;white-space:nowrap}#maniaList .mb-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
 .mq-head{display:flex;gap:12px;align-items:center}
 .mq-head svg,.mq-head img{flex:none}
 .mq-head h2{font-size:24px;margin:2px 0 0}
@@ -1307,7 +1310,7 @@ body.on-home .tabs{visibility:hidden}
 /* The menu (Steff, 5 Nov 2026): Quick play, Bloppitopia, the Weekly, Continue, How to play. Quick play, Continue and
    How to play are one size (70px); Bloppitopia is 3¾ of that (263px), the Weekly 2¼ (158px). Before the otter has
    arrived, "Start here" (Continue's first form) takes Bloppitopia's place. */
-.hm-hello{order:1}#hmQuick{order:2}#hmWorld{order:3}.hm-cont.first{order:2}.hm-daily{order:4}.hm-cont{order:5}#hmHow{order:6}
+.hm-hello{order:1}#hmQuick{order:2}#hmWorld{order:3}.hm-cont.first{order:2}.hm-daily{order:4}.hm-cont{order:5}#hmHow{order:6}#hmMania{order:5}
 #hmQuick,#hmHow{min-height:70px}
 .hm-world{display:grid;grid-template-rows:minmax(0,1fr) auto;height:263px;width:100%;padding:0;overflow:hidden;border-radius:16px;background:var(--page);border:1px solid var(--line);box-shadow:0 2px 0 var(--shadow);text-align:left;font:inherit;color:inherit;cursor:pointer}
 .hm-world:hover{border-color:var(--ink)}
@@ -1577,6 +1580,7 @@ body:has(#view-island.immersive:not([hidden])) .top{top:0;transform:none!importa
 .crew-head h2{font-size:26px;margin:0}.crew-head .cc{font-family:var(--f-mono);font-weight:700;background:var(--bg);padding:2px 8px;border-radius:8px}
 .crew-head .bar{height:12px;border-radius:6px;background:var(--bg);overflow:hidden;margin:6px 0}.crew-head .bar i{display:block;height:100%;background:#F4BC22;border-radius:6px}
 .crew-members{display:flex;flex-wrap:wrap;gap:6px}.crew-members span{padding:5px 10px;border-radius:999px;background:var(--bg);font-size:13px;font-weight:700}.crew-members span.me{background:#14202C;color:#fff}.crew-members span.muted{opacity:.5}
+.pass-built{display:grid;gap:8px;margin-top:10px}.pass-score{margin:2px 0}
 .crew-feed{display:grid;gap:6px;max-height:280px;overflow:auto;padding:4px}
 .crew-post{display:flex;justify-content:flex-start;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--page);border:1px solid var(--line);text-align:left}.crew-post .who{flex:none}.crew-post .what{flex:1}
 .crew-post.me{background:var(--callout)}.crew-post .who{font-size:12px;font-weight:800;color:var(--muted)}.crew-post .what{font-weight:800}.crew-post .what.st{font-size:26px;line-height:1}
@@ -2108,6 +2112,7 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
   <button class="hm-how hm-quick" id="hmQuick" type="button"><span class="pl" aria-hidden="true">⚡</span><span><b>Quick Play</b><small>A random puzzle, right now</small></span></button>
   <button class="hm-world" id="hmWorld" data-go="island" type="button" hidden></button>
   <button class="hm-daily" data-go="daily" type="button"><img id="hmDailyImg" alt=""><span class="hd-txt"><span class="tag">Bibi’s Weekly Bloppit</span><b id="hmDailyT">This week’s puzzle</b><span id="hmDailyS">The same puzzle for everyone</span></span><span class="hd-pills"><span>🔥 <b id="hdStreak">0</b> week streak</span><span><b id="hdTotal">0</b> built</span></span></button>
+  <button class="hm-how hm-mania" id="hmMania" type="button"><span class="pl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 2h4l1.6 5h-4zM17 2h-4l-1.6 5h4z" fill="#0369BD"/><circle cx="12" cy="15" r="7" fill="#F4BC22"/><circle cx="12" cy="15" r="4.6" fill="none" stroke="#C98A00" stroke-width="1.2"/><rect x="9.6" y="14" width="4.8" height="2.8" fill="#D62F2A"/><rect x="10.1" y="12.9" width="1.3" height="1.2" fill="#D62F2A"/><rect x="12.6" y="12.9" width="1.3" height="1.2" fill="#D62F2A"/></svg></span><span><b>Bloppitmania 2027</b><small>Coming soon</small></span></button>
   <button class="hm-cont" id="hmCont" type="button" hidden><img class="hc-pic" src="/art/bud-offer.png" alt="" width="300" height="398"><b id="hmContT">Continue building</b><span class="sub" id="hmContS"></span><span class="bar" id="hmContBar"><i></i></span></button>
   <button class="hm-how" id="hmHow" type="button"><span class="pl" aria-hidden="true">▶</span><span><b>How to Play</b><small>See how it works in 45 seconds</small></span></button>
 </div>
@@ -2420,7 +2425,8 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
       <div class="field bz-puzzle"><span class="lbl">Puzzle</span>
         <div class="bzp"><img id="mpPzThumb" alt=""><div class="bzp-txt"><b id="mpPzName"></b><span class="note" id="mpPzInfo"></span></div></div>
         <div class="bzp-btns"><button class="ghost" id="mpLib" type="button">📚 Library</button><button class="ghost" id="mpPhoto" type="button">📸 Your photo</button>
-          <label class="sr" for="mpModel">Or a ready-made puzzle</label><select class="inp" id="mpModel"></select></div>
+          <label class="sr" for="mpModel">Or a ready-made puzzle</label><select class="inp" id="mpModel"></select>
+          <button class="ghost" type="button" data-pz-preview="#mpModel">Preview puzzle</button></div>
       </div>
       <div class="field" id="mpPerTurnField"><span class="lbl">Bricks per turn</span>
         <div class="seg seg4" role="radiogroup" aria-label="Bricks per turn">
@@ -2482,7 +2488,8 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
       <div class="field bz-puzzle"><span class="lbl">Puzzle</span>
         <div class="bzp"><img id="bzThumb" alt=""><div class="bzp-txt"><b id="bzPzName"></b><span class="note" id="bzPzInfo"></span></div></div>
         <div class="bzp-btns"><button class="ghost" id="bzLib" type="button">📚 Library</button><button class="ghost" id="bzPhoto" type="button">📸 Your photo</button>
-          <label class="sr" for="bzModel">Or a ready-made race</label><select class="inp" id="bzModel"></select></div>
+          <label class="sr" for="bzModel">Or a ready-made race</label><select class="inp" id="bzModel"></select>
+          <button class="ghost" type="button" data-pz-preview="#bzModel">Preview puzzle</button></div>
       </div>
     </div>
     <div class="mp-forms">
@@ -2740,6 +2747,23 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
   <textarea class="inp" id="noteText" rows="5" maxlength="1500" aria-label="Your comment or idea" placeholder="What did you think of Bloppit?"></textarea>
   <p class="mq-fb" id="noteFb" aria-live="polite"></p>
   <div class="win-btns"><button class="ghost" id="noteNo" type="button">Cancel</button><button class="primary sm" id="noteGo" type="button">Send</button></div>
+</dialog>
+<dialog class="windlg mathdlg" id="maniaDlg" aria-labelledby="maniaTitle">
+  <div class="mq-head"><div><div class="tag">Coming soon</div><h2 id="maniaTitle">Bloppitmania 2027</h2></div></div>
+  <div id="maniaInfo">
+    <p class="note">The free online brick-building competition for school teams in the USA.</p>
+    <p class="note">Teams of 10 build one new Bloppit build a week: six in the regional round from 1 March 2027, then three bigger builds in the final. The score is bricks placed right first time.</p>
+    <p class="note">Teachers sign up their teams from 5 January to 15 February 2027.</p>
+    <div class="win-btns"><button class="ghost" id="maniaMore" type="button">Grown-ups: find out more</button><button class="primary sm" id="maniaOk" type="button">Done</button></div>
+    <p class="mania-dev"><button class="linkish" id="maniaDevGo" type="button">Dev login</button></p>
+  </div>
+  <div id="maniaDev" hidden>
+    <p class="note" id="maniaDevNote">For the people making Bloppitmania. Type the Bloppitmania key.</p>
+    <div id="maniaDevForm"><input class="inp" id="maniaKeyIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Bloppitmania key" placeholder="Key">
+    <p class="mq-fb" id="maniaFb" aria-live="polite"></p>
+    <div class="win-btns"><button class="ghost" id="maniaBack" type="button">Back</button><button class="primary sm" id="maniaLogin" type="button">Log in</button></div></div>
+    <div id="maniaList" hidden></div>
+  </div>
 </dialog>
 <dialog class="windlg mathdlg" id="gateDlg" aria-labelledby="gateTitle">
   <div class="mq-head"><div><div class="tag">Ask a grown-up</div><h2 id="gateTitle">For grown-ups</h2></div></div>
@@ -3591,6 +3615,8 @@ function shapeGeo(kind,sx,sz,h){
     const body=H*.45, R=rx; sh.moveTo(.02,0); sh.lineTo(sx-.02,0); sh.lineTo(sx-.02,body);
     for(let i=0;i<=24;i++){ const a=Math.PI*i/24; sh.lineTo(sx/2+Math.cos(a)*R, body+Math.sin(a)*Math.min(R,H-body)); }
     sh.lineTo(.02,body); sh.lineTo(.02,0);
+  } else if(kind==='brush'){   // a paint brush lying on its side: a slim handle with a rounded end, a metal band, bristles that swell and come to a point
+    const c=.75; sh.moveTo(.15,c); sh.quadraticCurveTo(.15,c-.22,.45,c-.22); sh.lineTo(5.6,c-.34); sh.lineTo(5.6,c-.5); sh.lineTo(6.9,c-.5); sh.quadraticCurveTo(8.2,c-1.0,9.9,c); sh.quadraticCurveTo(8.2,c+1.0,6.9,c+.5); sh.lineTo(5.6,c+.5); sh.lineTo(5.6,c+.34); sh.lineTo(.45,c+.22); sh.quadraticCurveTo(.15,c+.22,.15,c);
   } else if(kind==='ring'){   // a long flat lens
     for(let i=0;i<=48;i++){ const a=2*Math.PI*i/48, x=sx/2+Math.cos(a)*rx, y=H/2+Math.sin(a)*H/2; i?sh.lineTo(x,y):sh.moveTo(x,y); }
   } else {
@@ -3660,6 +3686,16 @@ function printCanvas(kind){
     g.strokeStyle='#B8891C'; g.lineWidth=14; g.beginPath(); g.moveTo(x0+10,y0+h); g.lineTo(x0+10,y0+h*.55); g.moveTo(x0+w-10,y0+h); g.lineTo(x0+w-10,y0+h*.55); g.moveTo(R,y0+h); g.lineTo(R,y0+h*.78); g.stroke();
     g.fillStyle='#B8891C'; g.fillRect(x0,y0+h-22,w,22);
   }
+  if(kind==='brush'){   // the brush, drawn to its own outline on a clear background (the print is laid on as a rectangle): wooden handle, silver band, orange bristles
+    const K=SPECIAL_KINDS.brush, u=512/Math.max(K.cols,K.rows*1.2), hh=K.rows*1.2*u, yb=R+hh/2, c=.75, X=x=>x*u, Y=y=>yb-y*u;
+    g.clearRect(0,0,512,512);
+    g.fillStyle='#9A6530'; g.beginPath(); g.moveTo(X(.15),Y(c)); g.quadraticCurveTo(X(.15),Y(c-.22),X(.45),Y(c-.22)); g.lineTo(X(5.6),Y(c-.34)); g.lineTo(X(5.6),Y(c+.34)); g.lineTo(X(.45),Y(c+.22)); g.quadraticCurveTo(X(.15),Y(c+.22),X(.15),Y(c)); g.fill();
+    g.strokeStyle='#C08A4E'; g.lineWidth=4; g.beginPath(); g.moveTo(X(.6),Y(c+.1)); g.lineTo(X(5.4),Y(c+.18)); g.stroke();
+    g.fillStyle='#C9CED2'; g.fillRect(X(5.6),Y(c+.5),X(1.3),u); g.fillStyle='#EEF1F3'; g.fillRect(X(5.6),Y(c+.36),X(1.3),5); g.fillStyle='#8E949A'; g.fillRect(X(5.85),Y(c+.5),5,u); g.fillRect(X(6.6),Y(c+.5),5,u);
+    const gr=g.createLinearGradient(X(6.9),0,X(9.9),0); gr.addColorStop(0,'#FE8A18'); gr.addColorStop(.7,'#FF9C2E'); gr.addColorStop(1,'#E06A00');
+    g.fillStyle=gr; g.beginPath(); g.moveTo(X(6.9),Y(c-.5)); g.quadraticCurveTo(X(8.2),Y(c-1.0),X(9.9),Y(c)); g.quadraticCurveTo(X(8.2),Y(c+1.0),X(6.9),Y(c+.5)); g.closePath(); g.fill();
+    g.strokeStyle='#C85F00'; g.lineWidth=3; for(const f of [-.3,-.1,.1,.3]){ g.beginPath(); g.moveTo(X(6.95),Y(c+f)); g.quadraticCurveTo(X(8.3),Y(c+f*1.9),X(9.75),Y(c+f*.12)); g.stroke(); }
+  }
   if(kind==='ring'){   // the planet's ring, for its icon in the parts box and the booklet (the piece itself is plain lavender)
     g.fillStyle='#AC78BA'; g.beginPath(); g.ellipse(R,R,250,46,0,0,7); g.fill(); g.fillStyle='#C9A3D4'; g.beginPath(); g.ellipse(R,R-10,236,20,0,0,7); g.fill();
   }
@@ -3717,6 +3753,7 @@ const SPECIAL_KINDS={
   pompom:{name:'Pom-pom',cols:3,rows:3,print:true,shape:'pompom',colour:[242,205,55],back:'keep',ledge:false,clear:[[242,205,55]]},
   cloud:{name:'Marshmallows',cols:7,rows:2,shape:'cloud',colour:[244,244,244],back:'keep',ledge:false,clear:[[244,244,244]]},
   lamp:{name:'Lighthouse lamp',cols:3,rows:2,print:true,shape:'lamp',colour:[242,205,55],back:'keep',ledge:false,clear:[[242,205,55]]},
+  brush:{name:'Paint brush',cols:10,rows:2,print:true,shape:'brush',colour:[154,101,48],back:'keep',wide:true,ledge:false,clear:[[254,138,24],[108,110,104],[88,42,18]]},   // Bloppitmania 2027, Bibi's week: lies in its cradle beside the palette
   ring:{name:'Planet ring',cols:13,rows:1,shape:'ring',colour:[172,120,186],back:'keep',wide:true,ledge:false,clear:[[172,120,186]]},   // the drawn ring ends come away; the planet's own band stays behind the ring
 };
 const SPECIAL_NAME=Object.fromEntries(Object.entries(SPECIAL_KINDS).map(([k,v])=>[k,v.name])), SP_W=96;
@@ -3767,6 +3804,7 @@ function specialIn(t){ if(t.sp==='dial'){ sfx.bong&&sfx.bong(); dialSweep(); } e
   else if(t.sp==='hat'){ sfx.chime&&sfx.chime(); setTimeout(()=>sfx.star&&sfx.star(2),220); } else if(t.sp==='star'){ sfx.star&&sfx.star(3); setTimeout(()=>sfx.star&&sfx.star(3),300); }
   else if(t.sp==='flame'){ sfx.rumble&&sfx.rumble(); } else if(t.sp==='ring'){ sfx.star&&sfx.star(3); setTimeout(()=>sfx.chime&&sfx.chime(),260); }
   else if(t.sp==='pompom'){ sfx.chirp&&sfx.chirp(); setTimeout(()=>sfx.star&&sfx.star(3),160); } else if(t.sp==='cloud'){ sfx.star&&sfx.star(2); setTimeout(()=>sfx.chime&&sfx.chime(),220); }
+  else if(t.sp==='brush'){ sfx.chirp&&sfx.chirp(); setTimeout(()=>sfx.star&&sfx.star(3),200); }
   else if(t.sp==='lamp'){ sfx.chime&&sfx.chime(); setTimeout(()=>sfx.star&&sfx.star(3),240); setTimeout(()=>sfx.star&&sfx.star(3),520); } }
 function printMat(kind){
   if(printMats.has(kind)) return printMats.get(kind);
@@ -5090,6 +5128,10 @@ const sfx=(()=>{
       if(c.currentTime-snapT>2.5) snapI=0; snapT=c.currentTime;
       noise(c,t,.018,{vol:.5,freq:jit(4300,.12),q:3}); tone(c,t+.004,jit(1700,.06),.035,{type:'triangle',vol:.12,to:900});
       marimba(c,t+.012,hz(SNAP_SCALE[snapI%SNAP_SCALE.length]),.16); snapI++; },
+    // The launch screen's three bricks landing (Steff, 27 Dec 2026): only the small plastic click of a brick, no note.
+    // Only when the sound is already awake: a click queued on a sleeping sound would come out late, at the first tap.
+    click(){ if(!on||document.hidden) return false; const c=ctx(); if(!c||c.state!=='running') return false; const t=c.currentTime;
+      noise(c,t,.018,{vol:.42,freq:jit(4300,.1),q:3}); tone(c,t+.004,jit(1700,.05),.035,{type:'triangle',vol:.1,to:900}); haptic('light'); return true; },
     // Wrong spot: a friendly cartoon "bwoing" that droops, never harsh
     bonk(){ haptic('warn'); const c=ok('bonk',.25); if(!c) return; const t=c.currentTime;
       slide(c,t,jit(330,.04),190,.32,.16,11,'triangle'); tone(c,t,140,.12,{vol:.12,to:90,att:.005}); },
@@ -5454,7 +5496,7 @@ function tryPlace(){
   if(mp&&!mpMyTurn()){ setStatus(mpTurnText(),'err'); return; }
   if(model.mirror&&model.steps[cur]&&model.steps[cur].pippa&&!pippaBusy){ setStatus('🐧 Pippa: “Wait for me! I’m still building my side.”'); return; }
   if(relay&&relay.role==='first'&&cur>=relay.half){ setStatus('Those steps are your friend’s. Your part is done!','err'); relayHalfDone(); return; }
-  if(pass&&pass.role==='look'){ setStatus(pass.who?`Just looking: it’s ${pass.who}’s turn to build.`:'Just looking at the puzzle so far.','ok'); return; }
+  if(pass&&pass.role==='look'){ setStatus(pass.who?`Just looking: it’s ${pass.who}’s turn to build.`:pass.built?'Built together by your crew.':'Just looking at the puzzle so far.','ok'); return; }
   if(pass&&cur>=pass.to&&pass.to<model.steps.length){ setStatus('Those steps are for the rest of your crew. Yours are done!','err'); passPagesDone(); return; }
   if(mp&&mp.cpu&&Date.now()<mp.state.turnStart){ setStatus('Wait for Go!','err'); return; }
   if(mp&&mp.posting>=mpLeft(mp.state)){ setStatus(mpBlitz()&&(mp.state.players[mp.me].n||0)+mp.posting>=mp.state.quota?'That was your last brick. Wait for the others to finish.':'That was your last brick this turn.','ok'); return; }
@@ -5546,7 +5588,7 @@ function autoPlace(){
   if(busy||!model||cur>=model.steps.length||mpBlitz()) return;
   if(isLocked(cur)){ setStatus('This page is locked. Solve Bloppit’s maths puzzle to open it.','err'); openMath(cur); return; }
   if(mp&&!mpMyTurn()){ setStatus(mpTurnText(),'err'); return; }
-  if(pass&&pass.role==='look'){ setStatus(pass.who?`Just looking: it’s ${pass.who}’s turn to build.`:'Just looking at the puzzle so far.','ok'); return; }
+  if(pass&&pass.role==='look'){ setStatus(pass.who?`Just looking: it’s ${pass.who}’s turn to build.`:pass.built?'Built together by your crew.':'Just looking at the puzzle so far.','ok'); return; }
   const s=model.steps[cur]; let o,t;
   if(off){ o=off; t=s.bricks.find(b=>!placed.has(b)); }
   else if(cands.length){ o=cands[0]; t=s.bricks.find(b=>!o.used.has(b)); }
@@ -7257,7 +7299,7 @@ const seaPct=i=>Math.ceil((i+1)*100/SEA_LEVELS.length-1e-9);   // rounded up, so
 function seaBuildsTo(i,o){ let a=0,t=0; for(const id of PROGRESS_ISLES){ const P=PIECES[id], n=P[P.length-1].at; a+=Math.min(isleCount(id,o),n); t+=n; } return Math.max(0,Math.ceil(t*(i+1)/SEA_LEVELS.length-1e-9)-a); }
 const seaWashed=(i,o)=>gameProgress(o)+1e-9>=(i+1)/SEA_LEVELS.length;      // has puzzle i washed ashore yet?
 const progressPct=o=>Math.floor(gameProgress(o)*100);
-const levelsOf=tr=>tr==='brain'?BRAIN_LEVELS:tr==='sea'?SEA_LEVELS:tr==='flip'?FLIP_LEVELS:OTTER_LEVELS;
+const levelsOf=tr=>game&&game.preview&&game.levels&&game.trail===tr?game.levels:tr==='brain'?BRAIN_LEVELS:tr==='sea'?SEA_LEVELS:tr==='flip'?FLIP_LEVELS:OTTER_LEVELS;
 // Ready-made Blitz races, small enough to be quick (Blitz keeps races to 30 bricks or fewer). Blitz Bay has its own
 // puzzles: none of these is a Tiny’s Frog Trail, Nora’s Brain Trail, Pippa or mystery build.
 // Brick counts against Swoop (Steff, 15 Nov 2026: the first races were 7 bricks, one turn each and over; now at least two
@@ -7312,7 +7354,12 @@ const TOGETHER_PICKS=[
 ];
 const TOGETHER_DEFAULT_PICK='t1';  // the Toadstool
 // A puzzle choice from a dropdown: 'p3' is a Blitz race puzzle, a plain number is a Trail level (Build together)
-const pickOf=v=>/^p\d+$/.test(v)?BLITZ_PICKS[+v.slice(1)]:/^t\d+$/.test(v)?TOGETHER_PICKS[+v.slice(1)]:OTTER_LEVELS[+v];
+// 'l12' is a Library model (a crew's Pass the Puzzle offers the whole Library; Steff, 24 Dec 2026). A model with a special
+// piece is left out: special pieces aren't tested in games with friends, and a `clear` one would leave a hole.
+const libPicks={};
+function libPick(i){ const s=SAMPLES[i]; if(!s) return null; return libPicks[s.name]||(libPicks[s.name]={name:s.name,sample:s.name,lib:true,S:{...LIB_S,...(s.ws||{})}}); }
+const libPickable=s=>released(s)&&!s.special&&!s.mania;
+const pickOf=v=>/^l\d+$/.test(v)?libPick(+v.slice(1)):/^p\d+$/.test(v)?BLITZ_PICKS[+v.slice(1)]:/^t\d+$/.test(v)?TOGETHER_PICKS[+v.slice(1)]:OTTER_LEVELS[+v];
 const GAME_KEY='building-blox-game-v1';
 let game=null, autoBusy=false, freeS=null, winLvl=0;
 // Two trails, each with its own levels: Tiny’s Frog Trail (id otter) (just building) and Nora’s Brain Trail (maths puzzles lock some pages).
@@ -7337,10 +7384,11 @@ function seaMigrateG(g){ if(!g||g.seaV>=2) return g; const b=g.sbest;
 function seaMigrateW(o){ if(o.seaV>=2) return; const fix=k=>{ const m=/^t:sea:(\d+):(.*)$/.exec(k); if(!m) return k; const j=SEA_LEVELS.findIndex(L=>L.name===m[2]); return j>=0?`t:sea:${j}:${m[2]}`:k; };
   if(Object.keys(o.builds).some(k=>k.startsWith('t:sea:'))){ const nb={}; for(const [k,v] of Object.entries(o.builds)) nb[fix(k)]=v; o.builds=nb; o.log=o.log.map(fix); }
   o.seaV=2; }
-function gameStoreSet(g){ if(leavingPlayer) return; try{ localStorage.setItem(pkey(GAME_KEY),JSON.stringify(g)); }catch(e){} pupPush(); }
+function gameStoreSet(g){ if(leavingPlayer||previewOn()) return; try{ localStorage.setItem(pkey(GAME_KEY),JSON.stringify(g)); }catch(e){} pupPush(); }
 function levelMake(L){ return L.art?levelArt(L.art):SAMPLES.find(s=>s.name===L.sample).make(); }
 function levelThumb(L){ if(!L.thumb) L.thumb=levelMake(L)[0][1].toDataURL('image/png'); return L.thumb; }
-function levelSettings(L){ return {size:L.size,shape:L.shape,thick:L.thick,tol:48,maxColors:L.colors,gray:true,mirror:!!L.mirror,paint:!!L.paint,even:!!L.even}; }
+function levelSettings(L){ if(L.S) return {...L.S,mirror:false,paint:false,even:false};   // a Library model: its own settings
+  return {size:L.size,shape:L.shape,thick:L.thick,tol:48,maxColors:L.colors,gray:true,mirror:!!L.mirror,paint:!!L.paint,even:!!L.even}; }
 function levelPhotos(L){ return levelMake(L).map(([view,c])=>{const d=canvasData(c); return {id:++pid,name:L.name,d,m:null,view,sample:true};}); }
 function levelCount(L){
   if(L.count) return L.count;
@@ -7425,14 +7473,15 @@ function updateGameBar(){
 }
 window.bloppitLevels={otter:OTTER_LEVELS,brain:BRAIN_LEVELS,sea:SEA_LEVELS,flip:FLIP_LEVELS,blitz:BLITZ_PICKS,mystery:()=>MYSTERY,progress:()=>gameProgress(worldStore()),lib:()=>SAMPLES.filter(released).map(s=>s.name),weekly:w=>weeklyPuzzle(w),count:L=>{ delete L.count; return levelCount(L); },pic:n=>{ const S=SAMPLES.find(x=>x.name===n); return S?S.make()[0][1].toDataURL():null; },thumb:L=>levelThumb(L)};   // for tests and tuning
 window.bloppitLevel=(t,i,ask)=>{ trail=t; startLevel(i,!ask); return model?{n:model.bricks.length,colors:[...new Set(model.bricks.map(b=>PALETTE[b.c][0]))]}:null; };   // for tests
+let maniaLevel=null;   // set just before startLevel(0) for a Bloppitmania preview in Nora's or Pippa's style
 function startLevel(i,noAsk){
-  const L=levelsOf(trail)[i]; if(!L) return;
+  const L=(maniaLevel||levelsOf(trail))[i]; if(!L) return;
   if(trail==='brain'&&!curPlayer().age&&!noAsk){ ageAsk(()=>startLevel(i)); return; }   // Brainpeak's maths follows the child's age: ask before the first page (Steff, 5 Nov 2026)
   if(!game) freeS={...S};
   dismissResume();
   photos=levelPhotos(L); setControls(levelSettings(L)); photos.forEach(p=>p.m=computeMask(p.d,S.tol));
   renderPhotos(); clearTimeout(timer); hintOn=false;
-  game={lvl:i,trail,pen:{hint:0,auto:0,miss:0},hintSteps:[]}; subOf.game=trail;
+  game={lvl:i,trail,pen:{hint:0,auto:0,miss:0},hintSteps:[]}; if(maniaLevel){ game.preview=true; game.levels=maniaLevel; maniaLevel=null; } subOf.game=trail;
   rebuild();
   const mp_=mathPrefs(); mathAsked=-1;
   if(trail==='brain'&&model) game.math={v:2,tier:mathRung(mp_.grade,i,mathAdj(),mathUp()),grade:mp_.grade,locks:mathLocks(i,model.steps.length),solved:[],pts:0,q:{},right:0,miss:0};
@@ -7442,6 +7491,7 @@ function startLevel(i,noAsk){
   saveNow();
 }
 function endGame(){
+  if(game&&game.preview){ const pv=document.getElementById('pvBar'); if(pv) pv.hidden=true; }
   game=null; hintOn=false; updateGameBar();
   if(freeS){ setControls(freeS); freeS=null; }
 }
@@ -7533,6 +7583,7 @@ function endReveal(instant){
   r.el.style.transition='opacity .3s'; r.el.style.opacity='0'; setTimeout(()=>r.el.remove(),320);
 }
 function winLevel(){
+  if(game&&game.preview){ maniaDone(); return; }   // a Bloppitmania preview: no score, no stars, nothing kept
   if(!game) return;
   const LV=levelsOf(gameTrail()), i=game.lvl, L=LV[i], p=game.pen, sc=levelScore(), tr=gameTrail(), W=worldLast&&worldLast.key&&worldLast.key.startsWith('t:')?worldLast:null;
   const noHelp=W?W.noHint:p.hint+p.auto===0, clean=W?W.clean:noHelp&&!run.miss, st=W?W.stars:runRating();
@@ -7560,6 +7611,7 @@ $('#winMap').onclick=()=>{ $('#winDlg').close(); setTab('game'); };
 $('#winIsland').onclick=()=>{ $('#winDlg').close(); finishMainGo(); };   // the recommended way on: see the island grow
 $('#gbMap').onclick=()=>{ if(!game&&mysOn()){ setTab('island'); return; } if(game) setTrail(gameTrail()); setTab('game'); };
 function renderGameMap(){
+  if(game&&game.preview) endGame();   // leaving a Bloppitmania preview for the level map ends it: the map shows the Trail's own levels
   const g=gameStore(), B=bestOf(g,trail), done=Object.keys(B).map(Number), unlocked=done.length?Math.max(...done)+1:0;
   const total=Object.values(B).reduce((a,b)=>a+b,0), T=TRAILS[trail];
   $('#view-game').classList.toggle('brain',trail==='brain'); $('#view-game').classList.toggle('sea',trail==='sea'||trail==='flip');
@@ -8009,11 +8061,14 @@ if(curPlayer()&&curPlayer().pup) pupPush();
 // start a second one by choice. The device remembers only how many builds it has started and finished, and which
 // short link it arrived by, so "first" and "second" can be told apart without the server knowing anyone.
 const EV_KEY='bloppit-ev-v1';
+// A preview saves and counts nothing: a Weekly preview, or a Bloppitmania build opened from the Dev login (as a plain
+// build, a Trail level in Nora's or Pippa's style, or a race against Swoop).
+function previewOn(){ try{ return !!(cpu&&(cpu.preview||cpu.trial&&cpu.trial.preview)||game&&game.preview); }catch(e){ return false; } }   // (while the page is still starting up, neither exists yet)
 function evStore(){ try{ return JSON.parse(localStorage.getItem(EV_KEY))||{}; }catch(e){ return {}; } }
 function evStoreSet(o){ try{ localStorage.setItem(EV_KEY,JSON.stringify(o)); }catch(e){} }
 let evQueue=[], evTimer=null;
 function track(...names){
-  if(typeof cpu!=='undefined'&&cpu&&cpu.trial&&cpu.trial.preview) return;   // nothing from a Weekly preview reaches the stats
+  if(previewOn()) return;   // nothing from a preview reaches the stats
   for(const n of names) if(n&&!evQueue.includes(n)) evQueue.push(n);
   clearTimeout(evTimer); evTimer=setTimeout(evFlush,800);
 }
@@ -8028,7 +8083,7 @@ function evFlush(){
 const evChannel=()=>{ const c=evStore().channel; return c?':'+c:''; };
 // Called when the first brick of a build goes in (one count per build)
 function buildStarted(kind){
-  if(typeof cpu!=='undefined'&&cpu&&cpu.trial&&cpu.trial.preview) return;   // a Weekly preview counts nothing
+  if(previewOn()) return;   // a preview counts nothing
   const o=evStore(); o.started=(o.started||0)+1; evStoreSet(o);
   track('build_started','build_started:'+kind);
   if(o.started===1) track('first_build_started');
@@ -8040,6 +8095,7 @@ function buildStarted(kind){
 function quickKeepsNothing(kind){ if(kind==='trail'&&!!game&&gameTrail()==='flip') return true;   // Pippa's any-time puzzles: her level map keeps its ★, Bloppitopia gets nothing (as the Quick Play card says)
   return !!quickPlay&&!welcomeOn()&&(kind==='quick'||kind==='blitz'||(kind==='trail'&&!!game&&gameTrail()!=='flip')); }
 function buildFinished(kind){
+  if(previewOn()) return;   // a preview keeps nothing: no stars, no island, no counts
   const o=evStore(); o.finished=(o.finished||0)+1; evStoreSet(o);
   try{ worldLast=quickKeepsNothing(kind)?null:worldFinish(welcomeOn()?'welcome':kind); worldStrips(); if(model) crewContribute(model.bricks.length); }catch(e){ console.warn('world',e); }
   track('build_completed','build_completed:'+kind);
@@ -8363,6 +8419,9 @@ function mpModelOptions(id='#mpModel'){
       `<option value="p${i}">${L.name} (${levelCount(L)} bricks)</option>`).join('')+'</optgroup>').join('');
   } else sel_.innerHTML=mine+['Small','Medium','Big'].map(d=>`<optgroup label="${d}">`+TOGETHER_PICKS.map((L,i)=>L.diff!==d?'':
       `<option value="t${i}">${L.name} (${levelCount(L)} bricks)</option>`).join('')+'</optgroup>').join('');
+  if(id==='#crewPassModel'){   // the whole Library, by theme, under the ready-made ones
+    const by=new Map(); SAMPLES.forEach((s,i)=>{ if(!libPickable(s)||TOGETHER_PICKS.some(L=>L.name===s.name)) return; const th=LIB_THEMES.includes(s.theme)?s.theme:'More'; if(!by.has(th)) by.set(th,[]); by.get(th).push([i,s.name]); });
+    sel_.innerHTML+=[...LIB_THEMES.slice(1),'More'].filter(th=>by.has(th)).map(th=>`<optgroup label="Library: ${escapeHTML(th)}">`+by.get(th).sort((a,b)=>a[1].localeCompare(b[1])).map(([i,n])=>`<option value="l${i}">${escapeHTML(n)}</option>`).join('')+'</optgroup>').join(''); }
   if(keep) sel_.value=keep;
 }
 async function renderMpView(){
@@ -8435,7 +8494,7 @@ function mpShowBlitzEnd(){
   if(mp.cpu&&mp.state.solo) return trialEnd();
   const s=mp.state, sc=mpScores(s).sort((a,b)=>(a.left-b.left)||(a.ms-b.ms)), pl=mpPlaces(sc,(q,p)=>q.ms<p.ms), tops=sc.filter((p,k)=>pl[k]===1);
   const w=tops.find(p=>p.i===mp.me)||tops[0]||sc[0], tie=tops.length>1;
-  if(mp.cpu&&cpu&&cpu.f&&!cpu.paced){ cpu.paced=1; const me=cpu.s.players[0]; blitzPaceSave(totalMs(me)/1000,me.n); }   // the child's pace, for the next race's first guess
+  if(mp.cpu&&cpu&&cpu.f&&!cpu.paced&&!cpu.preview){ cpu.paced=1; const me=cpu.s.players[0]; blitzPaceSave(totalMs(me)/1000,me.n); }   // the child's pace, for the next race's first guess
   $('#mpEndTitle').textContent=sc.length>1?(tie?'⚡ It’s a tie!':`⚡ ${w.i===mp.me?'You win':`${w.name} wins`}!`):`⚡ Done in ${fmtTime(w.ms)}!`;
   $('#mpEndNew').textContent=mp.cpu?'Race again':'New game'; mpEndNext=null;
   if(mp.cpu&&cpu&&cpu.ladder!=null){ const at=cpu.ladder, won=w.i===mp.me, nx=ladderStep(), pk='p'+at, lv=at>=LADDER_N?'hard':BLITZ_PICKS[at].lv;   // Blitz Bay's ladder: the clear next race
@@ -8913,6 +8972,41 @@ function previewShow(then){ previewFor=modelVersion; previewClose(); const pics=
   const key=e=>{ if(e.key==='Enter'&&g.isConnected){ e.preventDefault(); e.stopPropagation(); go(); } }; g._key=key;
   g.querySelector('.go-btn').onclick=go; g.addEventListener('click',e=>{ if(e.target===g) go(); });
   document.addEventListener('keydown',key,true); setTimeout(()=>{ try{ g.querySelector('.go-btn').focus({preventScroll:true}); }catch(e){} },60); }
+// "Preview puzzle" beside a puzzle picker (Steff, 24 Dec 2026, for a crew's Pass the Puzzle): the picture and the finished
+// build of the puzzle picked, before anything starts. The model is built to one side (shapeBuild), so a build in
+// progress is left exactly as it is, and drawn in a small scene of its own.
+function puzzleShot(mm){
+  try{ if(!snapR){ snapR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true}); snapR.setPixelRatio(1); }
+    const W=360, H=300; snapR.setSize(W,H,false);
+    const sc=new THREE.Scene(), g=new THREE.Group(), M=new THREE.Matrix4(), groups=new Map(), box=new THREE.Box3();
+    sc.add(new THREE.HemisphereLight(0xffffff,0x8a97a8,.75)); { const d=new THREE.DirectionalLight(0xffffff,.85); d.position.set(-1.2,2.4,1.6); sc.add(d); const f=new THREE.DirectionalLight(0xffffff,.3); f.position.set(1.5,.6,-1); sc.add(f); }   // the build page's own lights
+    for(const b of mm.bricks){
+      if(b.sp||b.h>1){ const ms=new THREE.Mesh(pieceGeo(b),mat(showC(mm,b))); ms.position.set(b.x,b.y*1.2,b.z); const pm=printMesh(b); if(pm) ms.add(pm); g.add(ms); }
+      else { const k=b.sx+'x'+b.sz+'|'+showC(mm,b); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(b); }
+      box.expandByPoint(new THREE.Vector3(b.x,b.y*1.2,b.z)); box.expandByPoint(new THREE.Vector3(b.x+b.sx,(b.y+(b.h||1))*1.2+.2,b.z+b.sz)); }
+    for(const [k,list] of groups){ const [s,c]=k.split('|'), [sx,sz]=s.split('x').map(Number), im=new THREE.InstancedMesh(brickGeo(sx,sz),mat(+c),list.length);
+      list.forEach((b,i)=>{ M.makeTranslation(b.x,b.y*1.2,b.z); im.setMatrixAt(i,M); }); g.add(im); }
+    sc.add(g);
+    const ctr=box.getCenter(new THREE.Vector3()), r=box.getSize(new THREE.Vector3()).length()/2, c=new THREE.PerspectiveCamera(32,W/H,.1,2000);
+    const dist=r/Math.sin(THREE.MathUtils.degToRad(16))*.8; c.position.copy(ctr).addScaledVector(new THREE.Vector3(-.62,.5,1).normalize(),dist); c.near=dist/100; c.far=dist*10; c.updateProjectionMatrix(); c.lookAt(ctr);
+    snapR.render(sc,c); const url=snapR.domElement.toDataURL('image/png');
+    g.traverse(o=>{ if(o.isInstancedMesh) o.dispose(); }); return url; }catch(e){ console.warn('puzzle shot',e); return null; } }
+function puzzlePreview(choice,even){   // even: a race against Swoop is evened up, so the preview counts the same bricks as the race
+  let name='', pic='', mm=null; const crewPg=document.querySelector('.crews-page');
+  try{
+    if(choice==='cur'||choice===''){ if(!model){ if(crewPg&&crewPg.offsetParent) throw new Error('Pick something to build first.'); return; } mm=model; name=niceName(model.name); const rp=revealPicture(); pic=rp&&rp.url||''; }
+    else { const L=pickOf(choice); if(!L) return; name=L.name; pic=levelThumb(L); mm=shapeBuild({make:()=>levelMake(L),name:L.name,S:{...levelSettings(L),even:!!L.even||!!even}}); }
+  }catch(e){ crewMsg(e.message,'err'); return; }
+  const shot=mm?puzzleShot(mm):null; if(!pic&&!shot) return;
+  previewClose(); const n=mm?mm.bricks.length:0, st=mm&&mm.steps?mm.steps.length:0, g=document.createElement('div'); g.className='go-gate ready-gate pv-gate';
+  g.innerHTML=`<div class="go-card pv-card" role="dialog" aria-label="Preview of the puzzle"><b>${escapeHTML(name)}</b><div class="pv-pics">${pic?`<figure><img alt="The picture" src="${pic}"><figcaption>The picture</figcaption></figure>`:''}${pic&&shot?'<span class="pv-arrow" aria-hidden="true">→</span>':''}${shot?`<figure><img alt="The finished build" src="${shot}"><figcaption>The build</figcaption></figure>`:''}</div>${n?`<p>${n} ${PIECE()}${n===1?'':'s'}${st?` · ${st} step${st===1?'':'s'}`:''}</p>`:''}<button class="primary go-btn" type="button">Back <kbd>Enter</kbd></button></div>`;
+  document.body.appendChild(g);
+  const go=()=>{ document.removeEventListener('keydown',key,true); g.remove(); };
+  const key=e=>{ if((e.key==='Enter'||e.key==='Escape')&&g.isConnected){ e.preventDefault(); e.stopPropagation(); go(); } }; g._key=key;
+  g.querySelector('.go-btn').onclick=go; g.addEventListener('click',e=>{ if(e.target===g) go(); });
+  document.addEventListener('keydown',key,true); setTimeout(()=>{ try{ g.querySelector('.go-btn').focus({preventScroll:true}); }catch(e){} },60);
+}
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-pz-preview]'); if(!b) return; const s=document.querySelector(b.dataset.pzPreview); if(s) puzzlePreview(s.value,s.id==='bzModel'&&!!$('#bzCpuCard').offsetParent); });
 function trialResult(){ const p=mp.state.players[0]; return {ms:Math.round(p.ms||0),miss:p.miss||0,hint:p.hint||0}; }
 const totalMs=r=>r.ms+r.miss*MISS_MS+(r.hint||0)*HINT_MS;
 const ordinal=n=>n+(n%100>=11&&n%100<=13?'th':['th','st','nd','rd'][n%10]||'th');
@@ -9181,7 +9275,7 @@ function weeklyPuzzle(week){
   const base={kind:'model',shape:'puffed',thick:1,tol:48,maxColors:6,gray:true,pw:48,pcol:24,...(planned>=0&&smp.ws||{})};
   if(planned>=0&&smp.ws&&smp.ws.size) size=smp.ws.size;
   for(;size>=5;size--){ Object.assign(S,base,{size}); photos=smp.make().map(([view,c])=>{const d=canvasData(c); return {id:++pid,name:smp.name,d,m:null,view,sample:true};}); photos.forEach(p=>p.m=computeMask(p.d,S.tol));
-    const m=buildModel(); n=m&&m.bricks?m.bricks.length:0; if(n&&n<=WEEKLY_MAX) break; }
+    const m=buildModel(); n=m&&m.bricks?m.bricks.length:0; if(n&&(n<=WEEKLY_MAX||smp.mania)) break; }
   photos=keepP; Object.assign(S,keepS);
   if(!smp.thumb) smp.thumb=smp.make()[0][1].toDataURL('image/png');
   const o={week,i,name:smp.name,theme:smp.theme,beat:planned>=0?smp.beat||'':'',thumb:smp.thumb,S:{...base,size},n}; weeklyCache.set(week,o); return o;
@@ -9395,7 +9489,7 @@ const MYS_SAVE_KEY='bloppit-mys-save-v1';
 function mysSaveGet(i){ try{ const o=JSON.parse(localStorage.getItem(pkey(MYS_SAVE_KEY))||'null'); return o&&o.ch===i&&o.snap&&o.snap.placedN>0?o.snap:null; }catch(e){ return null; } }
 function mysSaveSet(o){ if(leavingPlayer) return; try{ if(o) localStorage.setItem(pkey(MYS_SAVE_KEY),JSON.stringify(o)); else localStorage.removeItem(pkey(MYS_SAVE_KEY)); }catch(e){} }
 function saveNow(){
-  clearTimeout(saveTimer); if(!saveOn||restoring||mp) return;
+  clearTimeout(saveTimer); if(!saveOn||restoring||mp||previewOn()) return;
   const mys=typeof mysOn==='function'&&mysOn();
   if(model&&cur>=model.steps.length){ storeClear(); if(mys) mysSaveSet(null); $('#saveNote').textContent=''; return; }
   const o=snapshot(); if(!o) return;
@@ -13252,9 +13346,9 @@ async function passOpenTurn(crewCode,look,id){
   for(const mv of j.moves) applyMoveCore(mv);
   while(cur<model.steps.length&&model.steps[cur].bricks.every(b=>placed.has(b))) cur++;
   reconcilePieces(); run={miss:0,hints:new Set(),auto:0,memory:false,trouble:new Map()};
-  if(look){ pass={role:'look',crew:crewCode,id:Q.id,from:Q.page,to:Q.steps,moves:[],title:Q.title,who:Q.myTurn?'':Q.turnLabel,mineTurn:!!Q.myTurn};
+  if(look){ pass={role:'look',crew:crewCode,id:Q.id,from:Q.page,to:Q.steps,moves:[],title:Q.title,who:Q.myTurn?'':Q.turnLabel,mineTurn:!!Q.myTurn,built:!!Q.done};
     track('pass_look'); setTab('build'); updateBuildUI(); frameBuild(false);
-    setStatus(`${Q.title}: ${Q.page} of ${Q.steps} steps built. ${Q.myTurn?'It’s your turn: open it from your crew to build.':`Next to build: ${Q.turnLabel}.`}`,'ok'); return; }
+    setStatus(Q.done?`${Q.title}: built together by your crew.`:`${Q.title}: ${Q.page} of ${Q.steps} steps built. ${Q.myTurn?'It’s your turn: open it from your crew to build.':`Next to build: ${Q.turnLabel}.`}`,'ok'); return; }
   const to=Math.min(Q.steps,Q.page+Q.chunk);
   pass={role:'turn',crew:crewCode,id:Q.id,from:Q.page,to,moves:[],title:Q.title};
   track('pass_turn'); setTab('build'); updateBuildUI(); frameBuild(false);
@@ -13325,7 +13419,7 @@ function updateCrewBar(){ const el=$('#crewBar'); if(!el) return;
   el.classList.toggle('mine',!!(on&&q&&q.role!=='look')); if(!on) return;
   const b=$('#cbBack'); if(!b.dataset.confirm) b.innerHTML=CB_BACK;
   if(q){ $('#cbTitle').textContent=`Pass the Puzzle: ${q.title}`;
-    $('#cbLine').innerHTML=look?(q.mineTurn?'Just looking. <b>It’s your turn</b>: go back to the crew and tap Build my steps.':q.who?`Just looking. It’s <b>${escapeHTML(q.who)}</b>’s turn to build.`:'Just looking.')
+    $('#cbLine').innerHTML=look?(q.mineTurn?'Just looking. <b>It’s your turn</b>: go back to the crew and tap Build my steps.':q.who?`Just looking. It’s <b>${escapeHTML(q.who)}</b>’s turn to build.`:q.built?'Built together by your crew.':'Just looking.')
       :`<b>Your turn</b> · steps ${q.from+1} to ${q.to}${q.to>=model.steps.length?', the last ones':', then it passes on'}`; }
   else { $('#cbTitle').textContent=`Crew Mega Build: ${M.title}`; $('#cbLine').textContent=`${M.have.size.toLocaleString()} of ${M.n.toLocaleString()} tiles in · build as much as you like, it saves as you go`; }
 }
@@ -13341,9 +13435,9 @@ async function passPagesDone(){
   const last=q.to>=model.steps.length;
   if(!last) trialDialog({icon:'🧩',title:'Your steps are done!',note:'Passing the puzzle to your crew…'});
   try{
-    if(q.role==='start') await crewApi('POST',{action:'pass-start',code:q.crew,title:q.title,nBricks:model.bricks.length,steps:model.steps.length,to:q.to,chunk:q.chunk,moves:q.moves,players:q.players,
+    if(q.role==='start') await crewApi('POST',{action:'pass-start',code:q.crew,title:q.title,nBricks:model.bricks.length,steps:model.steps.length,to:q.to,chunk:q.chunk,moves:q.moves,players:q.players,lost:runLost(),
       model:{name:model.name,S:{...S},photos:photos.map(p=>({name:p.name,view:p.view,png:p.png||(p.png=p.d.canvas.toDataURL('image/png'))}))}});
-    else await crewApi('POST',{action:'pass-turn',code:q.crew,id:q.id,to:q.to,moves:q.moves});
+    else await crewApi('POST',{action:'pass-turn',code:q.crew,id:q.id,to:q.to,moves:q.moves,lost:runLost()});
     crewMineAt=0;
     if(!last) trialDialog({icon:'🧩',title:'Passed on!',note:`You built steps ${q.from+1} to ${q.to}. Your crew can see whose turn it is on the crew page.`,card:false,crew:q.crew});
   }catch(e){ q.sent=false; trialDialog({icon:'😕',title:'Couldn’t pass the puzzle on',note:e.message}); }
@@ -13502,9 +13596,18 @@ function renderCrew(g){
       :`<p class="note">Play live now: start a Crew Quick Game and everyone in the crew sees it here, ready to join.</p><div class="win-btns" style="justify-content:flex-start"><button class="primary sm" type="button" data-crew-live-start="1">Start a Crew Quick Game</button></div>`}</section>`;
   // Pass the Puzzle: a model passed round the builders its starter picked, each building their share of steps in turn.
   // Several can go round at once (Steff, 21 Nov 2026): yours to build first, then the ones you're in, then the rest.
-  const PL=passesOfG(g), openL=PL.filter(q=>!q.done).sort((a,b)=>(b.myTurn-a.myTurn)||(b.inIt-a.inIt)||(b.at-a.at)), doneL=PL.filter(q=>q.done&&q.inIt).slice(-2).reverse();
+  const PL=passesOfG(g), openL=PL.filter(q=>!q.done).sort((a,b)=>(b.myTurn-a.myTurn)||(b.inIt-a.inIt)||(b.at-a.at)), doneL=PL.filter(q=>q.done).sort((a,b)=>b.at-a.at);   // every finished one the crew still has, newest first (Steff, 24 Dec 2026)
   const others=g.members.filter(m=>!m.me), canStart=others.length&&openL.length<5;
   const hist=Q=>`<ol class="pass-hist">${Q.history.map(h=>`<li>${h.me?'You':escapeHTML(h.label)}: steps ${h.from+1} to ${h.to}</li>`).join('')}</ol>`;
+  // A finished one: its name, size, the day it was finished, who built what and how cleanly, and a look at the model.
+  // The score is bricks right the first time (no hint, no second try); a turn built on an older app has none.
+  const cleanOf=h=>h.lost!=null&&h.n?` · ${h.n-h.lost} of ${h.n} bricks right first time`:'';
+  const doneCard=Q=>{ const full=Q.history.length&&Q.history.every(h=>h.lost!=null), n=Q.history.reduce((a,h)=>a+(h.n||0),0), ok=Q.history.reduce((a,h)=>a+((h.n||0)-(h.lost||0)),0);
+    return `<div class="pass-card done"><p class="note"><b>${escapeHTML(Q.title)}</b> · ${Q.nBricks} bricks · ${Q.steps} steps · finished ${new Date(Q.at).toLocaleDateString(undefined,{day:'numeric',month:'short'})}</p>
+      ${full&&n?`<p class="note pass-score"><b>Crew score: ${ok} of ${n}</b> bricks right first time${ok===n?' · a clean build!':''}</p>`:''}
+      <ol class="pass-hist">${Q.history.map(h=>`<li>${h.me?'You':escapeHTML(h.label)}: steps ${h.from+1} to ${h.to}${cleanOf(h)}</li>`).join('')}</ol>
+      <p class="note">${Q.inIt?'It’s on the island of everyone who built it.':'You weren’t in this one.'}</p>
+      <div class="win-btns" style="justify-content:flex-start"><button class="ghost" type="button" data-pass-look="${Q.id}">See the build</button></div></div>`; };
   const passCard=Q=>`<div class="pass-card${Q.myTurn?' mine':''}"><p class="note"><b>${escapeHTML(Q.title)}</b> · ${Q.page} of ${Q.steps} steps built · ${Q.chunk} ${Q.chunk===1?'step':'steps'} a turn</p>
       ${Q.builders?`<p class="note pass-who">Builders: ${Q.builders.filter(x=>!x.left).map(x=>x.me?'you':escapeHTML(x.label)).join(', ')}</p>`:''}
       <div class="bar"><i style="width:${Math.max(2,Math.round(100*Q.page/Q.steps))}%"></i></div>${hist(Q)}
@@ -13512,12 +13615,13 @@ function renderCrew(g){
         :`<p class="note">Waiting for ${escapeHTML(Q.turnLabel)} to build the next steps.${Q.inIt?'':' You’re not in this one, but you can watch.'}</p><div class="win-btns" style="justify-content:flex-start"><button class="ghost" type="button" data-pass-look="${Q.id}">See it so far</button></div>`}</div>`;
   const pass=!mine?'':`<section class="crew-game"><h3>Pass the Puzzle</h3>
       ${openL.map(passCard).join('')}
-      ${doneL.map(Q=>`<div class="pass-card"><p class="note"><b>${escapeHTML(Q.title)}</b>: finished together! It’s on the island of everyone who built it.</p>${hist(Q)}</div>`).join('')}
+      ${doneL.length?`<div class="pass-built"><b>Built together</b>${doneL.map(doneCard).join('')}</div>`:''}
       ${!others.length?'<p class="note">Pass the Puzzle needs at least two in the crew. Share the code to bring a friend in.</p>'
         :!canStart?'<p class="note">Five puzzles are going round already. Finish one to start another.</p>'
         :`<div class="pass-new">${openL.length?'<b>Start another one</b>':''}<p class="note">Pick a puzzle, how many steps each turn lasts and who takes part. You build the first turn, then it passes round them in turn.</p>
         <div class="pass-pick" role="group" aria-label="Who takes part">${others.map(m=>`<label class="pass-chip"><input type="checkbox" data-pass-who value="${escapeHTML(m.label)}" checked><span>${escapeHTML(m.label)}</span></label>`).join('')}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="inp" id="crewPassModel" style="flex:1;min-width:180px" aria-label="Puzzle to pass round"></select>
+          <button class="ghost sm" type="button" data-pz-preview="#crewPassModel">Preview puzzle</button>
           <select class="inp" id="crewPassPer" style="flex:0 1 190px" aria-label="Steps in each turn">${[2,3,4,5,6,8,10].map(n=>`<option value="${n}"${n===4?' selected':''}>${n} steps a turn</option>`).join('')}<option value="0">Share it evenly</option></select>
           <button class="primary sm" type="button" data-pass-start="1">Start Pass the Puzzle</button></div></div>`}</section>`;
   // Crew Mega Build: a big brick picture the crew builds together, brick by brick (Steff, 19 Nov 2026)
@@ -13544,7 +13648,11 @@ function renderCrew(g){
   scrollTo(0,0);
   if(mine){ const i=crewMine.findIndex(x=>x.code===g.code); if(i>=0) crewMine[i]=g; crewSeenSet(g); crewDots(); }   // opened: it's all seen now
 }
-async function crewDo(body,ok){ try{ const j=await crewApi('POST',body); crewMineAt=0; await renderCrews(true); if(j.group) renderCrew(j.group); else crewMode('list'); if(ok) ok(j); }catch(e){ crewMsg(e.message,'err'); } }
+// A post, a sticker, a report or an un-pause on the crew board redraws the crew's page: stay where the child was, at the
+// board, instead of jumping to the top of the page (Steff, 24 Dec 2026).
+const CREW_STAY={post:1,report:1,unmute:1};
+async function crewDo(body,ok){ const y=CREW_STAY[body.action]?scrollY:null;
+  try{ const j=await crewApi('POST',body); crewMineAt=0; await renderCrews(true); if(j.group){ renderCrew(j.group); if(y!=null) scrollTo(0,y); } else crewMode('list'); if(ok) ok(j); }catch(e){ crewMsg(e.message,'err'); } }
 $('#crewNew').onclick=()=>{ crewMode('make'); };
 $('#crewHave').onclick=()=>{ crewMode('join'); requestAnimationFrame(()=>$('#crewCodeIn').focus()); };
 document.querySelectorAll('[data-crew-back]').forEach(b=>b.addEventListener('click',()=>crewMode('list')));
@@ -13992,6 +14100,97 @@ async function weeklyPreview(week){
   await trialStart({kind:'weekly',week,preview:true,label:'Weekly preview',title:o.name,calm:true},mpName()||curPlayer().name||'You');
   const bar=$('#pvBar'); bar.innerHTML=`<b>Preview</b>: the Weekly for ${day}, ${escapeHTML(o.name)}. Nothing is saved or counted.`; bar.hidden=false;
 }
+/* ---------- Bloppitmania 2027: coming soon, and the dev login ---------- */
+// The home page's "Bloppitmania 2027 · Coming soon" opens a card with what it is. Its small "Dev login" is for Steff: the
+// Bloppitmania key (the admin page's) fetches the competition's builds from the server and lists them to try, as previews
+// that save and count nothing. The builds are never in the game's files or the repo, so no one sees one before its week.
+const MANIA_SS='bloppit-mania-dev'; let maniaBuilds=null;
+function maniaKey(){ try{ return sessionStorage.getItem(MANIA_SS)||''; }catch(e){ return ''; } }
+function maniaKeySet(k){ try{ k?sessionStorage.setItem(MANIA_SS,k):sessionStorage.removeItem(MANIA_SS); }catch(e){} }
+async function maniaFetch(k){
+  const r=await fetch(API_BASE+'/api/mania?builds=1',{headers:{'x-admin':k},cache:'no-store'});
+  if(r.status===403) throw new Error('key'); if(!r.ok) throw new Error('net');
+  const j=await r.json(); return Array.isArray(j.builds)?j.builds:[];
+}
+function maniaLoad(list){   // each build becomes a hidden model for this visit only
+  maniaBuilds=list.filter(b=>b&&b.name&&Array.isArray(b.rows));
+  for(const b of maniaBuilds){
+    const e='.'.repeat(b.rows[0].length+2), rows=[e,...b.rows.map(r=>'.'+r+'.'),e];   // one empty stud all round, so the game sees the background
+    const ws={size:b.rows.length,shape:'flat',...(b.ws||{})}; delete ws.mirror;   // the Weekly path builds it plain; Pippa's style comes from the level path (maniaPlay)
+    const smp={name:b.name,theme:'Bloppitmania',hidden:true,mania:true,beat:'',ws,make(){ return studSheet(rows,b.cols,b.bg||'#BFE3F5'); }};
+    if(b.special) smp.special={kind:b.special.kind,cx:(b.special.col+1)*10,cy:(b.special.row+1)*12,r:b.special.r};
+    const i=SAMPLES.findIndex(x=>x.mania&&x.name===b.name); if(i>=0) SAMPLES[i]=smp; else SAMPLES.push(smp);
+    WEEKLY_PLAN['mania:'+b.week]=b.name; weeklyCache.delete('mania:'+b.week);
+  }
+  return maniaBuilds.length;
+}
+function maniaListDraw(){
+  const box=document.getElementById('maniaList'), day=w=>new Date(w+'T12:00:00Z').toLocaleDateString(undefined,{day:'numeric',month:'short',timeZone:'UTC'});
+  document.getElementById('maniaDevForm').hidden=true; box.hidden=false;
+  document.getElementById('maniaDevNote').textContent=maniaBuilds.length?'Dev view: tap a build to try it. Nothing is saved or counted.':'Logged in, but no builds are on the server yet. Upload them on the Bloppitmania admin page.';
+  box.innerHTML=maniaBuilds.map((b,i)=>`<button class="mb" type="button" data-i="${i}"><span class="wk">${escapeHTML(day(b.week))}</span><b>${escapeHTML(b.name)}</b><small>${escapeHTML([b.stage==='final'?'Final':'Regionals',b.who,b.style].filter(Boolean).join(' · '))}</small></button>`).join('')
+    +'<div class="mb-foot"><button class="linkish" id="maniaOut" type="button">Log out</button><button class="primary sm" id="maniaClose" type="button">Done</button></div>';
+  box.querySelectorAll('.mb').forEach(x=>x.onclick=()=>maniaPlay(+x.dataset.i).catch(e=>console.warn(e)));
+  document.getElementById('maniaOut').onclick=()=>{ maniaKeySet(''); maniaBuilds=null; maniaShow('info'); };
+  document.getElementById('maniaClose').onclick=()=>document.getElementById('maniaDlg').close();
+}
+function maniaShow(which){
+  document.getElementById('maniaInfo').hidden=which!=='info'; document.getElementById('maniaDev').hidden=which==='info';
+  if(which==='dev'){ if(maniaBuilds) maniaListDraw(); else { document.getElementById('maniaDevForm').hidden=false; document.getElementById('maniaList').hidden=true;
+    document.getElementById('maniaDevNote').textContent='For the people making Bloppitmania. Type the Bloppitmania key.'; document.getElementById('maniaFb').textContent=''; document.getElementById('maniaKeyIn').value=''; } }
+}
+async function maniaLogin(k){
+  const fb=document.getElementById('maniaFb'), go=document.getElementById('maniaLogin');
+  if(!k){ fb.textContent='Type the key first.'; return false; }
+  go.disabled=true; fb.textContent='Checking…';
+  try{ maniaLoad(await maniaFetch(k)); maniaKeySet(k); fb.textContent=''; maniaListDraw(); return true; }
+  catch(e){ fb.textContent=e.message==='key'?'That key isn’t right.':'Couldn’t reach Bloppit. Check the connection and try again.'; if(e.message==='key') maniaKeySet(''); return false; }
+  finally{ go.disabled=false; }
+}
+function maniaOpen(){
+  const d=document.getElementById('maniaDlg'); maniaShow('info'); d.showModal();
+  document.getElementById('maniaOk').onclick=()=>d.close();
+  document.getElementById('maniaMore').onclick=()=>{ if(APP) leaveApp('https://bloppit.com/mania/'); else window.open('/mania/','_blank'); };
+  document.getElementById('maniaBack').onclick=()=>maniaShow('info');
+  document.getElementById('maniaLogin').onclick=()=>maniaLogin(document.getElementById('maniaKeyIn').value.trim());
+  document.getElementById('maniaKeyIn').onkeydown=e=>{ if(e.key==='Enter') document.getElementById('maniaLogin').click(); };
+  document.getElementById('maniaDevGo').onclick=async()=>{
+    if(!await gate.ask('This part is for the people making Bloppitmania.',true)) return;
+    maniaShow('dev'); if(!maniaBuilds&&maniaKey()) maniaLogin(maniaKey()); else if(!maniaBuilds) document.getElementById('maniaKeyIn').focus(); };
+}
+function maniaBar(b,how){ const bar=$('#pvBar'); bar.innerHTML=`<b>Bloppitmania preview</b>: ${escapeHTML(b.name)}${how?', '+how:''}. Nothing is saved or counted.`; bar.hidden=false; }
+function maniaDone(){   // a preview in Nora's or Pippa's style is finished: say so, and offer the list again
+  const b=maniaNow; endGame(); setStatus('Finished! That was a Bloppitmania preview, so nothing was saved.','ok');
+  setTimeout(()=>{ if(maniaBuilds&&!document.querySelector('dialog[open]')){ maniaOpen(); maniaShow('dev'); } },1800);
+}
+let maniaNow=null;
+// A build is tried in its week's own style: Nora's with maths on the booklet pages, Pippa's as a mirror build, Swoop's as a
+// turn-by-turn race at the "Steady" speed (about a 75% chance of winning); the others, and the final, as plain builds.
+async function maniaPlay(i,plain){
+  const b=maniaBuilds&&maniaBuilds[i]; if(!b) return; maniaNow=b;
+  const wk='mania:'+b.week, style=plain?'':/mirror/i.test(b.style)?'mirror':/math/i.test(b.style)?'maths':/race|blitz/i.test(b.style)?'race':'';
+  document.getElementById('maniaDlg').close();
+  if(mp) mpLeave(); if(game) endGame();
+  if(style==='mirror'||style==='maths'){
+    trail=style==='mirror'?'sea':'brain';
+    maniaLevel=[{name:b.name,sample:b.name,size:b.rows.length,shape:'flat',thick:1,colors:(b.ws&&b.ws.maxColors)||6,pts:100,mirror:style==='mirror'}];
+    startLevel(0,true); maniaBar(b,style==='mirror'?'as a mirror build with Pippa':'with Nora’s maths'); return;
+  }
+  const o=weeklyPuzzle(wk); weeklyLoad(o);
+  if(style==='race'){
+    if(model.bricks.length%2){ S.even=true; clearTimeout(timer); rebuild(); }
+    const me=curPlayer(), name=mpName()||me.name||'You', lvl='medium', pl=(nm,color)=>({name:nm,color,pen:{},stale:false,ms:0,miss:0,hint:0,n:0});
+    cpu={timer:null,left:0,boss:false,preview:true,s:{code:'VS',ver:1,started:true,finished:false,perTurn:3,mode:'blitz',cpuLevel:lvl,nBricks:model.bricks.length,title:o.name,level:null,host:0,
+      turn:0,turnPlaced:0,turnStart:Date.now()+COUNTDOWN_MS,moves:[],me:0,waiting:[],quota:Math.floor(model.bricks.length/2),
+      players:[pl(name,(me&&me.color&&me.color!=='#8A5A3B')?me.color:'#D2352B'),pl(CPU_LEVELS[lvl].name,'#9AA3AD')]}};
+    cpu.f=BLITZ_FAIR[lvl]; cpu.r=Math.exp(BLITZ_FORM*gauss()); cpu.prior=blitzPace(); cpu.ladder=null;
+    await mpEnter({cpu:true,code:'VS',playerId:'me',me:0,state:cpuPub()},true,name); setTab('build'); cpuReady(); maniaBar(b,'as a race against Swoop'); return;
+  }
+  await trialStart({kind:'weekly',week:wk,preview:true,label:'Bloppitmania preview',title:o.name,calm:true},mpName()||curPlayer().name||'You');
+  maniaBar(b,'');
+}
+document.getElementById('hmMania').addEventListener('click',maniaOpen);
+window.bloppitMania={load:maniaLoad,play:maniaPlay,open:maniaOpen,list:()=>maniaShow('dev')};   // for tests
 function homeRoute(){
   weeklySync();
   const pw=weeklyPreviewWeek(); if(pw){ setTab('home'); setTimeout(()=>weeklyPreview(pw).catch(e=>console.warn(e)),300); return; }
@@ -14004,9 +14203,13 @@ function homeRoute(){
   else if(!h&&new URLSearchParams(location.search).get('welcome')==='1'&&welcomeStart()) {}
   else { const [t,sub]=hashPage(h); if(t==='build'||t==='booklet'||t==='create') setTab('home'); else setTab(t,sub); }
 }
-{ // Launch screen: show it for a moment, then fade to the menu (tap to skip)
+{ // Launch screen: show it for about 3.2 s (1.9 s until 27 Dec 2026), long enough for the three bricks to snap on, then fade to the menu (tap to skip)
   const sp=document.getElementById('splash');
-  if(sp&&window.BLOPPIT_SPLASH) setTimeout(()=>{ sp.classList.add('out'); setTimeout(()=>sp.remove(),320); },Math.max(0,(reduceMotion?500:1900)-(Date.now()-window.BLOPPIT_SPLASH)));
+  // a small click as each of the three bricks lands (their drop ends about 0.2 s after it starts: 1.2, 1.65, 2.1 s)
+  window.bloppitSplashClicks=[];   // test hook: which bricks clicked
+  if(sp&&window.BLOPPIT_SPLASH&&!reduceMotion) [1200,1650,2100].forEach((at,i)=>{ const d=at-(Date.now()-window.BLOPPIT_SPLASH); if(d<0){ window.bloppitSplashClicks.push([i,null]); return; }   // the game loaded after that brick had landed: no late click
+    setTimeout(()=>{ if(!sp.isConnected||sp.classList.contains('out')){ window.bloppitSplashClicks.push([i,null]); return; } let ok=false; try{ ok=sfx.click(); }catch(e){} window.bloppitSplashClicks.push([i,ok]); },d); });
+  if(sp&&window.BLOPPIT_SPLASH) setTimeout(()=>{ sp.classList.add('out'); setTimeout(()=>sp.remove(),320); },Math.max(0,(reduceMotion?500:3200)-(Date.now()-window.BLOPPIT_SPLASH)));
 }
 navStart();  // from here on, each page change on the website is a step for the browser's Back button
 })();

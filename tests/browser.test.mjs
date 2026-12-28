@@ -59,9 +59,15 @@ async function clipWalk(viewport, touch) {
   const close = () => t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
   await step('home', () => window.bloppitHome());
   for (const tb of ['quick', 'island', 'game', 'brain', 'sea', 'blitz', 'cove', 'mp']) { await step('tab ' + tb, (tb) => document.getElementById('tab-' + tb).click(), tb === 'island' ? 3500 : 1500, tb); await close(); }   // the island's labels settle once the 3D view has its size   // a tab can open its own card; a child closes it before the next tap
+  await step('Bloppitmania coming soon', () => { window.bloppitHome(); document.getElementById('hmMania').click(); }); await close();
+  await step('Bloppitmania dev list', () => { window.bloppitMania.load([{ week: '2027-03-01', name: 'A long Bloppitmania build name to wrap', who: 'Everyone', style: 'Build it clean', stage: 'final', bg: '#BFE3F5', ws: {}, rows: ['.R.', 'RRR', 'YYY'], cols: { R: '#C91A09', Y: '#F2CD37' } }]); window.bloppitMania.open(); window.bloppitMania.list(); }); await close();
   await step('Play with Friends', () => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="mp"]').click(); });
   await step('Race a Friend', () => document.querySelector('[data-go-race]').click());
+  await step('Race a Friend: preview puzzle', () => { const m = document.getElementById('bzModel'); m.value = m.querySelector('optgroup option').value; document.querySelector('[data-pz-preview="#bzModel"]').click(); }, 1500);
+  await t.page.evaluate(() => { const x = document.querySelector('.pv-gate .go-btn'); if (x) x.click(); });
   await step('Team Build', () => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="mp"]').click(); document.querySelector('.hm-tile[data-sub="start"]').click(); });
+  await step('Team Build: preview puzzle', () => { const m = document.getElementById('mpModel'); m.value = m.querySelector('optgroup option').value; document.querySelector('[data-pz-preview="#mpModel"]').click(); }, 1500);
+  await t.page.evaluate(() => { const x = document.querySelector('.pv-gate .go-btn'); if (x) x.click(); });
   await step('Team Build lobby', () => document.getElementById('mpCreate').click(), 2500);
   await step('left the room', () => document.getElementById('mpLeave').click(), 1200);
   await step('Join a Game', () => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="mp"]').click(); document.querySelector('.hm-tile[data-sub="join"]').click(); });
@@ -72,6 +78,8 @@ async function clipWalk(viewport, touch) {
     [0, 1, 2].forEach((i) => { const sel = document.getElementById('crewW' + i); cx.font = getComputedStyle(sel).font; let best = 0, w = -1;
       [...sel.options].forEach((o, k) => { const m = cx.measureText(o.text).width; if (m > w) { w = m; best = k; } }); sel.selectedIndex = best; }); }, 300);
   await step('crew page', async () => { document.getElementById('crewMake').click(); for (let i = 0; i < 40 && !/[A-Z0-9]{6}/.test(document.querySelector('#crewOpen .cc')?.textContent || ''); i++) await new Promise((r) => setTimeout(r, 200)); }, 1200);
+  await step('crew: preview puzzle', () => { const x = document.querySelector('[data-pz-preview]'); if (x) x.click(); }, 1200);   // only shows once the crew has a second builder
+  await t.page.evaluate(() => { const x = document.querySelector('.pv-gate .go-btn'); if (x) x.click(); });
   await step('Weekly page', () => { window.bloppitHome(); document.querySelector('[data-go="daily"]').click(); }, 1500);
   await step('Weekly build', () => document.getElementById('dyGo').click(), 3500);
   await step('Weekly halfway, back on its page', async () => { for (let i = 0; i < 4; i++) { window.bloppitPlaceRight(); await new Promise((r) => setTimeout(r, 150)); } document.getElementById('tab-game').click(); }, 1500);
@@ -1197,7 +1205,12 @@ test('a crew: make, ask to join, let in, a build elsewhere leaves the Mega Build
   await hub(b); await b.page.evaluate((c) => document.querySelector(`[data-crew="${c}"]`).click(), code); await b.page.waitForTimeout(800);
   // a build elsewhere doesn't go into the Mega Build any more: it's built brick by brick (19 Nov 2026)
   assert.match(await b.text('#crewOpen'), /Space Station: not started yet · \d+ tiles/); assert.doesNotMatch(await b.text('#crewOpen'), /2,000 bricks/);
-  await b.page.evaluate(() => document.querySelector('[data-crew-say="0"]').click()); await b.page.waitForTimeout(1200);
+  await b.page.setViewportSize({ width: 390, height: 600 });   // a phone: the board is well down the crew's page
+  await b.page.evaluate(() => document.querySelector('[data-crew-say="0"]').scrollIntoView({ block: 'center' }));
+  const yBefore = await b.page.evaluate(() => scrollY); assert.ok(yBefore > 100, 'the board is below the top of the page');
+  await b.page.evaluate(() => document.querySelector('[data-crew-say="0"]').click());
+  await b.page.waitForFunction(() => !!document.querySelector('#crewFeed .crew-post.me'), null, { timeout: 15000 });
+  assert.ok(Math.abs(await b.page.evaluate(() => scrollY) - yBefore) < 120, 'after a post the page stays at the crew board (Steff, 24 Dec 2026)');
   assert.match(await b.text('#crewFeed'), /Nice clean build!/);
   // Crew news: A sees a dot on the menu's Your Crews tile and a New chip, then what happened since; opening the crew clears it
   await hub(a);
@@ -1995,6 +2008,23 @@ test('launch screen: Play Bloppit on the website brings it in (once a visit: not
   await ctx.close();
 });
 
+test('launch screen: it stays about 3 s, the three bricks land one by one with a click each, and none with the sound off', async () => {
+  for (const off of [false, true]) {
+    const t = await open('?welcome=0&winter=0', off ? { init: { fn: () => localStorage.setItem('bloppit-sound', 'off') } } : {});
+    const page = t.page;
+    await page.waitForFunction(() => window.bloppitSplashClicks && window.bloppitSplashClicks.length === 3, null, { timeout: 20000 });
+    assert.deepEqual(await page.evaluate(() => window.bloppitSplashClicks.map(x => x[0])), [0, 1, 2]);
+    if (off) assert.equal(await page.evaluate(() => window.bloppitSplashClicks.some(x => x[1] === true)), false, 'no click with the sound off');   // null = the game loaded after that brick had landed
+    await page.waitForFunction(() => !document.getElementById('splash'), null, { timeout: 10000 });
+    assert.deepEqual(t.errors, []); await t.ctx.close();
+  }
+});
+test('launch screen: the three bricks are timed one after the other', { skip: skip() }, async () => {
+  const ctx = await browser.newContext(); const page = await ctx.newPage();
+  await page.goto(BASE + '?lite3d=1&films=0&winter=0', { waitUntil: 'domcontentloaded' });
+  assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#splash .sp-tag span')].map(e => parseFloat(getComputedStyle(e).animationDelay))), [1, 1.45, 1.9]);
+  await ctx.close();
+});
 test('launch screen: "Bloppit" is said as Bloppit winks, and not when the sound is off', { skip: skip() }, async () => {
   for (const off of [false, true]) {
     const ctx = await browser.newContext(); const page = await ctx.newPage();
@@ -2528,6 +2558,24 @@ test('a crew: Pass the Puzzle goes round (first pages, then the next builder fin
   assert.equal(await a.page.evaluate(() => document.getElementById('crewPassPer').value), '4');
   // who takes part: every other builder, ticked (21 Nov 2026); with nobody ticked it says so
   assert.equal(await a.page.evaluate(() => document.querySelectorAll('#crewOpen [data-pass-who]:checked').length), 1);
+  // the whole Library is offered (Steff, 24 Dec 2026), without special-piece models, and a Library model previews
+  const libN = await a.page.evaluate(() => document.querySelectorAll('#crewPassModel optgroup[label^="Library"] option').length); assert.ok(libN >= 50, 'the Library is in the picker (' + libN + ')');
+  assert.equal(await a.page.evaluate(() => [...document.querySelectorAll('#crewPassModel option')].some(o => /Moon rocket|Ringed planet/.test(o.textContent))), false, 'no special-piece models');
+  { const was = await a.page.evaluate(() => { const m = document.getElementById('crewPassModel'), v = m.value; m.value = [...m.options].find(o => o.textContent === 'Sailboat' || /^l\d+$/.test(o.value)).value; document.querySelector('[data-pz-preview="#crewPassModel"]').click(); return v; });
+    await a.page.waitForFunction(() => document.querySelectorAll('.pv-gate .pv-pics img').length === 2, null, { timeout: 15000 });
+    if (process.env.PZSHOT) { await a.page.setViewportSize({ width: 390, height: 844 }); await a.page.waitForTimeout(300); await a.page.evaluate(() => document.querySelector('.pv-gate .go-btn').click()); await a.page.evaluate(() => document.getElementById('crewPassModel').scrollIntoView({ block: 'center' })); await a.page.screenshot({ path: process.env.PZSHOT.replace('.png', '-list.png') }); }
+    else await a.page.evaluate(() => document.querySelector('.pv-gate .go-btn').click());
+    await a.page.evaluate((v) => { document.getElementById('crewPassModel').value = v; }, was); }
+  // Preview puzzle (Steff, 24 Dec 2026): the picture and the finished build of the puzzle picked, and nothing else changes
+  const pvBefore = await a.page.evaluate(() => [document.getElementById('crewPassModel').value, document.querySelectorAll('#crewOpen [data-pass-who]:checked').length]);
+  await a.page.evaluate(() => document.querySelector('[data-pz-preview="#crewPassModel"]').click());
+  await a.page.waitForFunction(() => document.querySelectorAll('.pv-gate .pv-pics img').length === 2, null, { timeout: 15000 });
+  assert.match(await a.text('.pv-gate .pv-card'), /\d+ bricks · \d+ steps/);
+  assert.equal(await a.page.evaluate(() => [...document.querySelectorAll('.pv-gate .pv-pics img')].every(i => i.src.startsWith('data:image/png') && i.src.length > 2000)), true, 'both pictures are drawn');
+  if (process.env.PZSHOT) { await a.page.setViewportSize({ width: 390, height: 844 }); await a.page.waitForTimeout(400); await a.page.screenshot({ path: process.env.PZSHOT }); }
+  await a.page.evaluate(() => document.querySelector('.pv-gate .go-btn').click());
+  assert.equal(await a.page.evaluate(() => document.querySelectorAll('.pv-gate').length), 0);
+  assert.deepEqual(await a.page.evaluate(() => [document.getElementById('crewPassModel').value, document.querySelectorAll('#crewOpen [data-pass-who]:checked').length]), pvBefore);
   await a.page.evaluate(() => { document.querySelector('[data-pass-who]').checked = false; document.querySelector('[data-pass-start]').click(); }); await a.page.waitForTimeout(400);
   assert.equal(await a.view(), 'view-mp'); assert.match(await a.text('#crewMsg'), /Pick at least one friend/);
   await a.page.evaluate(() => { document.querySelector('[data-pass-who]').checked = true; });
@@ -2566,13 +2614,26 @@ test('a crew: Pass the Puzzle goes round (first pages, then the next builder fin
   await b.page.waitForTimeout(2500);
   // A: finished together, and the model lands on A's island too
   await crews(a); await a.page.evaluate((c) => document.querySelector(`[data-crew="${c}"]`).click(), code); await a.page.waitForTimeout(800);
-  assert.match(await a.text('#crewOpen'), /finished together/);
+  { const built = await a.text('#crewOpen .pass-built');   // the built ones are listed with their details (Steff, 24 Dec 2026)
+    assert.match(built, /Built together/); assert.match(built, /\d+ bricks · \d+ steps · finished \S/); assert.match(built, /Crew score: \d+ of \d+ bricks right first time/);
+    assert.match(built, /You: steps 1 to \d+ · \d+ of \d+ bricks right first time/); assert.match(built, /It’s on the island of everyone who built it/);
+    if (process.env.PZSHOT) { await a.page.setViewportSize({ width: 390, height: 844 }); await a.page.evaluate(() => document.querySelector('#crewOpen .pass-built').scrollIntoView({ block: 'center' })); await a.page.waitForTimeout(300); await a.page.screenshot({ path: process.env.PZSHOT.replace('.png', '-built.png') }); await a.page.setViewportSize({ width: 1280, height: 800 }); }
+    await a.page.evaluate(() => document.querySelector('#crewOpen .pass-built [data-pass-look]').click());
+    await a.page.waitForFunction(() => /built together by your crew/i.test(document.getElementById('status').textContent), null, { timeout: 30000 });
+    assert.match(await a.text('#crewBar'), /Built together by your crew/);
+    await crews(a); await a.page.evaluate((c) => document.querySelector(`[data-crew="${c}"]`).click(), code); await a.page.waitForTimeout(800); }
   const wa = JSON.parse(await a.page.evaluate(() => localStorage.getItem('bloppit-world-v1'))); assert.ok(wa.log.some((k) => /^p:/.test(k)), wa.log.join(','));
   // A Crew Quick Game: A makes a Team Build room from the crew; B sees "started a game"
   await a.page.evaluate(() => document.querySelector('[data-crew-live-start]').click()); await a.page.waitForTimeout(800);
   await a.page.evaluate(() => { document.getElementById('mpCreate').click(); }); await a.page.waitForTimeout(2500);
   await crews(b); await b.page.evaluate((c) => document.querySelector(`[data-crew="${c}"]`).click(), code); await b.page.waitForTimeout(800);
   assert.match(await b.text('#crewOpen'), /started a game/);
+  // B starts a Pass the Puzzle with a model from the Library: it builds, and its first turn can be placed
+  const libName = await b.page.evaluate(() => { const m = document.getElementById('crewPassModel'), o = m.querySelector('optgroup[label^="Library"] option'); m.value = o.value; document.querySelector('[data-pass-start]').click(); return o.textContent; });
+  await b.page.waitForFunction(() => { const c = document.getElementById('crewBar'); return !!c && !c.hidden && /Your turn/.test(c.textContent); }, null, { timeout: 30000 });
+  assert.match(await b.text('#crewBar'), new RegExp(libName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+  await b.page.evaluate(() => window.bloppitPlaceRight()); await b.page.waitForTimeout(600);
+  assert.ok((await b.page.evaluate(() => window.bloppitPlacedBoxes().length)) >= 1, 'a Library model builds in Pass the Puzzle');
   assert.deepEqual(a.errors, []); assert.deepEqual(b.errors, []); await a.ctx.close(); await b.ctx.close();
 });
 
@@ -2951,4 +3012,88 @@ test('What you’re building: a Trail level opens with the picture and the finis
   await t.page.evaluate(() => { window.bloppitPlaceRight(); }); await t.page.waitForTimeout(300);
   assert.equal(await t.page.evaluate(() => !!document.querySelector('.pv-gate')), false);
   assert.deepEqual(t.errors, []); await t.ctx.close();
+});
+
+test('Preview puzzle beside the Team Build and Race a Friend pickers: the picture and the finished build, and the pick stays (Steff, 24 Dec 2026)', async () => {
+  const t = await open('?nosplash=1&welcome=0', { init: { fn: () => localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })) } });
+  for (const [id, go] of [['bzModel', () => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="mp"]').click(); document.querySelector('[data-go-race]').click(); }],
+    ['mpModel', () => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="mp"]').click(); document.querySelector('.hm-tile[data-sub="start"]').click(); }]]) {
+    await t.page.evaluate(go); await t.page.waitForTimeout(1200);
+    const pick = await t.page.evaluate((id) => { const m = document.getElementById(id); m.value = m.querySelector('optgroup option').value; m.dispatchEvent(new Event('change')); return m.value; }, id);
+    assert.equal(await t.page.evaluate((id) => !!document.querySelector(`[data-pz-preview="#${id}"]`).offsetParent, id), true, id + ': the button shows');
+    await t.page.evaluate((id) => document.querySelector(`[data-pz-preview="#${id}"]`).click(), id);
+    await t.page.waitForFunction(() => document.querySelectorAll('.pv-gate .pv-pics img').length === 2, null, { timeout: 15000 });
+    assert.match(await t.text('.pv-gate .pv-card'), /\d+ bricks · \d+ steps/);
+    await t.page.evaluate(() => document.querySelector('.pv-gate .go-btn').click());
+    assert.equal(await t.page.evaluate((id) => document.getElementById(id).value, id), pick, id + ': the pick stays');
+    assert.equal(await t.page.evaluate(() => document.querySelectorAll('.pv-gate').length), 0);
+  }
+  assert.deepEqual(t.errors, []);
+});
+
+test('Bloppitmania: the home tile opens the coming-soon card, and the dev login lists the builds from the server and plays one as a preview', async () => {
+  const builds = [{ week: '2027-03-01', name: 'Mania test build', who: 'Bloppit', style: 'Plain build', bg: '#BFE3F5', ws: { maxColors: 6 }, rows: ['..RR..', '.RRRR.', 'YYYYYY', 'YYUUYY', 'YYYYYY'], cols: { R: '#C91A09', Y: '#F2CD37', U: '#0055BF' } }];
+  const up = await fetch(`http://localhost:${PORT}/api/mania`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin': 'k' }, body: JSON.stringify({ action: 'builds-put', builds }) });
+  assert.equal(up.status, 200);
+  const t = await open('?nosplash=1&welcome=0', { init: { fn: () => localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })) } });
+  await t.page.evaluate(() => document.getElementById('hmMania').click());
+  await t.page.waitForFunction(() => document.getElementById('maniaDlg').open);
+  assert.match(await t.text('#maniaDlg'), /Coming soon[\s\S]*Bloppitmania 2027[\s\S]*free online brick-building competition/i);
+  assert.ok(!/Mania test build/.test(await t.page.content()), 'no build is on the page before the login');
+  await t.page.evaluate(() => document.getElementById('maniaDevGo').click());
+  await t.page.waitForFunction(() => document.getElementById('gateDlg').open);   // the grown-ups gate, on the website too
+  const n = await t.page.evaluate(() => { const N = { zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+    let k = 0; for (const w of document.getElementById('gateNum').textContent.replace(/-/g, ' ').split(/\s+/)) { if (w === 'hundred') k *= 100; else if (w !== 'and') k += N[w]; } return k; });
+  await t.page.fill('#gateIn', String(n)); await t.page.evaluate(() => document.getElementById('gateGo').click());
+  await t.page.waitForFunction(() => !document.getElementById('maniaDev').hidden);
+  await t.page.fill('#maniaKeyIn', 'wrong'); await t.page.evaluate(() => document.getElementById('maniaLogin').click());
+  await t.page.waitForFunction(() => /isn’t right/.test(document.getElementById('maniaFb').textContent));
+  await t.page.fill('#maniaKeyIn', 'k'); await t.page.evaluate(() => document.getElementById('maniaLogin').click());
+  await t.page.waitForSelector('#maniaList .mb');
+  assert.match(await t.text('#maniaList'), /Mania test build/);
+  await t.page.evaluate(() => document.querySelector('#maniaList .mb').click());
+  await t.page.waitForFunction(() => /of \d+ placed/i.test(document.body.innerText), null, { timeout: 30000 });
+  assert.match(await t.text('#pvBar'), /Bloppitmania preview.*Mania test build.*Nothing is saved/);
+  assert.equal(await t.page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('bloppit-world-v1')).builds).length), 0);
+});
+
+test('Bloppitmania: a preview plays in its week\'s style (Nora\'s maths, Pippa\'s mirror, a race against Swoop) and keeps nothing', { timeout: 240000 }, async () => {
+  const t = await open('?nosplash=1&welcome=0', { init: { fn: () => localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })) } });
+  await t.page.waitForFunction(() => !!window.bloppitMania);
+  const rows = ['RRRRRR', 'RBBBBR', 'RBYYBR', 'RBYYBR', 'RBBBBR', 'RRRRRR'], cols = { R: '#D62F2A', B: '#0369BD', Y: '#F4BC22' };
+  const mk = (week, name, style) => ({ week, name, style, stage: 'regional', bg: '#9BD3F0', ws: { maxColors: 4, ...(style === 'Mirror' ? { mirror: true } : style === 'Blitz race' ? { even: true } : {}) }, rows, cols });
+  await t.page.evaluate(b => window.bloppitMania.load(b), [mk('2027-03-15', 'Mania maths test', 'Maths'), mk('2027-03-22', 'Mania mirror test', 'Mirror'), mk('2027-03-29', 'Mania race test', 'Blitz race')]);
+  const keys = () => t.page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k).length])));
+  const before = await keys();
+  // Nora's week: maths opens the pages, the build finishes, no level is won
+  await t.page.evaluate(() => window.bloppitMania.play(0));
+  await t.page.waitForFunction(() => !!window.bloppitMath.state(), null, { timeout: 30000 });
+  assert.match(await t.text('#pvBar'), /Bloppitmania preview.*with Nora’s maths.*Nothing is saved/);
+  assert.ok((await t.page.evaluate(() => window.bloppitMath.state().locks.length)) > 0);
+  for (let i = 0; i < 200 && await t.page.evaluate(() => !!window.bloppitMath.state()); i++) {
+    await t.page.evaluate(() => { const M = window.bloppitMath.state(); for (const k of M.locks) if (!M.solved.includes(k)) { window.bloppitMath.open(k); window.bloppitMath.answer(window.bloppitMath.state().q[k].a); } const d = document.getElementById('mathDlg'); if (d.open) d.close(); window.bloppitPlaceRight(); });
+    await t.page.waitForTimeout(150);
+  }
+  await t.page.waitForFunction(() => /Bloppitmania preview, so nothing was saved/.test(document.getElementById('status').textContent), null, { timeout: 30000 });
+  await t.page.waitForFunction(() => document.getElementById('maniaDlg').open, null, { timeout: 10000 });
+  // Pippa's week: she builds her half, you mirror it
+  await t.page.evaluate(() => window.bloppitMania.play(1));
+  await t.page.waitForFunction(() => { const M = window.bloppitMirror(); return !!M && /P/.test(String(M.steps)); }, null, { timeout: 30000 });
+  assert.match(await t.text('#pvBar'), /as a mirror build with Pippa/);
+  for (let i = 0; i < 600; i++) { const M = await t.page.evaluate(() => { const M = window.bloppitMirror(); return M ? { cur: M.cur, n: M.steps.length, s: String(M.steps)[M.cur] } : null; });
+    if (!M || M.cur >= M.n) break; if (M.s === 'K') await t.page.evaluate(() => window.bloppitPlaceRight()); await t.page.waitForTimeout(150); }
+  await t.page.waitForFunction(() => /Bloppitmania preview, so nothing was saved/.test(document.getElementById('status').textContent), null, { timeout: 30000 });
+  await t.page.waitForFunction(() => document.getElementById('maniaDlg').open, null, { timeout: 10000 });
+  // Swoop's week: a race against Swoop, by turns
+  await t.page.evaluate(() => window.bloppitMania.play(2));
+  await t.page.waitForFunction(() => /as a race against Swoop/.test(document.getElementById('pvBar').textContent), null, { timeout: 30000 });
+  for (let i = 0; i < 700 && !await t.page.evaluate(() => document.getElementById('mpEndDlg').open); i++) {
+    await t.page.evaluate(() => { const b = document.querySelector('#buildStage .go-gate .go-btn') || document.querySelector('#buildStage .turn-gate .go-btn'); if (b) return b.click();
+      const tb = document.getElementById('turnBanner'); if (tb && !tb.hidden && /Your turn/.test(tb.textContent)) window.bloppitPlaceRight(); });
+    await t.page.waitForTimeout(220);
+  }
+  assert.match(await t.text('#mpEndDlg'), /Swoop/);
+  await t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+  await t.page.waitForTimeout(2500);
+  assert.equal(await keys(), before, 'a preview leaves nothing behind on the device');
 });

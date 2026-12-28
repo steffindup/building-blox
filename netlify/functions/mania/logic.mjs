@@ -140,6 +140,13 @@ export async function handle(method, query, body, store, opts = {}) {
   const now = opts.now ?? Date.now();
   const ph = phase(now);
   if (method === 'GET') {
+    if (query.builds) {
+      // The competition's builds live only here, never in the public repo or the game's files, so no one can see a
+      // build before its week. For now only Steff reads them (the game's "Dev login"); weekly release comes later.
+      if (!opts.adminKey || opts.key !== opts.adminKey) return { status: 403, body: { error: 'Not allowed.' } };
+      const b = await store.get('mania/builds');
+      return { status: 200, body: { builds: b ? b.data.builds : [], savedAt: b ? b.data.savedAt : null } };
+    }
     if (query.list) {
       if (!opts.adminKey || opts.key !== opts.adminKey) return { status: 403, body: { error: 'Not allowed.' } };
       const t = await store.get('mania/teams'), i = await store.get('mania/interest');
@@ -211,7 +218,34 @@ async function edit(store, key, fn, empty) {
 }
 
 export const ADMIN_EMAIL = 'hello@bloppit.com';   // where Steff hears about schools waiting for their district
-const ADMIN_ACTIONS = new Set(['district-ok', 'cancel', 'prizes-done', 'cleanup']);
+const ADMIN_ACTIONS = new Set(['district-ok', 'cancel', 'prizes-done', 'cleanup', 'builds-put']);
+
+// The builds file Steff uploads on the admin page: at most 20 builds, each a small stud drawing (one letter a stud).
+export function cleanBuilds(list) {
+  if (!Array.isArray(list) || !list.length || list.length > 20) return { error: 'Send 1 to 20 builds.' };
+  const out = [];
+  for (const x of list) {
+    if (!x || typeof x !== 'object') return { error: 'A build is not an object.' };
+    const name = clean(x.name, 60), week = String(x.week || '');
+    if (name.length < 2 || !/^\d{4}-\d{2}-\d{2}$/.test(week)) return { error: 'Each build needs a name and a week (YYYY-MM-DD).' };
+    const rows = Array.isArray(x.rows) ? x.rows.map(String) : [];
+    if (rows.length < 3 || rows.length > 60 || rows[0].length < 3 || rows[0].length > 60 || rows.some((r) => r.length !== rows[0].length || !/^[A-Za-z.]+$/.test(r)))
+      return { error: `${name}: rows must be 3 to 60 lines of the same length, letters and dots only.` };
+    const cols = {};
+    for (const [k, v] of Object.entries(x.cols || {})) if (/^[A-Za-z]$/.test(k) && /^#[0-9a-fA-F]{6}$/.test(String(v))) cols[k] = String(v);
+    const missing = [...new Set(rows.join('').replace(/\./g, ''))].filter((c) => !cols[c]);
+    if (missing.length) return { error: `${name}: no colour for ${missing.join(', ')}.` };
+    const ws = {};
+    for (const k of ['maxColors']) if (Number.isFinite(x.ws && x.ws[k])) ws[k] = Math.max(2, Math.min(16, Math.round(x.ws[k])));
+    for (const k of ['mirror', 'even']) if (x.ws && x.ws[k] === true) ws[k] = true;
+    const o = { week, name, who: clean(x.who, 20), style: clean(x.style, 20), stage: x.stage === 'final' ? 'final' : 'regional',
+      bg: /^#[0-9a-fA-F]{6}$/.test(String(x.bg)) ? String(x.bg) : '#BFE3F5', ws, rows, cols };
+    if (x.special && /^[a-z]{2,12}$/.test(String(x.special.kind)) && ['col', 'row', 'r'].every((k) => Number.isFinite(x.special[k])))
+      o.special = { kind: String(x.special.kind), col: x.special.col, row: x.special.row, r: x.special.r };
+    out.push(o);
+  }
+  return { builds: out };
+}
 
 async function action(b, store, now, opts) {
   const a = String(b.action);
@@ -286,6 +320,12 @@ async function action(b, store, now, opts) {
     return { status: 200, body: { ok: true } };
   }
   if (a === 'cleanup') return { status: 200, body: await cleanup(store, now) };
+  if (a === 'builds-put') {
+    const v = cleanBuilds(b.builds);
+    if (v.error) return { status: 400, body: { error: v.error } };
+    await store.set('mania/builds', { builds: v.builds, savedAt: now });
+    return { status: 200, body: { ok: true, builds: v.builds.length } };
+  }
   return { status: 400, body: { error: 'Unknown action.' } };
 }
 

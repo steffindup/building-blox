@@ -20,8 +20,17 @@ function adapter() {
   };
 }
 
+// The App Store app reads the builds for Steff's "Dev login" from its own origin; nothing else of this API is open to it.
+const APP_ORIGINS = new Set(["capacitor://localhost", "ionic://localhost", "https://localhost"]);
+function cors(req: Request): Record<string, string> {
+  const o = req.headers.get("origin") || "";
+  if (!APP_ORIGINS.has(o)) return {};
+  return { "access-control-allow-origin": o, "access-control-allow-methods": "GET, OPTIONS", "access-control-allow-headers": "x-admin", "access-control-max-age": "86400", vary: "origin" };
+}
+
 export default async (req: Request) => {
   const url = new URL(req.url);
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(req) });
   const query: Record<string, string> = Object.fromEntries(url.searchParams);
   let body: any = null;
   if (req.method === "POST") {
@@ -37,7 +46,7 @@ export default async (req: Request) => {
       const r = await sendEmail({ to: m.to, ...e });
       if (!r.sent) console.error("mania email not sent:", m.kind, r.why);
     }
-    return Response.json(out, { status, headers: { "cache-control": "no-store" } });
+    return Response.json(out, { status, headers: { "cache-control": "no-store", ...(req.method === "GET" && query.builds ? cors(req) : {}) } });
   } catch (e) {
     console.error("mania error", e);
     return Response.json({ error: "Something went wrong. Please try again, or email hello@bloppit.com." }, { status: 500 });

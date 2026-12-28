@@ -211,3 +211,18 @@ test('mania email: the approval request and the approved notice', async () => {
   const dd = confirmEmail('district-done', st, false, { link: 'https://bloppit.com/mania/certify/#t=z' });
   assert.match(dd.text, /^Hi Ms Rivera,/); assert.match(dd.text, /certify\/#t=z/);
 });
+
+test('mania: the builds are kept on the server and only the admin key reads or writes them', async () => {
+  const s = mem(), K = { adminKey: 'k', key: 'k' };
+  const b = { week: '2027-03-01', name: 'Test build', who: 'Bloppit', style: 'Plain', bg: '#BFE3F5', ws: { maxColors: 6, even: true, junk: 1 }, rows: ['.R.', 'RRR', 'YYY'], cols: { R: '#C91A09', Y: '#F2CD37' } };
+  let r = await handle('GET', { builds: '1' }, null, s, {}); assert.equal(r.status, 403);
+  r = await handle('GET', { builds: '1' }, null, s, { adminKey: 'k', key: 'x' }); assert.equal(r.status, 403);
+  r = await handle('POST', {}, { action: 'builds-put', builds: [b] }, s, { adminKey: 'k', key: 'x' }); assert.equal(r.status, 403);
+  r = await handle('GET', { builds: '1' }, null, s, K); assert.equal(r.status, 200); assert.deepEqual(r.body.builds, []);
+  r = await handle('POST', {}, { action: 'builds-put', builds: [{ ...b, rows: ['.R.', 'RR'] }] }, s, K); assert.equal(r.status, 400);
+  r = await handle('POST', {}, { action: 'builds-put', builds: [{ ...b, cols: { R: '#C91A09' } }] }, s, K); assert.equal(r.status, 400);
+  r = await handle('POST', {}, { action: 'builds-put', builds: [b] }, s, K); assert.equal(r.status, 200); assert.equal(r.body.builds, 1);
+  r = await handle('GET', { builds: '1' }, null, s, K);
+  assert.equal(r.body.builds[0].name, 'Test build'); assert.deepEqual(r.body.builds[0].ws, { maxColors: 6, even: true }); assert.equal(r.body.builds[0].stage, 'regional');
+  r = await handle('GET', {}, null, s, {}); assert.equal(r.body.builds, undefined);   // the public counts never carry them
+});

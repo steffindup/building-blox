@@ -41,7 +41,10 @@ const MAX_MODEL_CHARS = 2_500_000;
 const passModelKey = (c, p) => (p && p.mk ? p.mk : `gpass/${c}`);   // a pass from before 21 Nov 2026 has the crew's one key
 // Several puzzles can go round a crew at once, each with the builders its starter picked (Steff, 21 Nov 2026).
 // Before that a crew had one, g.pass; it is read as the first of g.passes.
-const MAX_OPEN_PASSES = 5, KEEP_DONE_PASSES = 6;
+const MAX_OPEN_PASSES = 5, KEEP_DONE_PASSES = 12;   // 12 from 24 Dec 2026: the crew page lists the built ones
+// A turn's result (24 Dec 2026): how many bricks the builder placed and how many needed a hint or another try. Older apps
+// send no `lost`, so their turns have no result.
+const turnResult = (moves, lost) => { const n = moves.length, l = Math.floor(Number(lost)); return lost != null && Number.isFinite(l) && l >= 0 ? { n, lost: Math.min(n, l) } : {}; };
 function passesOf(g) { if (!g.passes) { g.passes = g.pass ? [g.pass] : []; delete g.pass; } return g.passes; }
 const passesRO = (g) => g.passes || (g.pass ? [g.pass] : []);
 function cleanMoves(list, nBricks) {
@@ -61,7 +64,7 @@ function publicPass(g, p, pid) {
   return { id: p.id, title: p.title, nBricks: p.nBricks, steps: p.steps, page: p.page, chunk: p.chunk, done: !!p.done, myTurn: turnId === pid,
     turnLabel: turnId ? labelFor(turnId) : '', byLabel: labelFor(p.by), byMe: p.by === pid, inIt: p.order.includes(pid), at: p.at,
     builders: p.order.map((id) => ({ label: labelFor(id), me: id === pid, left: !g.members.some((m) => m.id === id) })),
-    history: p.history.map((h) => ({ label: labelFor(h.id), me: h.id === pid, from: h.from, to: h.to, at: h.at })) };
+    history: p.history.map((h) => ({ label: labelFor(h.id), me: h.id === pid, from: h.from, to: h.to, at: h.at, ...(h.lost != null ? { n: h.n, lost: h.lost } : {}) })) };
 }
 const TWIN_MS = 10 * 60e3;   // a second identical crew within 10 minutes is taken as the same tap
 const MAX_MEMBERS = 24, MAX_PENDING = 12, MAX_POSTS = 40, MUTE_AT = 3, MAX_GROUPS_PER_PUP = 6;
@@ -288,7 +291,7 @@ export async function handle(method, query, body, store) {
       const asked = Math.floor(Number(body.chunk));   // steps a turn, picked by the starter (19 Nov 2026); older apps send none: shared evenly
       const chunk = asked >= 1 && asked < steps ? asked : Math.max(1, Math.ceil(steps / order.length));
       L.push({ id, mk, title: String(body.title || 'Puzzle').slice(0, 24), nBricks, steps, chunk, order, turn: 1 % order.length, page: Math.min(to, steps - 1),
-        moves, by: pid, at: now, done: false, history: [{ id: pid, from: 0, to: Math.min(to, steps - 1), at: now }] });
+        moves, by: pid, at: now, done: false, history: [{ id: pid, from: 0, to: Math.min(to, steps - 1), at: now, ...turnResult(moves, body.lost) }] });
       // finished ones are kept for a while (everyone who took part gets it on their island when they next open the crew)
       const done = L.filter((p) => p.done); if (done.length > KEEP_DONE_PASSES) { gone = done.slice(0, done.length - KEEP_DONE_PASSES); g.passes = L.filter((p) => !gone.includes(p)); }
     });
@@ -303,7 +306,7 @@ export async function handle(method, query, body, store) {
       const to = Math.floor(Number(body.to)); if (!(to > p.page && to <= p.steps)) return { error: 'Bad pages.', status: 400 };
       const moves = cleanMoves(body.moves, p.nBricks); if (!moves.length) return { error: 'Build your pages first.', status: 400 };
       const k = p.order.indexOf(pid);
-      p.moves = p.moves.concat(moves).slice(0, 5000); p.history.push({ id: pid, from: p.page, to, at: now }); p.page = to; p.at = now;
+      p.moves = p.moves.concat(moves).slice(0, 5000); p.history.push({ id: pid, from: p.page, to, at: now, ...turnResult(moves, body.lost) }); p.page = to; p.at = now;
       if (to >= p.steps) p.done = true; else p.turn = (k + 1) % p.order.length;
     });
     return r.status === 200 ? { status: 200, body: { group: publicGroup(r.body.group, pid) } } : r;

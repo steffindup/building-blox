@@ -190,7 +190,8 @@ test('crew games: a Crew Quick Game shows for the crew; Pass the Puzzle goes rou
   assert.equal((await group('POST', { pid: C }, { action: 'pass-turn', code, id: pb.id, to: 6, moves: mv(3) }, store)).status, 409);   // not C's turn
   const g = await group('GET', { pid: B, code, pass: 1 }, null, store); assert.equal(g.body.moves.length, 3); assert.equal(g.body.model.name, 'Boat');
   assert.equal((await group('POST', { pid: B }, { action: 'pass-turn', code, id: pb.id, to: 6, moves: mv(3) }, store)).body.group.pass.page, 6);
-  const end = (await group('POST', { pid: C }, { action: 'pass-turn', code, id: pb.id, to: 9, moves: mv(3) }, store)).body.group.pass;
+  const end = (await group('POST', { pid: C }, { action: 'pass-turn', code, id: pb.id, to: 9, moves: mv(3), lost: 1 }, store)).body.group.pass;
+  { const h = end.history[end.history.length - 1]; assert.equal(h.n, 3); assert.equal(h.lost, 1); assert.equal(end.history[0].lost, undefined, 'a turn from an older app has no result'); }   // a turn's result (24 Dec 2026)
   assert.equal(end.done, true); assert.equal(end.history.length, 3); assert.equal(end.history[2].me, true);
 });
 
