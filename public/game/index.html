@@ -3610,7 +3610,9 @@ function brickGeo(sx,sz,h=1){
 function shapeGeo(kind,sx,sz,h){
   const k='shape:'+kind+':'+sx+'x'+sz+'x'+h; if(geoCache.has(k)) return geoCache.get(k);
   const H=1.2*h-.02, rx=sx/2-.02, sh=new THREE.Shape(), N=9, steps=N*6;
-  if(kind==='flame'){   // a teardrop, round at the top (under the engine) and pointed at the bottom
+  if(kind==='ball'){   // a round ball
+    const Rr=Math.min(rx,H/2-.01), cx=sx/2, cy=H/2; for(let i=0;i<=72;i++){ const a=2*Math.PI*i/72; i?sh.lineTo(cx+Math.cos(a)*Rr,cy+Math.sin(a)*Rr):sh.moveTo(cx+Math.cos(a)*Rr,cy+Math.sin(a)*Rr); } sh.closePath();
+  } else if(kind==='flame'){   // a teardrop, round at the top (under the engine) and pointed at the bottom
     const m=sx/2, top=H-rx; sh.moveTo(m,.02); sh.quadraticCurveTo(m-rx*.55,H*.22,m-rx,top);
     for(let i=0;i<=24;i++){ const a=Math.PI*(1-i/24); sh.lineTo(m+Math.cos(a)*rx,top+Math.sin(a)*rx); }
     sh.quadraticCurveTo(m+rx*.55,H*.22,m,.02);
@@ -3669,6 +3671,15 @@ function printCanvas(kind){
     cols.forEach((col,i)=>{ const a=(i-(cols.length-1)/2)*(Math.PI*.98/(cols.length-1)); g.save(); g.translate(R,Y); g.rotate(a);   // a = 0 is straight up
       g.fillStyle=col; g.beginPath(); const L=2*half*.97; g.ellipse(0,-L/2,L*.16,L/2,0,0,7); g.fill(); g.fillStyle='rgba(88,42,18,.5)'; g.fillRect(-3,-L*.92,6,L*.82); g.restore(); });
     g.fillStyle='#582A12'; g.beginPath(); g.arc(R,Y,half*.4,Math.PI,0); g.fill();
+  }
+  if(kind==='ball'){   // the baseball: white, with two curved rows of red stitches, drawn to its own round outline on a clear background
+    const K=SPECIAL_KINDS.ball, rr=256*Math.min(K.cols,K.rows*1.2)/Math.max(K.cols,K.rows*1.2)-6;
+    g.clearRect(0,0,512,512); g.save(); g.beginPath(); g.arc(R,R,rr,0,7); g.clip(); g.fillStyle='#F6F4EE'; g.fillRect(0,0,512,512);
+    const gd=g.createRadialGradient(R-70,R-80,20,R,R,rr); gd.addColorStop(0,'rgba(255,255,255,.9)'); gd.addColorStop(1,'rgba(200,196,186,.55)'); g.fillStyle=gd; g.fillRect(0,0,512,512);
+    g.strokeStyle='#C91A09'; g.lineCap='round';
+    for(const s of [-1,1]){ const cx=R+s*rr*1.25, ra=rr*.95; g.lineWidth=7; g.beginPath(); g.arc(cx,R,ra,0,7); g.stroke();
+      g.lineWidth=6; for(let a=-1.1;a<=1.1;a+=.2){ const t=(s<0?0:Math.PI)+a, x=cx+Math.cos(t)*ra, y=R+Math.sin(t)*ra, nx=Math.cos(t), ny=Math.sin(t), tx=-ny, ty=nx; g.beginPath(); g.moveTo(x-nx*16-tx*7,y-ny*16-ty*7); g.lineTo(x+nx*16+tx*7,y+ny*16+ty*7); g.stroke(); } }
+    g.restore(); g.strokeStyle='#CFCAC0'; g.lineWidth=5; g.beginPath(); g.arc(R,R,rr-2,0,7); g.stroke();
   }
   if(kind==='flame'){   // the rocket's flame: orange with a yellow heart, round at the top and pointed at the bottom
     const K=SPECIAL_KINDS.flame, half=256*K.cols/Math.max(K.cols,K.rows*1.2);   // half the face's width, in the square print
@@ -3771,6 +3782,9 @@ const SPECIAL_KINDS={
   cloud:{name:'Marshmallows',cols:7,rows:2,shape:'cloud',colour:[244,244,244],back:'keep',ledge:false,clear:[[244,244,244]]},
   lamp:{name:'Lighthouse lamp',cols:3,rows:2,print:true,shape:'lamp',colour:[242,205,55],back:'keep',ledge:false,clear:[[242,205,55]]},
   brush:{name:'Paint brush',cols:10,rows:2,print:true,shape:'brush',colour:[154,101,48],back:'keep',wide:true,ledge:false,clear:[[254,138,24],[108,110,104],[88,42,18]]},   // Bloppitmania 2027, Bibi's week: lies in its cradle beside the palette
+  // 29 Dec 2026 (Steff): a baseball, round and white with two curved rows of red stitches. It sits inside a model:
+  // no `clear`, and the colour above it shows behind it, so the model's own colour is behind the ball and not a hole.
+  ball:{name:'Baseball',cols:5,rows:4,print:true,shape:'ball',colour:[244,244,244],back:'around'},
   ring:{name:'Planet ring',cols:13,rows:1,shape:'ring',colour:[172,120,186],back:'keep',wide:true,ledge:false,clear:[[172,120,186]]},   // the drawn ring ends come away; the planet's own band stays behind the ring
 };
 const SPECIAL_NAME=Object.fromEntries(Object.entries(SPECIAL_KINDS).map(([k,v])=>[k,v.name])), SP_W=96;
@@ -3819,6 +3833,7 @@ function addSpecial(m){
 // The finishing touch going in: the bong, and the hands spin round to the time it is now
 function specialIn(t){ if(t.sp==='dial'){ sfx.bong&&sfx.bong(); dialSweep(); } else if(t.sp==='brick'){ sfx.star&&sfx.star(3); } else if(t.sp==='fan'){ sfx.fanfare&&sfx.fanfare(); }
   else if(t.sp==='hat'){ sfx.chime&&sfx.chime(); setTimeout(()=>sfx.star&&sfx.star(2),220); } else if(t.sp==='star'){ sfx.star&&sfx.star(3); setTimeout(()=>sfx.star&&sfx.star(3),300); }
+  else if(t.sp==='ball'){ sfx.click&&sfx.click(); setTimeout(()=>sfx.star&&sfx.star(3),160); }
   else if(t.sp==='flame'){ sfx.rumble&&sfx.rumble(); } else if(t.sp==='ring'){ sfx.star&&sfx.star(3); setTimeout(()=>sfx.chime&&sfx.chime(),260); }
   else if(t.sp==='pompom'){ sfx.chirp&&sfx.chirp(); setTimeout(()=>sfx.star&&sfx.star(3),160); } else if(t.sp==='cloud'){ sfx.star&&sfx.star(2); setTimeout(()=>sfx.chime&&sfx.chime(),220); }
   else if(t.sp==='brush'){ sfx.chirp&&sfx.chirp(); setTimeout(()=>sfx.star&&sfx.star(3),200); }

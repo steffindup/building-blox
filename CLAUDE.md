@@ -75,7 +75,14 @@ Bermuda), so time is short and decisions are his.
   code: `brush` (10x2, Bibi's paint brush lying in its cradle; its print is drawn on a clear background to the piece's
   own outline, because a print is laid on as a rectangle). What the drawings taught: add one empty stud all round a sky
   background (the game takes the commonest border colour as the background), a closed gap is built as bricks, and loose
-  parts are joined with stray bricks at the back, so give them one base. **Coming soon in the game (24 Dec 2026):** the
+  parts are joined with stray bricks at the back, so give them one base. **A new set of builds (Steff, 29 Dec 2026):** he
+  asked for builds that "scream USA", approved eight one at a time and said yes to them replacing the first set; the last
+  final build is kept. The names and drawings are in the same Project doc, never here. One week now needs the special
+  piece `ball` (5x4, a round white baseball with red stitches; no `clear` and `back:'around'`, so the colour above it shows
+  behind it and there is no hole to see through: with `clear` the whole depth came away and the sky showed at the round
+  ball's corners). It is in the game's code from 29 Dec 2026 and must reach the app before 5 April 2027. The `brush` stays
+  in the code but the competition no longer uses it. A model's own name must be unique while drawing: a second draft with
+  the same name rendered the first one. **Coming soon in the game (24 Dec 2026):** the
   home page has a "Bloppitmania 2027 · Coming soon" tile (`#hmMania`) that opens a card (`maniaOpen`): what it is, the
   dates, "Grown-ups: find out more" (bloppit.com/mania) and a small **Dev login** behind the grown-ups gate. The key is
   MANIA_KEY (kept in the tab's sessionStorage only); it fetches the builds and lists them, and a tap plays one as a
