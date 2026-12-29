@@ -4317,12 +4317,16 @@ const MP_TEAM_NOTE='Build one puzzle together on different phones, tablets or co
 function tgLast(){ try{ return localStorage.getItem('bloppit-tg')==='crews'?'crews':'hub'; }catch(e){ return 'hub'; } }
 function tgSync(s){ $('#tgFriends').setAttribute('aria-selected',s!=='crews'); $('#tgCrews').setAttribute('aria-selected',s==='crews');
   if(s==='hub'||s==='crews'){ try{ localStorage.setItem('bloppit-tg',s); }catch(e){} } }
+/* A half-built Weekly, a timed build or a race against Swoop runs on this device only, so Your Crews can open beside it.
+   It used to send every Together page to the game's own page: Crews opened the Weekly page. A room with friends still does. */
+function crewsFree(){ return subOf.mp==='crews'&&!mpw&&(!mp||!!mp.cpu); }
 function syncSub(t){
   if(!SUB_OK[t]) return;
   let s=subOf[t];
-  if(mp||mpw){ if(t==='blitz') s=mp&&mp.cpu?'cpu':'friend'; if(t==='mp') s='start'; }
+  const crewsOpen=t==='mp'&&crewsFree();   /* Your Crews stays reachable while a game on this device waits (Steff, 29 Dec 2026) */
+  if(mp||mpw){ if(t==='blitz') s=mp&&mp.cpu?'cpu':'friend'; if(t==='mp'&&!crewsOpen) s='start'; }
   if(t==='game'&&s!=='hub') setTrail(s);
-  const v=$('#view-'+t); v.dataset.sub=s; v.classList.toggle('in-room',!!(mp||mpw));
+  const v=$('#view-'+t); v.dataset.sub=s; v.classList.toggle('in-room',!!(mp||mpw)&&!crewsOpen);
   if(t==='blitz'){ if(s==='friend') $('#bzHeadT').innerHTML='<span class="race-hd" aria-hidden="true"><svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".85"><path d="M3 20h9"/><path d="M5 27h7"/><path d="M3 41h9"/><path d="M5 48h7"/></g><use href="#bh" x="11" y="9" width="28" height="25"/><use href="#bh" x="27" y="30" width="28" height="25"/></svg></span>Race a Friend'; else $('#bzHeadT').textContent=s==='cpu'?'⚡ Blitz with Swoop':'⚡ Blitz';
     const up=$('#view-blitz>.crumb[data-up]'); if(up) up.textContent=s==='friend'?'‹ Together':'‹ Blitz Bay'; }
   if(t==='mp'){ tgSync(s); $('#mpHeadT').textContent=s==='join'?'🔑 Join a Game':'🧩 Team Build';
@@ -8486,7 +8490,7 @@ function mpModelOptions(id='#mpModel'){
 }
 async function renderMpView(){
   // The room lobby (waiting, players, start) is shared: it sits on Play together or on Blitz, whichever is showing
-  if(mp&&mp.state&&tab!==mpHomeTab()&&(tab==='mp'||tab==='blitz')){ setTab(mpHomeTab()); return; }
+  if(mp&&mp.state&&tab!==mpHomeTab()&&(tab==='mp'||tab==='blitz')&&!(tab==='mp'&&crewsFree())){ setTab(mpHomeTab()); return; }
   syncSub(tab);  // joining or leaving a room changes what the page shows
   const bzv=tab==='blitz', view=$(bzv?'#view-blitz':'#view-mp'), sh=$('#mpShared');
   if(sh.parentNode!==view) view.append(sh);

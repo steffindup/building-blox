@@ -624,6 +624,10 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   finished. `passes` is the list for the game; `pass` is the one an older app shows (your turn first). Turns go round
   the picked builders in join order; someone who left is skipped. "Your turn in Pass the Puzzle" stays crew news (the
   dot) until you've built.
+  **Your Crews opens beside a game on this device (Steff, 29 Dec 2026):** with a half-built Weekly (or a timed build or
+  a race against Swoop) waiting, the Your Crews tile opened the Weekly page, because every Together page was sent to the
+  game's own page (`renderMpView`, `syncSub`). `crewsFree()` now lets the Crews page through; the Weekly still waits on
+  its page. A room with friends still sends Together pages to the room. Starting a crew build ends the waiting game, as before.
   **Preview puzzle (Steff, 24 Dec 2026):** beside the crew's Pass the Puzzle picker a "Preview puzzle" button shows the
   picture and the finished build of the puzzle picked, with its bricks and steps (`puzzlePreview`, `puzzleShot`; any
   button with `data-pz-preview="#selectId"` works). The model is built to one side with `shapeBuild` and drawn in a

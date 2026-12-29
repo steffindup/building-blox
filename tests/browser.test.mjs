@@ -140,6 +140,12 @@ test('a half-built Weekly stays a Weekly: Frog Forest goes back to its page, wit
   await t.page.evaluate(() => document.getElementById('tab-blitz').click()); await t.page.waitForTimeout(1000);
   const lobby = await t.page.evaluate(() => document.getElementById('mpModelInfo')?.offsetParent ? document.getElementById('mpModelInfo').textContent + ' | ' + document.getElementById('mpGoBuild').textContent + ' | ' + document.getElementById('mpLeave').textContent + ' | ' + document.getElementById('mpList').textContent : '');
   if (lobby) { assert.doesNotMatch(lobby, /clock|race|seconds|\d:\d\d/i); assert.match(lobby, /No clock/); }
+  // Your Crews opens beside a half-built Weekly (29 Dec 2026: it opened the Weekly page), and the Weekly still waits
+  await t.page.evaluate(() => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="crew"]').click(); }); await t.page.waitForTimeout(1200);
+  assert.equal(await t.view(), 'view-mp', 'Your Crews, not the Weekly page'); assert.equal(await t.page.evaluate(() => document.getElementById('view-mp').dataset.sub), 'crews');
+  assert.equal(await t.page.evaluate(() => document.getElementById('view-mp').classList.contains('in-room')), false, 'no room lobby on the Crews page');
+  await t.page.evaluate(() => { window.bloppitHome(); document.querySelector('[data-go="daily"]').click(); }); await t.page.waitForTimeout(1000);
+  assert.equal(await t.text('#dyGo'), 'Back to the build'); assert.match(await t.text('#dyInfo'), new RegExp(`You’ve placed ${n} of \\d+\\.`));
   // Start again starts from the first brick
   await t.page.evaluate(() => { window.bloppitHome(); document.querySelector('[data-go="daily"]').click(); }); await t.page.waitForTimeout(1000);
   await t.page.evaluate(() => document.getElementById('dyAgain').click()); await t.page.waitForTimeout(3000);
