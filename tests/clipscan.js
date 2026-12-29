@@ -41,7 +41,7 @@ window.__clipScan = function (opts = {}) {
   // text hidden behind something else: at points along each line of text, is something solid stacked on top of it?
   // (Text that lets taps through can't be checked this way and is left alone; with a dialog open, only that dialog counts.)
   if (opts.covered !== false) {
-    const dl = [...document.querySelectorAll('dialog[open]')], topDlg = dl[dl.length - 1] || document.querySelector('.pv-gate') || null;   // the full-screen "what you're building" and Preview puzzle cards count like a dialog
+    const dl = [...document.querySelectorAll('dialog[open]')], topDlg = dl[dl.length - 1] || document.querySelector('.pv-gate') || document.querySelector('.arena:not([hidden])') || null;   // the full-screen "what you're building" and Preview puzzle cards and the Bloppitmania arena count like a dialog
     const pe = document.createElement('style'); pe.textContent = '*{pointer-events:auto!important}'; document.head.appendChild(pe);   // so hit-testing follows what is painted on top
     const w2 = document.createTreeWalker(topDlg || document.body, NodeFilter.SHOW_TEXT);
     for (let n = w2.nextNode(); n; n = w2.nextNode()) {

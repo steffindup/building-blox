@@ -242,6 +242,8 @@ export function cleanBuilds(list) {
       bg: /^#[0-9a-fA-F]{6}$/.test(String(x.bg)) ? String(x.bg) : '#BFE3F5', ws, rows, cols };
     if (x.special && /^[a-z]{2,12}$/.test(String(x.special.kind)) && ['col', 'row', 'r'].every((k) => Number.isFinite(x.special[k])))
       o.special = { kind: String(x.special.kind), col: x.special.col, row: x.special.row, r: x.special.r };
+    const riddle = clean(x.riddle, 90);   // one line to hint at a build before its week (the arena shows it on next week's crate)
+    if (riddle) o.riddle = riddle;
     out.push(o);
   }
   return { builds: out };

@@ -61,6 +61,7 @@ async function clipWalk(viewport, touch) {
   for (const tb of ['quick', 'island', 'game', 'brain', 'sea', 'blitz', 'cove', 'mp']) { await step('tab ' + tb, (tb) => document.getElementById('tab-' + tb).click(), tb === 'island' ? 3500 : 1500, tb); await close(); }   // the island's labels settle once the 3D view has its size   // a tab can open its own card; a child closes it before the next tap
   await step('Bloppitmania coming soon', () => { window.bloppitHome(); document.getElementById('hmMania').click(); }); await close();
   await step('Bloppitmania dev list', () => { window.bloppitMania.load([{ week: '2027-03-01', name: 'A long Bloppitmania build name to wrap', who: 'Everyone', style: 'Build it clean', stage: 'final', bg: '#BFE3F5', ws: {}, rows: ['.R.', 'RRR', 'YYY'], cols: { R: '#C91A09', Y: '#F2CD37' } }]); window.bloppitMania.open(); window.bloppitMania.list(); }); await close();
+  await step('Bloppitmania arena', () => { window.bloppitArena.open(); }, 2500); await step('Bloppitmania arena card', () => { window.bloppitArena.tip(0); }); await t.page.evaluate(() => window.bloppitArena.close());
   await step('Play with Friends', () => { window.bloppitHome(); document.querySelector('.hm-tile[data-go="mp"]').click(); });
   await step('Race a Friend', () => document.querySelector('[data-go-race]').click());
   await step('Race a Friend: preview puzzle', () => { const m = document.getElementById('bzModel'); m.value = m.querySelector('optgroup option').value; document.querySelector('[data-pz-preview="#bzModel"]').click(); }, 1500);
@@ -3055,6 +3056,44 @@ test('Bloppitmania: the home tile opens the coming-soon card, and the dev login 
   await t.page.waitForFunction(() => /of \d+ placed/i.test(document.body.innerText), null, { timeout: 30000 });
   assert.match(await t.text('#pvBar'), /Bloppitmania preview.*Mania test build.*Nothing is saved/);
   assert.equal(await t.page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('bloppit-world-v1')).builds).length), 0);
+});
+
+test('Bloppitmania arena: it opens from the dev list, shows the stage, the row and the views, a tap opens a card, Play starts a preview, and nothing is kept', { timeout: 180000 }, async () => {
+  const t = await open('?nosplash=1&welcome=0', { init: { fn: () => localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })) } });
+  await t.page.waitForFunction(() => !!window.bloppitMania && !!window.bloppitArena);
+  const rows = ['RRRRRR', 'RBBBBR', 'RBYYBR', 'RBYYBR', 'RBBBBR', 'RRRRRR'], cols = { R: '#D62F2A', B: '#0369BD', Y: '#F4BC22' };
+  const mk = (week, name, style, riddle) => ({ week, name, who: 'Bloppit', style, stage: 'regional', bg: '#9BD3F0', ws: { maxColors: 4 }, rows, cols, ...(riddle ? { riddle } : {}) });
+  const keys = () => t.page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k).length])));
+  const before = await keys();
+  assert.equal(await t.page.evaluate(() => window.bloppitArena.open()), false, 'no arena without builds from the server');
+  await t.page.evaluate(b => { window.bloppitMania.load(b); window.bloppitMania.open(); window.bloppitMania.list(); }, [mk('2027-03-01', 'Arena test one', 'Plain build'), mk('2027-03-08', 'Arena test two', 'Plain build', 'It is red all round'), mk('2027-03-15', 'Arena test three', 'Plain build')]);
+  await t.page.waitForSelector('#maniaArena');
+  await t.page.evaluate(() => document.getElementById('maniaArena').click());
+  await t.page.waitForFunction(() => { const s = window.bloppitArena.state(); return s.on && s.picks === 4 && s.meshes > 200; }, null, { timeout: 60000 });   // the stage and three plinths can be tapped
+  assert.ok(!(await t.page.evaluate(() => document.getElementById('maniaDlg').open)), 'the list card closed');
+  assert.match(await t.text('#arena'), /Week 1 of 6 · Bloppit’s week[\s\S]*nothing is saved[\s\S]*Scoreboard[\s\S]*The arena[\s\S]*Play/);
+  // the canvas really draws: not one flat colour
+  const varied = await t.page.evaluate(() => { const c = document.querySelector('.arena-canvas'), r = window.bloppitArena; return new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => { const k = document.createElement('canvas'); k.width = 64; k.height = 36; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 64, 36); const d = g.getImageData(0, 0, 64, 36).data, set = new Set(); for (let i = 0; i < d.length; i += 4) set.add((d[i] >> 4) + ',' + (d[i + 1] >> 4) + ',' + (d[i + 2] >> 4)); ok(set.size); }))); });
+  assert.ok(varied > 12, `the arena is drawn (${varied} colours)`);
+  // the views
+  await t.page.evaluate(() => document.getElementById('arNext').click()); assert.match(await t.text('#arView'), /The stage/);
+  await t.page.evaluate(() => document.getElementById('arScore').click()); assert.match(await t.text('#arView'), /The scoreboard/);
+  // next week's crate: a riddle, an opening day, and no picture or name of the build
+  await t.page.evaluate(() => window.bloppitArena.tip(1));
+  let tip = await t.text('#arTip'); assert.match(tip, /Week 2 · Tiny[\s\S]*Next week’s build[\s\S]*It is red all round[\s\S]*Opens Monday, March 8|Opens Monday 8 March|Opens /); assert.ok(!/Arena test two/.test(tip), 'a crate never names its build'); assert.equal(await t.page.evaluate(() => document.querySelectorAll('#arTip img').length), 0);
+  await t.page.evaluate(() => document.getElementById('arTipBack').click());
+  // a week later, week 1 is a finished build with its picture
+  await t.page.evaluate(() => document.getElementById('arWkNext').click());
+  await t.page.waitForFunction(() => /Week 2 of 6 · Tiny’s week/.test(document.getElementById('arWeek').textContent));
+  await t.page.evaluate(() => window.bloppitArena.tip(0)); tip = await t.text('#arTip'); assert.match(tip, /Week 1 · Bloppit[\s\S]*Arena test one/); assert.equal(await t.page.evaluate(() => document.querySelectorAll('#arTip img').length), 1);
+  await t.page.keyboard.press('Escape'); assert.ok(await t.page.evaluate(() => document.getElementById('arTip').hidden), 'Escape closes the card first');
+  // Play starts this week's preview and the arena closes
+  await t.page.evaluate(() => document.getElementById('arPlay').click());
+  await t.page.waitForFunction(() => /of \d+ placed/i.test(document.body.innerText), null, { timeout: 30000 });
+  assert.match(await t.text('#pvBar'), /Bloppitmania preview.*Arena test two.*Nothing is saved/);
+  assert.equal(await t.page.evaluate(() => window.bloppitArena.state().on), false);
+  assert.equal(await keys(), before, 'the arena and its preview keep nothing on the device');
+  assert.deepEqual(t.errors, []);
 });
 
 test('Bloppitmania: a preview plays in its week\'s style (Nora\'s maths, Pippa\'s mirror, a race against Swoop) and keeps nothing', { timeout: 240000 }, async () => {

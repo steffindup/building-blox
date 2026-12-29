@@ -224,5 +224,8 @@ test('mania: the builds are kept on the server and only the admin key reads or w
   r = await handle('POST', {}, { action: 'builds-put', builds: [b] }, s, K); assert.equal(r.status, 200); assert.equal(r.body.builds, 1);
   r = await handle('GET', { builds: '1' }, null, s, K);
   assert.equal(r.body.builds[0].name, 'Test build'); assert.deepEqual(r.body.builds[0].ws, { maxColors: 6, even: true }); assert.equal(r.body.builds[0].stage, 'regional');
+  assert.equal(r.body.builds[0].riddle, undefined);
+  r = await handle('POST', {}, { action: 'builds-put', builds: [{ ...b, riddle: '  It is yellow and never late  ' + 'x'.repeat(200) }] }, s, K); assert.equal(r.status, 200);
+  r = await handle('GET', { builds: '1' }, null, s, K); assert.ok(r.body.builds[0].riddle.startsWith('It is yellow and never late')); assert.ok(r.body.builds[0].riddle.length <= 90);   // a riddle line travels with a build, trimmed
   r = await handle('GET', {}, null, s, {}); assert.equal(r.body.builds, undefined);   // the public counts never carry them
 });

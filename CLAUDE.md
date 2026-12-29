@@ -82,7 +82,23 @@ Bermuda), so time is short and decisions are his.
   behind it and there is no hole to see through: with `clear` the whole depth came away and the sky showed at the round
   ball's corners). It is in the game's code from 29 Dec 2026 and must reach the app before 5 April 2027. The `brush` stays
   in the code but the competition no longer uses it. A model's own name must be unique while drawing: a second draft with
-  the same name rendered the first one. **Coming soon in the game (24 Dec 2026):** the
+  the same name rendered the first one. **The arena (Steff, 29 Dec 2026: "a stage like Bloppitopia for Bloppitmania",
+  then "start building it into the game for real"):** a full-screen 3D place (`#arena`, `arenaOpen`, `arenaBuild`, `ARENA`),
+  for now only behind the dev login ("Open the arena" in the dev list). It is drawn from the builds the server sent, so
+  nothing about a build is in the game's files. Bloppitopia's own pieces make it: `islandBody3`, `tree3`, `cloud3`, `m3`,
+  the 3D friends (`ch3Make`) and ten pups (`pup0`; the first is the player's own). A red brick stage where this week's
+  build stands 60% built, a row of plinths (a finished week shows its build, this week's says so, a week to come is a
+  closed crate; next week's crate shows the build's `riddle`, a new optional line the server keeps with a build, at most
+  90 characters), six blocks of seats in the friends' colours that close into a full stadium for the final, an entrance
+  arch with a jetty, two team platforms and a scoreboard that says scores open with the competition. The screen has a
+  card with the week and nine segments, five views (`AR_VIEWS`), Scoreboard, Play (this week's preview) and a dev control
+  to change the week shown. A tap on a plinth, a crate or the stage opens a card (`arenaTip`): a crate never shows its
+  build's name or picture. The camera turns most of the way round but not behind the seats; an upright phone stands
+  further back. Nothing is saved (a browser test compares the device's storage). Design notes and what is undecided
+  (who may enter, what the boards show, live or frozen scores, "Build it for fun" for a missed week): Project doc
+  `claude/bloppitmania-arena-2026-12-29.md`. Not built: real scores and teams, a missed week, the pups' real outfits for
+  the other nine, sound, and a way in for players. The text check treats the open arena like a dialog (`tests/clipscan.js`).
+  **Coming soon in the game (24 Dec 2026):** the
   home page has a "Bloppitmania 2027 · Coming soon" tile (`#hmMania`) that opens a card (`maniaOpen`): what it is, the
   dates, "Grown-ups: find out more" (bloppit.com/mania) and a small **Dev login** behind the grown-ups gate. The key is
   MANIA_KEY (kept in the tab's sessionStorage only); it fetches the builds and lists them, and a tap plays one as a

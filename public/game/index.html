@@ -1078,6 +1078,24 @@ body.bz-jump #view-blitz{visibility:hidden}
 /* the card's paragraphs stand apart, and the buttons clear of the last one (Steff, 28 Dec 2026: they ran together) */
 #maniaInfo .note,#maniaDev .note{margin:0 0 12px;line-height:1.45}#maniaInfo .note b{color:var(--ink)}#maniaInfo .win-btns{margin-top:20px}
 .mania-dev{margin:14px 0 0;text-align:center}.linkish{border:0;background:none;color:var(--muted,#5A6468);font:inherit;font-size:12px;line-height:1.3;text-decoration:underline;cursor:pointer;padding:6px 10px}
+/* Bloppitmania arena (29 Dec 2026): a full-screen 3D place with its own controls. Fixed dark cards with fixed white words, so it reads the same in dark mode */
+.arena{position:fixed;inset:0;z-index:40;background:#BFE6F7}.arena[hidden]{display:none}body.arena-on{overflow:hidden}
+.arena-box{position:absolute;inset:0}.arena-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+.ar-pill{position:absolute;border:0;border-radius:999px;font-family:'Lilita One',sans-serif;color:#fff;line-height:1.25}
+.ar-back{left:12px;top:calc(12px + env(safe-area-inset-top));background:rgba(30,45,54,.92);padding:9px 16px;font-size:16px}
+.ar-card{position:absolute;left:12px;top:calc(62px + env(safe-area-inset-top));width:min(340px,calc(100vw - 24px));background:rgba(30,45,54,.92);color:#fff;border-radius:16px;padding:12px 16px;line-height:1.3}
+.ar-card b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:19px}.ar-sub{display:block;font-size:13px;opacity:.92;margin-top:2px}
+.ar-seg{display:flex;gap:4px;margin-top:9px}.ar-seg i{flex:1;height:7px;border-radius:4px;background:#5d6b74}.ar-seg .d{background:#43C59E}.ar-seg .c{background:#F4BC22}
+.ar-dev{margin-top:9px;font-size:13px;display:flex;align-items:center;gap:8px}.ar-dev button,.ar-views button{width:32px;height:32px;border:0;border-radius:50%;background:#3a4a54;color:#fff;font-size:18px;line-height:1}
+.ar-score{right:12px;top:calc(12px + env(safe-area-inset-top));background:#5B2D9E;border-bottom:4px solid #3f1f70;padding:9px 18px;font-size:16px}
+.ar-views{left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:rgba(30,45,54,.92);padding:8px 12px;display:flex;align-items:center;gap:12px;font-size:16px;text-align:center;white-space:nowrap}
+.ar-dots{display:flex;gap:4px;justify-content:center;margin-top:3px}.ar-dots i{width:5px;height:5px;border-radius:50%;background:#7b8a93}.ar-dots .o{background:#fff}
+.ar-play{left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:#F0564A;border-bottom:5px solid #C23B31;padding:9px 40px;font-size:21px;white-space:nowrap}.ar-play small{display:block;font-family:Nunito,sans-serif;font-weight:800;font-size:12px}
+.ar-tip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:#142022;border-radius:20px;padding:18px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.18);line-height:1.35}.ar-tip[hidden]{display:none}
+.ar-tip h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:23px;margin:0;color:#142022}.ar-who{font-size:13px;font-weight:800;margin:0 0 2px}.ar-tip img{max-height:150px;max-width:100%;margin:8px auto;display:block;image-rendering:pixelated}.ar-tip p{font-size:15px;margin:6px 0;color:#142022}
+.ar-tip button{display:block;width:100%;margin-top:10px}.ar-tip .ghost{background:#EEF1F3;color:#142022;border:0;border-radius:999px;padding:11px}.ar-tip .linkish{color:#0369BD}
+.ar-crate{width:110px;height:110px;margin:10px auto;border-radius:12px;display:grid;place-items:center;font-family:'Lilita One',sans-serif;font-size:64px;color:#fff;border-top:15px solid #142022;border-bottom:15px solid #142022}
+#maniaList .mb-arena{border-color:#F4BC22;background:color-mix(in srgb,#F4BC22 16%,var(--page))}
 #maniaList{display:grid;gap:8px;max-height:min(56vh,420px);overflow:auto}#maniaList .mb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--page);color:var(--ink);font:inherit;cursor:pointer;line-height:1.3}#maniaList .mb small{grid-column:2;opacity:.75;font-size:12px}#maniaList .mb .wk{grid-row:1 / span 2;align-self:center;font-weight:800;font-size:12px;white-space:nowrap}#maniaList .mb-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
 .mq-head{display:flex;gap:12px;align-items:center}
 .mq-head svg,.mq-head img{flex:none}
@@ -2782,6 +2800,16 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
     <div id="maniaList" hidden></div>
   </div>
 </dialog>
+<div class="arena" id="arena" hidden>
+  <div class="arena-box" id="arenaBox"></div>
+  <button class="ar-pill ar-back" id="arBack" type="button">‹ Back</button>
+  <div class="ar-card"><b id="arWeek"></b><span class="ar-sub">Bloppitmania arena · a preview, nothing is saved</span><div class="ar-seg" id="arSeg"></div>
+    <div class="ar-dev">Dev: the week shown <button id="arWkPrev" type="button" aria-label="The week before">‹</button><button id="arWkNext" type="button" aria-label="The week after">›</button></div></div>
+  <button class="ar-pill ar-score" id="arScore" type="button">Scoreboard</button>
+  <div class="ar-pill ar-views"><button id="arPrev" type="button" aria-label="The view before">‹</button><div><span id="arView"></span><div class="ar-dots" id="arDots"></div></div><button id="arNext" type="button" aria-label="The next view">›</button></div>
+  <button class="ar-pill ar-play" id="arPlay" type="button">Play<small id="arPlaySub"></small></button>
+  <div class="ar-tip" id="arTip" role="dialog" aria-label="About this build" hidden></div>
+</div>
 <dialog class="windlg mathdlg" id="gateDlg" aria-labelledby="gateTitle">
   <div class="mq-head"><div><div class="tag">Ask a grown-up</div><h2 id="gateTitle">For grown-ups</h2></div></div>
   <p class="note" id="gateWhy">This opens something outside Bloppit.</p>
@@ -14161,8 +14189,10 @@ function maniaListDraw(){
   document.getElementById('maniaDevForm').hidden=true; box.hidden=false;
   document.getElementById('maniaDevNote').textContent=maniaBuilds.length?'Dev view: tap a build to try it. Nothing is saved or counted.':'Logged in, but no builds are on the server yet. Upload them on the Bloppitmania admin page.';
   box.innerHTML=maniaBuilds.map((b,i)=>`<button class="mb" type="button" data-i="${i}"><span class="wk">${escapeHTML(day(b.week))}</span><b>${escapeHTML(b.name)}</b><small>${escapeHTML([b.stage==='final'?'Final':'Regionals',b.who,b.style].filter(Boolean).join(' · '))}</small></button>`).join('')
+    +(maniaBuilds.length?'<button class="mb mb-arena" id="maniaArena" type="button"><span class="wk">New</span><b>Open the arena</b><small>The stage, the row of builds, the seats and your team</small></button>':'')
     +'<div class="mb-foot"><button class="linkish" id="maniaOut" type="button">Log out</button><button class="primary sm" id="maniaClose" type="button">Done</button></div>';
-  box.querySelectorAll('.mb').forEach(x=>x.onclick=()=>maniaPlay(+x.dataset.i).catch(e=>console.warn(e)));
+  box.querySelectorAll('.mb[data-i]').forEach(x=>x.onclick=()=>maniaPlay(+x.dataset.i).catch(e=>console.warn(e)));
+  { const ab=document.getElementById('maniaArena'); if(ab) ab.onclick=()=>arenaOpen().catch(e=>console.warn(e)); }
   document.getElementById('maniaOut').onclick=()=>{ maniaKeySet(''); maniaBuilds=null; maniaShow('info'); };
   document.getElementById('maniaClose').onclick=()=>document.getElementById('maniaDlg').close();
 }
@@ -14221,6 +14251,134 @@ async function maniaPlay(i,plain){
   await trialStart({kind:'weekly',week:wk,preview:true,label:'Bloppitmania preview',title:o.name,calm:true},mpName()||curPlayer().name||'You');
   maniaBar(b,'');
 }
+/* ---------- Bloppitmania arena (behind the dev login for now) ---------- */
+// A stage like Bloppitopia for the competition (Steff, 29 Dec 2026): an island with a brick stage where this week's build
+// rises, a row of nine plinths (a finished week shows its build, a week to come is a closed crate), six blocks of seats in
+// the friends' colours, the team's pups, a scoreboard and an entrance arch. It opens from the dev login's list and is
+// drawn only from the builds the server sent, so nothing about a build is in the game's files. Nothing is saved or counted.
+const ARENA={on:false,cur:0,view:0,insts:[],picks:[]};
+const AR_FR=[['bloppit',0xD62F2A,'Bloppit'],['tiny',0x4B9F4A,'Tiny'],['nora',0x0A3463,'Nora'],['pippa',0xF2CD37,'Pippa'],['swoop',0x0055BF,'Swoop'],['bibi',0xFE8A18,'Bibi']];
+const arWho=i=>i<6?i:0, arCol=i=>i<6?AR_FR[i][1]:i===8?0x7B4BB7:0xF4BC22, arWeek=i=>i<6?'Week '+(i+1):'Final '+(i-5);
+const AR_VIEWS=[['The arena',[0,46,98],[0,3,8]],['The stage',[15,9,31],[0,6,3]],['The builds',[0,20,34],[0,5,-14]],['Your team',[-24,7,38],[-6,3,16]],['The scoreboard',[0,16,6],[0,17,-40]]];
+function arenaLabel(txt,w,h,o){ o=o||{}; const cv=document.createElement('canvas'); cv.width=o.px||512; cv.height=Math.round(cv.width*h/w); const g=cv.getContext('2d');
+  if(o.bg){ g.fillStyle=o.bg; g.fillRect(0,0,cv.width,cv.height); } const lines=[].concat(txt);
+  lines.forEach((t,i)=>{ const big=i===0&&lines.length>1; g.font=`${Math.round(cv.height/(lines.length+.6)*(big?1:.8))}px "Lilita One","Nunito",sans-serif`; g.fillStyle=(o.cols&&o.cols[i])||o.fg||'#142022'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,cv.width/2,cv.height*(i+.6)/(lines.length+.2),cv.width*.96); });
+  const t=new THREE.CanvasTexture(cv); t.encoding=THREE.sRGBEncoding; return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:!o.bg})); }
+function arenaModel(mm,size,upto){   // a built model as one group, its base at 0 and `size` across
+  const g=new THREE.Group(), M=new THREE.Matrix4(), groups=new Map(), box=new THREE.Box3();
+  for(const b of mm.bricks){ box.expandByPoint(new THREE.Vector3(b.x,b.y*1.2,b.z)); box.expandByPoint(new THREE.Vector3(b.x+b.sx,(b.y+(b.h||1))*1.2+.2,b.z+b.sz)); if(upto!=null&&b.step>upto) continue;
+    if(b.sp||b.h>1){ const ms=new THREE.Mesh(pieceGeo(b),mat(showC(mm,b))); ms.position.set(b.x,b.y*1.2,b.z); const pm=printMesh(b); if(pm) ms.add(pm); ms.castShadow=true; g.add(ms); }
+    else { const k=b.sx+'x'+b.sz+'|'+showC(mm,b); if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(b); } }
+  for(const [k,list] of groups){ const [s,c]=k.split('|'), [sx,sz]=s.split('x').map(Number), im=new THREE.InstancedMesh(brickGeo(sx,sz),mat(+c),list.length); list.forEach((b,i)=>{ M.makeTranslation(b.x,b.y*1.2,b.z); im.setMatrixAt(i,M); }); im.castShadow=true; g.add(im); }
+  const sz=box.getSize(new THREE.Vector3()), ctr=box.getCenter(new THREE.Vector3()), s=size/Math.max(sz.x,sz.y); g.position.set(-ctr.x*s,-box.min.y*s,-ctr.z*s); g.scale.setScalar(s); const o=new THREE.Group(); o.add(g); return o; }
+function arenaInit(){
+  if(ARENA.r) return true; if(!window.THREE||!THREE.OrbitControls) return false;
+  const box=document.getElementById('arenaBox'); let r; try{ r=new THREE.WebGLRenderer({antialias:true}); }catch(e){ return false; }
+  r.setPixelRatio(Math.min(devicePixelRatio||1,2)); r.outputEncoding=THREE.sRGBEncoding; r.shadowMap.enabled=true; r.shadowMap.autoUpdate=false; r.shadowMap.type=THREE.PCFSoftShadowMap; r.domElement.className='arena-canvas'; box.appendChild(r.domElement);
+  const fogC=new THREE.Color('#BFE6F7').convertSRGBToLinear(); r.setClearColor(fogC);
+  const sc=new THREE.Scene(); sc.fog=new THREE.Fog(fogC,190,460); sc.add(new THREE.HemisphereLight(0xffffff,0x6aa8c8,.68));
+  const sun=new THREE.DirectionalLight(0xffffff,.92); sun.position.set(-55,100,65); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); { const c=sun.shadow.camera; c.left=-85; c.right=85; c.top=85; c.bottom=-85; c.near=10; c.far=300; } sun.shadow.bias=-.0007; sc.add(sun);
+  const cam=new THREE.PerspectiveCamera(36,1,.5,900), ctl=new THREE.OrbitControls(cam,r.domElement);
+  ctl.enablePan=false; ctl.enableDamping=true; ctl.dampingFactor=.12; ctl.minDistance=14; ctl.maxDistance=150; ctl.maxPolarAngle=1.45; ctl.minAzimuthAngle=-2.2; ctl.maxAzimuthAngle=2.2;   // most of the way round, never behind the seats
+  Object.assign(ARENA,{r,sc,cam,ctl,box});
+  // a tap (not a drag) on a plinth, a crate or the stage opens its card
+  let down=null; r.domElement.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; });
+  r.domElement.addEventListener('pointerup',e=>{ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8) return; const q=r.domElement.getBoundingClientRect(), v=new THREE.Vector2(((e.clientX-q.left)/q.width)*2-1,-((e.clientY-q.top)/q.height)*2+1), rc=new THREE.Raycaster(); rc.setFromCamera(v,cam);
+    const hit=rc.intersectObjects(ARENA.picks,true)[0]; if(!hit) return; let o=hit.object; while(o&&o.userData.pick==null) o=o.parent; if(o) arenaTip(o.userData.pick); });
+  addEventListener('resize',()=>{ if(ARENA.on) arenaSize(); });
+  return true; }
+function arenaSize(){ const b=ARENA.box, w=b.clientWidth||innerWidth, h=b.clientHeight||innerHeight; ARENA.r.setSize(w,h); ARENA.cam.aspect=w/h; ARENA.cam.fov=w<h?52:36; ARENA.cam.updateProjectionMatrix(); }
+async function arenaBuild(){
+  const {sc}=ARENA, cur=ARENA.cur, B=maniaBuilds||[], N=B.length; if(ARENA.world){ sc.remove(ARENA.world); ARENA.insts.forEach(i=>{ try{ i.ctl.dispose(); }catch(e){} }); }
+  const W=new THREE.Group(), A=new THREE.Group(); A.position.y=.36; W.add(A); ARENA.world=W; ARENA.insts=[]; ARENA.picks=[]; sc.add(W); const token=ARENA.token=(ARENA.token||0)+1;
+  const hex=c=>'#'+c.toString(16).padStart(6,'0'), add=(geo,c,x,y,z,par)=>{ const m=new THREE.Mesh(geo,typeof c==='number'?m3(hex(c)):c); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; (par||A).add(m); return m; };
+  // Bloppitopia's own sea, island, trees and clouds
+  { const sea=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshStandardMaterial({color:new THREE.Color('#22B4EE').convertSRGBToLinear(),roughness:.5})); sea.rotation.x=-Math.PI/2; sea.position.y=-1.9; sea.receiveShadow=true; W.add(sea);
+    W.add(islandBody3(blob3(0,2,60,3.1,72),0,2,3.1,true));
+    for(let i=0;i<26;i++){ const a=i/26*Math.PI*2; if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.34) continue; const r=53+(i%3)*1.6; W.add(tree3(Math.sin(a)*r,2+Math.cos(a)*r,3.6+(i%4)*.5,i+1)); }
+    [[-70,46,-70,8],[-20,58,-110,10],[55,50,-90,9],[95,44,-30,7],[-105,40,-10,7],[30,62,-140,11]].forEach(([x,y,z,s])=>{ const c=cloud3(); c.position.set(x,y,z); c.scale.setScalar(s); c.traverse(m=>{ if(m.isMesh) m.material.fog=false; }); W.add(c); }); }
+  // the plaza, its rings, a path from each friend's seats, and flags round the rim
+  add(new THREE.CylinderGeometry(48,48,.3,96),0xEFE6CF,0,.02,2);
+  for(const r of [15,21,27,33]) add(new THREE.RingGeometry(r-.22,r+.22,96).rotateX(-Math.PI/2),0xD9CBA6,0,.19,6).castShadow=false;
+  add(new THREE.RingGeometry(46.2,47.6,96).rotateX(-Math.PI/2),0xD62F2A,0,.19,2).castShadow=false;
+  AR_FR.forEach(([id,c],s)=>{ const a=(s-2.5)*(Math.PI*1.02/6), m=add(new THREE.PlaneGeometry(2.4,23).rotateX(-Math.PI/2),c,Math.sin(a)*23.5,.2,6-Math.cos(a)*23.5); m.rotation.y=-a; m.castShadow=false; });
+  for(let i=0;i<14;i++){ const a=(i-6.5)*(Math.PI*1.25/13), x=Math.sin(a)*47, z=2-Math.cos(a)*47; add(new THREE.CylinderGeometry(.16,.2,10,8),0xF4F4F4,x,5,z);
+    const sh=new THREE.Shape(); sh.moveTo(0,0); sh.lineTo(3.4,-.9); sh.lineTo(0,-1.8); sh.lineTo(0,0); const f=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshLambertMaterial({color:new THREE.Color(AR_FR[i%6][1]).convertSRGBToLinear(),side:THREE.DoubleSide})); f.position.set(x,9.9,z); f.rotation.y=-a+Math.PI/2; f.castShadow=true; A.add(f); }
+  // the stage: a red brick ring, a white top with studs, a yellow plinth
+  const stage=new THREE.Group(); stage.userData.pick=cur; A.add(stage); ARENA.picks.push(stage);
+  add(new THREE.CylinderGeometry(11.4,11.4,.5,64),0xFFFFFF,0,.4,6,stage); add(new THREE.CylinderGeometry(10,10,1,64),0xD62F2A,0,.7,6,stage); add(new THREE.CylinderGeometry(9.2,9.2,1.1,64),0xFFFFFF,0,.75,6,stage);
+  for(let i=0;i<28;i++){ const a=i/28*Math.PI*2; add(new THREE.CylinderGeometry(.34,.34,.25,12),0xD62F2A,Math.sin(a)*9.6,1.3,6+Math.cos(a)*9.6,stage); }
+  add(new THREE.BoxGeometry(9,1.0,4.2),0xF4BC22,0,1.8,5,stage); for(let i=0;i<4;i++) for(const dz of [-1.2,1.2]) add(new THREE.CylinderGeometry(.5,.5,.3,12),0xF4BC22,-3.4+i*2.27,2.4,5+dz,stage);
+  { const sg=arenaLabel(cur>5?'Final '+(cur-5):AR_FR[arWho(cur)][2]+'’s week',8.2,.9,{px:1024}); sg.position.set(0,1.8,7.12); A.add(sg); }
+  // the builds, made to one side from what the server sent
+  const base={kind:'model',shape:'puffed',thick:1,tol:48,maxColors:6,gray:true,pw:48,pcol:24};
+  const built=B.map(b=>{ const smp=SAMPLES.find(x=>x.mania&&x.name===b.name); try{ return smp?shapeBuild({make:()=>smp.make(),name:smp.name,S:{...base,...smp.ws},smp}):null; }catch(e){ return null; } });
+  // the row: a finished week shows its build, this week's plinth waits, a week to come is a closed crate
+  B.forEach((b,i)=>{ const a=N>1?(i-(N-1)/2)*(Math.PI*.92/(N-1)):0, o=new THREE.Group(); o.position.set(Math.sin(a)*27,.2,6-Math.cos(a)*27); o.rotation.y=-a; o.userData.pick=i; A.add(o); ARENA.picks.push(o);
+    add(new THREE.BoxGeometry(5.6,1.6,3.4),0xFFFFFF,0,.8,0,o); add(new THREE.BoxGeometry(5.9,.5,3.7),arCol(i),0,.3,0,o); for(const dx of [-1.9,-.63,.63,1.9]) add(new THREE.CylinderGeometry(.36,.36,.22,12),0xFFFFFF,dx,1.7,-1.1,o);
+    const lb=arenaLabel(arWeek(i),4.6,1.15); lb.position.set(0,1.0,1.72); o.add(lb);
+    if(i<cur&&built[i]){ const g=arenaModel(built[i],5.6); g.position.set(0,1.6,0); o.add(g); }
+    else if(i===cur){ const lt=arenaLabel('This week',4.6,1.1,{fg:'#D62F2A'}); lt.position.set(0,2.6,0); o.add(lt); }
+    else { const c=new THREE.Group(); c.position.set(0,1.6,0); o.add(c); add(new THREE.BoxGeometry(3.2,3.2,2.6),arCol(i),0,1.6,0,c); add(new THREE.BoxGeometry(3.4,.45,2.8),0x142022,0,.5,0,c); add(new THREE.BoxGeometry(3.4,.45,2.8),0x142022,0,2.7,0,c);
+      const q=arenaLabel('?',1.8,1.8,{fg:'#FFFFFF'}); q.position.set(0,1.6,1.32); c.add(q);
+      if(i===cur+1&&b.riddle){ const rd=arenaLabel(['Next week',b.riddle],9.6,2.0,{px:1024,bg:'#FFFFFF',cols:['#D62F2A','#142022']}); rd.position.set(0,6.4,0); o.add(rd); add(new THREE.BoxGeometry(.2,1.6,.2),0x6C6E68,0,4.7,0,o); } } });
+  if(built[cur]){ const mm=built[cur], g=arenaModel(mm,8.5,Math.floor(mm.steps.length*.6)); g.position.set(0,2.3,5); A.add(g); }   // this week's build, rising on the stage
+  // the seats, with studs: six blocks, one per friend; in the final they close into a full stadium
+  { const seg=[]; AR_FR.forEach((f,s)=>{ seg.push([f[1],0,s]); if(cur>5&&s!==2&&s!==3) seg.push([f[1],1,s]); });
+    seg.forEach(([c,front,s])=>{ for(let t=0;t<3;t++) for(let j=0;j<5;j++){ const a0=(s-2.5)*(Math.PI*1.02/6)+(j-2)*.085, a=front?Math.PI-a0:a0, r=37+t*2.4, h=1.4+t*1.5, o=new THREE.Group(); o.position.set(Math.sin(a)*r,.2,6-Math.cos(a)*r); o.rotation.y=-a; A.add(o);
+      add(new THREE.BoxGeometry(3.0,h,2.3),c,0,h/2,0,o); for(const dx of [-.75,.75]) add(new THREE.CylinderGeometry(.42,.42,.26,12),c,dx,h+.13,-.1,o); } }); }
+  // the entrance: a brick arch, a jetty and a boat
+  { const z=47; for(const x of [-8,8]){ add(new THREE.BoxGeometry(3.4,11,3.4),0xD62F2A,x,5.5,z); add(new THREE.BoxGeometry(4,1,4),0xFFFFFF,x,.7,z); }
+    add(new THREE.BoxGeometry(21,3.6,3.6),0xF4BC22,0,12.6,z); for(let i=0;i<7;i++) add(new THREE.CylinderGeometry(.7,.7,.4,14),0xF4BC22,-9+i*3,14.6,z);
+    for(const d of [1,-1]){ const t=arenaLabel('Bloppitmania 2027',19,2.8,{px:1024}); t.position.set(0,12.6,z+d*1.83); if(d<0) t.rotation.y=Math.PI; A.add(t); }
+    add(new THREE.BoxGeometry(5,.5,26),0xAA7D55,0,-.5,z+20); for(let i=0;i<4;i++) for(const x of [-2.7,2.7]) add(new THREE.CylinderGeometry(.35,.35,3,10),0x582A12,x,-1,z+12+i*6);
+    add(new THREE.BoxGeometry(4.2,1.5,8),0xD62F2A,6.4,-1.4,z+26); add(new THREE.BoxGeometry(3.4,.3,7),0xFFFFFF,6.4,-.55,z+26); add(new THREE.CylinderGeometry(.14,.14,7,8),0x582A12,6.4,3,z+26); }
+  // the scoreboard: no scores yet, so it says so
+  { add(new THREE.BoxGeometry(30,11,.8),0x0A3463,0,17,-40); add(new THREE.BoxGeometry(1,13,1),0x6C6E68,-12,6,-40); add(new THREE.BoxGeometry(1,13,1),0x6C6E68,12,6,-40);
+    const t=arenaLabel(['Bloppitmania 2027',cur>5?'The final · build '+(cur-5)+' of 3':'Regionals · week '+(cur+1)+' of 6','Your team · Your state · The nation','Scores open with the competition'],29,10.2,{px:2048,cols:['#F4BC22','#FFFFFF','#9FC3E9','#9FC3E9']}); t.position.set(0,17,-39.55); A.add(t); }
+  // the team platforms
+  const plat={}; for(const sgn of [-1,1]){ const o=new THREE.Group(); o.position.set(sgn*13.5,.2,25); o.rotation.y=sgn*.62; A.add(o); plat[sgn]=o; add(new THREE.BoxGeometry(13,.7,5.6),0xF4BC22,0,.35,0,o); add(new THREE.BoxGeometry(13.5,.3,6.1),0xFFFFFF,0,.15,0,o);
+    if(sgn<0){ const t=arenaLabel('Your team',6.4,.62,{px:1024}); t.position.set(0,.36,2.82); o.add(t); } }
+  ARENA.r.shadowMap.needsUpdate=true; ARENA.dirty=true;
+  // Bloppit, his friends and the team's pups arrive as their models load
+  const spots={bloppit:[-6.6,1.3,8.6,.5],tiny:[-15,.2,13,.7],nora:[-19,.2,2,.9],pippa:[15,.2,13,-.7],swoop:[19,.2,2,-.9],bibi:[13,.2,-6,-.5]}; if(cur<6&&cur>0) spots[AR_FR[cur][0]]=[6.6,1.3,8.6,-.5];
+  if(cur>5) ['tiny','nora','bloppit','pippa','swoop','bibi'].forEach((id,k)=>{ const a=(k-2.5)*.42; spots[id]=[Math.sin(a)*7.6,1.3,6+Math.cos(a)*7.2+((k===2||k===3)?1.2:0),a*.6]; });
+  const put=(i,par,x,y,z,ry,s)=>{ i.root.position.set(x,y,z); i.root.rotation.y=ry; i.root.scale.multiplyScalar(s); par.add(i.root); i.ctl.update(.5); ARENA.insts.push(i); ARENA.r.shadowMap.needsUpdate=true; ARENA.dirty=true; };
+  if(typeof ch3On==='function'&&ch3On()){
+    for(const [id] of AR_FR){ try{ await ch3Get(id); await ch3Model(id); if(ARENA.token!==token) return; const p=spots[id]; put(ch3Make(id),A,p[0],p[1],p[2],p[3],1.9); }catch(e){} }
+    try{ await ch3Get('pup0'); await ch3Model('pup0'); if(ARENA.token!==token) return; const o=worldStore(), WEAR=[accWear(o),{head:['beanie',1]},{neck:['bowtie',2]},{head:['straw',0]},{face:['glasses',0]},{head:['sailor',0]},{neck:['scarf',4]},{neck:['bowtie',0]},{head:['beanie',3]},{}];
+      for(let k=0;k<10;k++){ const i=ch3Make('pup0'), sgn=k<5?-1:1, j=(k%5)-2; try{ i.P.dress(k?(k*3+1)%PUP_COLORS.length:pupColorOf(o),WEAR[k]); }catch(e){} put(i,plat[sgn],j*2.5,.7,(j%2?-.9:.7),Math.PI+sgn*.5+j*.06,1.55); } }catch(e){} }
+}
+function arenaFly(v,ms){ const tall=ARENA.cam.aspect<1, V=v===0&&tall?['',[0,70,118],[0,5,2]]:AR_VIEWS[v], c=ARENA.cam, t=ARENA.ctl; ARENA.view=v;   /* an upright phone stands further back, so the whole arena fits */ ARENA.fly={t0:performance.now(),ms:ms==null?900:ms,p0:c.position.clone(),q0:t.target.clone(),p1:new THREE.Vector3(...V[1]),q1:new THREE.Vector3(...V[2])}; arenaHud(); }
+function arenaFrame(now){ ARENA.raf=0; if(!ARENA.on) return; const dt=Math.min(.05,(now-(ARENA.last||now))/1000); ARENA.last=now;
+  if(ARENA.fly){ const f=ARENA.fly, u=f.ms?Math.min(1,(now-f.t0)/f.ms):1, e=u*u*(3-2*u); ARENA.cam.position.lerpVectors(f.p0,f.p1,e); ARENA.ctl.target.lerpVectors(f.q0,f.q1,e); if(u>=1) ARENA.fly=null; }
+  ARENA.ctl.update(); if(!reduceMotion) ARENA.insts.forEach(i=>{ try{ i.ctl.update(dt); }catch(e){} }); ARENA.r.render(ARENA.sc,ARENA.cam); ARENA.raf=requestAnimationFrame(arenaFrame); }
+function arenaHud(){ const B=maniaBuilds||[], cur=ARENA.cur, b=B[cur]; if(!b) return;
+  document.getElementById('arWeek').textContent=(cur>5?'The final · build '+(cur-5)+' of 3':'Week '+(cur+1)+' of 6')+' · '+(cur>5?(cur===8?'Bloppit':'Everyone'):AR_FR[arWho(cur)][2]+'’s week');
+  document.getElementById('arSeg').innerHTML=B.map((x,i)=>`<i class="${i<cur?'d':i===cur?'c':''}"></i>`).join('');
+  document.getElementById('arView').textContent=AR_VIEWS[ARENA.view][0]; document.getElementById('arDots').innerHTML=AR_VIEWS.map((x,i)=>`<i class="${i===ARENA.view?'o':''}"></i>`).join('');
+  document.getElementById('arPlaySub').textContent='This week: '+(b.style||'a build')+' (a preview)'; }
+function arenaTip(i){ const B=maniaBuilds||[], b=B[i], cur=ARENA.cur, tip=document.getElementById('arTip'); if(!b) return;
+  const who=i<6?AR_FR[i][2]:i===8?'Bloppit':'Everyone', col='#'+arCol(i).toString(16).padStart(6,'0'), day=new Date(b.week+'T12:00:00Z').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+  let pic=''; if(i<=cur){ const smp=SAMPLES.find(x=>x.mania&&x.name===b.name); try{ pic=smp?smp.make()[0][1].toDataURL('image/png'):''; }catch(e){} }
+  tip.innerHTML=`<p class="ar-who" style="color:${col}">${escapeHTML(arWeek(i)+' · '+who)}</p>`+(i<=cur
+    ?`<h3>${escapeHTML(b.name)}</h3>${pic?`<img alt="" src="${pic}">`:''}<p>${i<cur?'Finished weeks stand here. Scores will show on this card.':'This week’s build is rising on the stage.'}</p><button class="primary" id="arTipGo" type="button">${i<cur?'Build it (a preview)':'Play (a preview)'}</button>`
+    :`<h3>${i===cur+1?'Next week’s build':'A build to come'}</h3><div class="ar-crate" style="background:${col}">?</div>${b.riddle?`<p>${escapeHTML(who)} says: <b>“${escapeHTML(b.riddle)}”</b></p>`:''}<p>Opens ${escapeHTML(day)}.${b.style?' '+escapeHTML(b.style)+'.':''}</p><button class="linkish" id="arTipGo" type="button">Dev: try it now</button>`)
+    +'<button class="ghost" id="arTipBack" type="button">Back</button>';
+  tip.hidden=false; document.getElementById('arTipBack').onclick=()=>{ tip.hidden=true; }; document.getElementById('arTipGo').onclick=()=>{ tip.hidden=true; arenaClose(); maniaPlay(i).catch(e=>console.warn(e)); }; }
+async function arenaOpen(){
+  if(!maniaBuilds||!maniaBuilds.length) return false; const el=document.getElementById('arena'); if(!arenaInit()) return false;
+  document.getElementById('maniaDlg').close(); el.hidden=false; document.body.classList.add('arena-on'); ARENA.on=true; document.getElementById('arTip').hidden=true;
+  ARENA.cur=Math.max(0,Math.min(maniaBuilds.length-1,ARENA.cur)); arenaSize(); arenaFly(0,0); arenaHud(); if(!ARENA.raf) ARENA.raf=requestAnimationFrame(arenaFrame);
+  await arenaBuild(); return true; }
+function arenaClose(){ ARENA.on=false; if(ARENA.raf){ cancelAnimationFrame(ARENA.raf); ARENA.raf=0; } document.getElementById('arena').hidden=true; document.body.classList.remove('arena-on'); }
+function arenaStep(d){ const n=(maniaBuilds||[]).length; if(!n) return; ARENA.cur=((ARENA.cur+d)%n+n)%n; document.getElementById('arTip').hidden=true; arenaHud(); arenaBuild(); }
+document.getElementById('arBack').onclick=()=>{ arenaClose(); maniaOpen(); maniaShow('dev'); };
+document.getElementById('arPrev').onclick=()=>arenaFly((ARENA.view+AR_VIEWS.length-1)%AR_VIEWS.length); document.getElementById('arNext').onclick=()=>arenaFly((ARENA.view+1)%AR_VIEWS.length);
+document.getElementById('arWkPrev').onclick=()=>arenaStep(-1); document.getElementById('arWkNext').onclick=()=>arenaStep(1);
+document.getElementById('arScore').onclick=()=>arenaFly(4); document.getElementById('arPlay').onclick=()=>{ const i=ARENA.cur; arenaClose(); maniaPlay(i).catch(e=>console.warn(e)); };
+addEventListener('keydown',e=>{ if(ARENA.on&&e.key==='Escape'&&!document.querySelector('dialog[open]')){ if(!document.getElementById('arTip').hidden) document.getElementById('arTip').hidden=true; else document.getElementById('arBack').click(); } });
+window.bloppitArena={open:arenaOpen,close:arenaClose,state:()=>({on:ARENA.on,cur:ARENA.cur,view:ARENA.view,picks:ARENA.picks.length,friends:ARENA.insts.length,meshes:(()=>{ let n=0; ARENA.world&&ARENA.world.traverse(m=>{ if(m.isMesh) n++; }); return n; })()}),tip:arenaTip,step:arenaStep,fly:arenaFly};   // for tests
 document.getElementById('hmMania').addEventListener('click',maniaOpen);
 window.bloppitMania={load:maniaLoad,play:maniaPlay,open:maniaOpen,list:()=>maniaShow('dev')};   // for tests
 function homeRoute(){
