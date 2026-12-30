@@ -1094,7 +1094,7 @@ body.bz-jump #view-blitz{visibility:hidden}
 .ar-tip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:#142022;border-radius:20px;padding:18px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.18);line-height:1.35}.ar-tip[hidden]{display:none}
 .ar-tip h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:23px;margin:0;color:#142022}.ar-who{font-size:13px;font-weight:800;margin:0 0 2px}.ar-tip img{max-height:150px;max-width:100%;margin:8px auto;display:block;image-rendering:pixelated}.ar-tip p{font-size:15px;margin:6px 0;color:#142022}
 .ar-tip button{display:block;width:100%;margin-top:10px}.ar-tip .ghost{background:#EEF1F3;color:#142022;border:0;border-radius:999px;padding:11px}.ar-tip .linkish{color:#0369BD}
-.arena [hidden]{display:none!important}
+.arena [hidden]{display:none!important}.arena:has(.ar-tip:not([hidden])) .ar-dev{display:none}   /* an open card would cover the dev rows on a small phone */
 .ar-tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:6px 14px 7px;border-radius:14px;background:#142022;color:#fff;text-align:center;white-space:nowrap;line-height:1.25;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .ar-tag.under{transform:translate(-50%,0)}.ar-tag b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:17px}.ar-tag small{display:block;font-size:12px;font-weight:700}
 .ar-tag-b{background:#D62F2A}.ar-tag-b.lock{background:#5B6B7A}
@@ -10696,8 +10696,9 @@ function isl3PlaceLabels(){ const box=ISL3.box; if(!box) return; const w=box.cli
 const CAM_TALL=a=>a<.8, CAM_DIR3=(a)=>{ if(a==null) a=ISL3&&ISL3.cam?ISL3.cam.aspect:1.5; return (CAM_TALL(a)?new THREE.Vector3(17,40,0):new THREE.Vector3(0,27,31)).normalize(); }, CAM_T3=new THREE.Vector3(.4,0,-2.4);
 function isl3Fit(cam,aspect){ const v=THREE.MathUtils.degToRad(cam.fov)/2, hf=Math.atan(Math.tan(v)*aspect), tall=CAM_TALL(aspect);
   if(ISL3.lufu){ const T=LUFU_T3, dir=(tall?new THREE.Vector3(1,14,22):new THREE.Vector3(0,9,31)).normalize(), need=Math.max(13.5/Math.tan(hf),9.5/Math.tan(v)), d=Math.max(15,Math.min(80,need)); cam.position.copy(T).addScaledVector(dir,d); cam.lookAt(T); return d; }   // low and close: the shore, the ship, the cliffs and the sky behind
-  const need=tall?Math.max(18.5/Math.tan(hf),21.5/Math.tan(v)*.93):Math.max((aspect<1?21:23.5)/Math.tan(hf),19/Math.tan(v)*.92);
-  const d=Math.max(24,Math.min(tall?170:84,need)); cam.position.copy(CAM_T3).addScaledVector(CAM_DIR3(aspect),d); cam.lookAt(CAM_T3); return d; }
+  const M=MANIA_ISLE?6.5:0; CAM_T3.set(.4+(M?(tall?5:4.5):0),0,-2.4);   // with the Bloppitmania arena across the water (dev login) the whole map makes room for it: wider on a wide screen, further down on an upright phone
+  const need=tall?Math.max((18.5+M*.45)/Math.tan(hf),(21.5+M)/Math.tan(v)*.93):Math.max(((aspect<1?21:23.5)+M)/Math.tan(hf),(19+M*.6)/Math.tan(v)*.92);
+  const d=Math.max(24,Math.min((tall?170:84)+M*5,need)); cam.position.copy(CAM_T3).addScaledVector(CAM_DIR3(aspect),d); cam.lookAt(CAM_T3); return d; }
 function isl3Size(){ const box=ISL3.box, r=ISL3.r; if(!box) return; if(ISL3.world&&box.clientWidth&&box.clientHeight&&CAM_TALL(box.clientWidth/box.clientHeight)!==!!ISL3.tallBuild&&!ISL3.revealing){ ISL3.tallBuild=!ISL3.tallBuild; ISL3.moved=false; setTimeout(()=>{ try{ renderIsland(); }catch(e){} },0); } const w=box.clientWidth||600, im=box.closest('.immersive'), top=im?(()=>{ const hd=document.querySelector('header.top'); const mn=document.querySelector('main'); return mn?Math.max(0,mn.getBoundingClientRect().top+scrollY):hd?hd.offsetHeight:0; })():0;   // where the page really starts under the bar (on iPhone the bar sits below the notch; a tucked-away bar doesn't count)
   const h=Math.round(im?Math.max(360,innerHeight-top):w<560?Math.min(w*1.1,innerHeight*.64):Math.min(w*.78,innerHeight*.72,720)); box.style.height=h+'px';
   const realmSwap=ISL3.fitRealm!==(ISL3.lufu?'lufu':'b'); if(realmSwap) ISL3.fitRealm=ISL3.lufu?'lufu':'b';   // a different world needs its own framing
@@ -10744,6 +10745,7 @@ function isl3Views(){ if(ISL3.lufu) return lufuViews();
   const v=[{id:'world',name:'Bloppitopia'},{id:'home',name:'Home Island',x:0,z:.4,R:HOME_R*1.08},{id:'friends',name:'Bloppit & '+(pupName(worldStore())||'your otter'),R:3.6,y:TOP3+1.25}];
   for(const id of Object.keys(ISLES)){ const I=ISL3.isles&&ISL3.isles[id]; if(I){ const h=I.g?Math.min(7.5,Math.max(0,new THREE.Box3().setFromObject(I.g).max.y)):0;   // tall landmarks: look a little higher and stand back so their tops fit
     v.push({id:'isle:'+id,name:isleCount(id,worldStore())>0?ISLES[id].name:ISLES[id].mystery?'Mystery Island':'A misty island',x:I.x,z:I.z,y:h*.32,R:Math.max(I.r*1.2,Math.hypot(I.r,h*.62)*1.08)}); } }
+  if(MANIA_ISLE&&ISL3.mania) v.push({id:'mania',name:'Bloppitmania',x:ISL3.mania.x,z:ISL3.mania.z,R:6.5});
   const cam=ISL3.cam, vf=cam?THREE.MathUtils.degToRad(cam.fov)/2:.5, hf=cam?Math.atan(Math.tan(vf)*cam.aspect):.6; for(const x of v) if(x.R) x.d=Math.max(7,x.R/Math.tan(Math.min(vf,hf))*1.05); return v; }
 function isl3GoView(i,dur){ const V=isl3Views(); if(!V.length||!ISL3.ctl) return; i=((i%V.length)+V.length)%V.length; const v=V[i]; ISL3.viewI=i; islandTipHide(); ISL3.zoomAt=null; isl3FreeLook(true);   // every view turns and tilts, the whole map too
   if(v.id==='world'){ isl3FlyHome(dur||900); ISL3.fly.done=()=>{ ISL3.moved=false; }; ISL3.ctl.minDistance=Math.max(9,ISL3.fitD*.55); ISL3.ctl.maxDistance=ISL3.fitD+6; }
@@ -12045,9 +12047,12 @@ function isl3BuildBloppitopia(o,W,add){
   if(lufuHome(o)){ /* lufu is home in its own world now (Chapter 2): see lufuBuild */ }
   else if(isleCount('moonstone',o)>0||mysteryOpen()){ const I=ISLES.moonstone, lg=new THREE.Group(), gl=mesh3(new THREE.SphereGeometry(.16,10,8),glow3('#E9DFFF'),0,TOP3+2,0); gl.castShadow=false; gl.userData.fly=3; lg.add(gl); lg.position.set(I.x,0,I.z); W.add(lg); }
   // the Bloppitmania arena, small across the water, with a lane of buoys from Home Island (dev login only for now)
-  if(MANIA_ISLE){ const [mx,mz]=isl3TallNow()?[-12.5,11.6]:[-11.5,14], L=Math.hypot(mx,mz), mg=arenaMini3(); mg.position.set(mx,0,mz); mg.rotation.y=Math.atan2(-mx,-mz); W.add(mg);
-    const C=['#D62F2A','#F4BC22','#0369BD','#FFFFFF'], k0=(HOME_R+1.2)/L, k1=(L-4.6)/L; for(let i=0;i<6;i++){ const k=k0+(k1-k0)*i/5; for(const sd of [-1,1]){ const b=mesh3(new THREE.BoxGeometry(.4,.3,.4),m3(C[(i+(sd>0?2:0))%4]),mx*k-mz/L*sd*.6,-1.3,mz*k+mx/L*sd*.6); W.add(b); } }
-    ISL3.labels.push({id:'mania',name:'Bloppitmania',sub:'Sail to the arena',x:mx,z:mz,y:3,act:()=>arenaFromIsle()}); }
+  ISL3.mania=null;
+  if(MANIA_ISLE){ const [mx,mz]=isl3TallNow()?[25,6.5]:[29,6], L=Math.hypot(mx,mz), mg=arenaMini3(); mg.position.set(mx,0,mz); mg.rotation.y=Math.atan2(-mx,-mz); W.add(mg);   // out in open water past the gap between Blitz Bay and Brickyard Cove: to the right on a wide screen, at the bottom on an upright phone
+    const C=['#D62F2A','#F4BC22','#0369BD','#FFFFFF'], k0=(HOME_R+1.4)/L, k1=(L-4.8)/L, N=9; for(let i=0;i<N;i++){ const k=k0+(k1-k0)*i/(N-1); for(const sd of [-1,1]){ const b=mesh3(new THREE.BoxGeometry(.4,.3,.4),m3(C[(i+(sd>0?2:0))%4]),mx*k-mz/L*sd*.75,-1.3,mz*k+mx/L*sd*.75); W.add(b); } }
+    const bt=boat3('#D62F2A',.8), kb=k0+.04; bt.position.set(mx*kb,-1.25,mz*kb); bt.rotation.y=Math.atan2(mx,mz)-Math.PI/2; W.add(bt);   // the boat waits at Home Island's end of the lane: the side you are on
+    ISL3.mania={x:mx,z:mz,boat:bt,k0:kb,k1};
+    ISL3.labels.push({id:'mania',name:'Bloppitmania',sub:'Sail to the arena',x:mx,z:mz,y:6.4,act:()=>arenaFromIsle()}); }
   const box=ISL3.box, tall=ISL3.tallBuild=!!(box&&box.clientWidth&&CAM_TALL(box.clientWidth/(box.clientHeight||box.clientWidth)));   // clouds sit behind the world, whichever way it's seen
   for(let i=0;i<5;i++){ const c=cloud3(), a=-24+i*12, b=-18+((i*7)%11); if(tall) c.position.set(b-6,10+(i%2)*2,a); else c.position.set(a,10+(i%2)*2,b); c.userData.cloud=i; c.userData.ax=tall?'z':'x'; W.add(c); }
   if(!ISL3.stars){ const g=new THREE.BufferGeometry(), p=[]; for(let i=0;i<260;i++){ const a=Math.random()*Math.PI*2, e=.15+Math.random()*1.2; p.push(Math.cos(a)*90*Math.cos(e),40+Math.sin(e)*60,Math.sin(a)*90*Math.cos(e)-30); }
@@ -14281,8 +14286,8 @@ async function maniaPlay(i,plain){
 const ARENA={on:false,cur:0,view:0,insts:[],picks:[]};
 const AR_FR=[['bloppit',0xD62F2A,'Bloppit'],['tiny',0x4B9F4A,'Tiny'],['nora',0x0A3463,'Nora'],['pippa',0xF2CD37,'Pippa'],['swoop',0x0055BF,'Swoop'],['bibi',0xFE8A18,'Bibi']];
 const arWho=i=>i<6?i:0, arCol=i=>i<6?AR_FR[i][1]:i===8?0x7B4BB7:0xF4BC22, arWeek=i=>i<6?'Week '+(i+1):'Final '+(i-5);
-const AR_VIEWS=[['The arena',[0,46,98],[0,3,8]],['The stage',[15,9,31],[0,6,3]],['The builds',[0,20,34],[0,5,-14]],['Your team',[-24,7,38],[-6,3,16]],['The scoreboard',[0,16,6],[0,17,-40]],['Bloppitopia',[-250,135,20],[10,0,118]]];
-const AR_WORLD=5, AR_WS=3.1, AR_WZ=225;   // the last view: zoomed out, with Bloppitopia across the water (its size and distance here)
+const AR_VIEWS=[['The arena',[0,46,98],[0,3,8]],['The stage',[15,9,31],[0,6,3]],['The builds',[0,20,34],[0,5,-14]],['Your team',[-24,7,38],[-6,3,16]],['The scoreboard',[0,16,6],[0,17,-40]],['Bloppitopia',[-400,225,300],[0,0,168]]];
+const AR_WORLD=5, AR_WS=4.6, AR_WZ=305;   // the last view: zoomed out, with Bloppitopia across the water (its size and distance here)
 function arenaLabel(txt,w,h,o){ o=o||{}; const cv=document.createElement('canvas'); cv.width=o.px||512; cv.height=Math.round(cv.width*h/w); const g=cv.getContext('2d');
   if(o.bg){ g.fillStyle=o.bg; g.fillRect(0,0,cv.width,cv.height); } const lines=[].concat(txt);
   lines.forEach((t,i)=>{ const big=i===0&&lines.length>1; g.font=`${Math.round(cv.height/(lines.length+.6)*(big?1:.8))}px "Lilita One","Nunito",sans-serif`; g.fillStyle=(o.cols&&o.cols[i])||o.fg||'#142022'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,cv.width/2,cv.height*(i+.6)/(lines.length+.2),cv.width*.96); });
@@ -14379,8 +14384,8 @@ async function arenaBuild(){
     try{ await ch3Get('pup0'); await ch3Model('pup0'); if(ARENA.token!==token) return; const o=worldStore(), WEAR=[accWear(o),{head:['beanie',1]},{neck:['bowtie',2]},{head:['straw',0]},{face:['glasses',0]},{head:['sailor',0]},{neck:['scarf',4]},{neck:['bowtie',0]},{head:['beanie',3]},{}];
       for(let k=0;k<10;k++){ const i=ch3Make('pup0'), sgn=k<5?-1:1, j=(k%5)-2; try{ i.P.dress(k?(k*3+1)%PUP_COLORS.length:pupColorOf(o),WEAR[k]); }catch(e){} put(i,plat[sgn],j*2.5,.7,(j%2?-.9:.7),Math.PI+sgn*.5+j*.06,1.55); } }catch(e){} }
 }
-function arenaLimits(){ const t=ARENA.ctl, w=ARENA.view===AR_WORLD; t.minDistance=w?150:14; t.maxDistance=w?760:150; }
-function arenaFly(v,ms){ const tall=ARENA.cam.aspect<1, V=v===0&&tall?['',[0,70,118],[0,5,2]]:v===AR_WORLD&&tall?['',[0,650,200],[0,0,84]]:AR_VIEWS[v], c=ARENA.cam, t=ARENA.ctl; ARENA.view=v;   /* an upright phone stands further back, so the whole arena fits; for Bloppitopia it looks down from above, the two places one above the other */ t.minDistance=1; t.maxDistance=4000;   /* a flight is free of the view's zoom limits; they come back when it lands */ ARENA.fly={t0:performance.now(),ms:ms==null?900:ms,p0:c.position.clone(),q0:t.target.clone(),p1:new THREE.Vector3(...V[1]),q1:new THREE.Vector3(...V[2])}; arenaHud(); }
+function arenaLimits(){ const t=ARENA.ctl, w=ARENA.view===AR_WORLD; t.minDistance=w?150:14; t.maxDistance=w?1150:150; }
+function arenaFly(v,ms){ const tall=ARENA.cam.aspect<1, V=v===0&&tall?['',[0,70,118],[0,5,2]]:v===AR_WORLD&&tall?['',[0,900,330],[0,0,160]]:AR_VIEWS[v], c=ARENA.cam, t=ARENA.ctl; ARENA.view=v;   /* an upright phone stands further back, so the whole arena fits; for Bloppitopia it looks down from above, the two places one above the other */ t.minDistance=1; t.maxDistance=4000;   /* a flight is free of the view's zoom limits; they come back when it lands */ ARENA.fly={t0:performance.now(),ms:ms==null?900:ms,p0:c.position.clone(),q0:t.target.clone(),p1:new THREE.Vector3(...V[1]),q1:new THREE.Vector3(...V[2])}; arenaHud(); }
 function arenaFrame(now){ ARENA.raf=0; if(!ARENA.on) return; const dt=Math.min(.05,(now-(ARENA.last||now))/1000); ARENA.last=now;
   if(ARENA.fly){ const f=ARENA.fly, u=f.ms?Math.min(1,(now-f.t0)/f.ms):1, e=u*u*(3-2*u); ARENA.cam.position.lerpVectors(f.p0,f.p1,e); ARENA.ctl.target.lerpVectors(f.q0,f.q1,e); if(u>=1){ ARENA.fly=null; arenaLimits(); } }
   if(ARENA.sail){ const S=ARENA.sail, u=Math.min(1,(now-S.t0)/1700), k=S.k0+(1-S.k0)*u*u*(3-2*u), [bx,bz]=arenaLane(k); if(ARENA.boat){ ARENA.boat.position.set(bx,-1.6,bz); const [nx,nz]=arenaLane(Math.min(1,k+.02)); ARENA.boat.rotation.y=Math.atan2(nx-bx,nz-bz)-Math.PI/2; } if(u>=1){ ARENA.sail=null; S.go(); return; } }
@@ -14398,10 +14403,11 @@ function arenaHud(){ const B=maniaBuilds||[], cur=ARENA.cur, b=B[cur]; if(!b) re
 // The two name tags of the Bloppitopia view follow their places as the camera moves
 function arenaTags(){ const c=ARENA.cam, b=ARENA.box, w=b.clientWidth, h=b.clientHeight, tall=c.aspect<1, v=new THREE.Vector3(); c.updateMatrixWorld();
   const put=(id,x,y,z,under)=>{ const el=document.getElementById(id); v.set(x,y,z).project(c); el.style.left=Math.round(Math.max(90,Math.min(w-90,(v.x+1)/2*w)))+'px'; el.style.top=Math.round((1-v.y)/2*h)+'px'; el.classList.toggle('under',!!under); el.style.visibility=v.z<1?'':'hidden'; };
-  if(tall){ put('arTagA',0,0,40,true); put('arTagB',0,0,AR_WZ-66); } else { put('arTagA',0,32,0); put('arTagB',0,30,AR_WZ); } ARENA.tagged=true; }
+  if(tall){ put('arTagA',0,0,40,true); put('arTagB',0,0,AR_WZ-96); } else { put('arTagA',0,32,0); put('arTagB',0,46,AR_WZ); } ARENA.tagged=true; }
 // Bloppitopia across the water from the arena (Steff, 29 Dec 2026): the player's own world, as far as it is built, with a lane
 // of brick buoys and a boat from the jetty when it is theirs to sail to; grey under mist when it isn't (a competition code only).
 // Built from Bloppitopia's own makers but with no friends, models, decorations or labels, and nothing of ISL3 is touched.
+const AR_MOOR=.03;
 function arenaLane(k){ const z1=AR_WZ-HOME_R*AR_WS-14; return [-16*Math.sin(k*Math.PI),84+k*(z1-84)]; }
 function arenaWorldAdd(W,token){ setTimeout(()=>{ if(ARENA.token!==token||!ARENA.on||ARENA.world!==W) return;
   if(ARENA.wg){ W.remove(ARENA.wg); ARENA.picks=ARENA.picks.filter(p=>p!==ARENA.wg); } ARENA.boat=null;
@@ -14421,11 +14427,13 @@ function arenaWorldAdd(W,token){ setTimeout(()=>{ if(ARENA.token!==token||!ARENA
   else { const C=[0xD62F2A,0xF4BC22,0x0369BD,0xFFFFFF];
     for(let i=0;i<15;i++){ const [x,z]=arenaLane(i/14); for(const sd of [-1,1]){ const mt=m3('#'+C[(i+(sd>0?2:0))%4].toString(16).padStart(6,'0')), y=Math.sin(i)*.15; const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.5,2.6),mt); b.position.set(x+sd*7,-1.5+y,z); G.add(b);
         const st=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.4,12),mt); st.position.set(x+sd*7,-.6+y,z); G.add(st); } }
-    const bt=boat3('#D62F2A',5.5), [bx,bz]=arenaLane(.45); bt.position.set(bx,-1.6,bz); bt.rotation.y=Math.PI/2-.15; G.add(bt); ARENA.boat=bt; }
+    const bt=boat3('#D62F2A',5.5), [bx,bz]=arenaLane(AR_MOOR), [nx,nz]=arenaLane(AR_MOOR+.02); bt.position.set(bx,-1.6,bz); bt.rotation.y=Math.atan2(nx-bx,nz-bz)-Math.PI/2; G.add(bt); ARENA.boat=bt; }   // moored at the arena's jetty: the side you are on
   W.add(G); ARENA.picks.push(G); ARENA.r.shadowMap.needsUpdate=true;   /* or the boat's shadow stays on the water after the lane has gone */ arenaHud(); },80); }
 // Sail to Bloppitopia: the boat runs down the lane, then the island map opens; from there the arena's label sails back
-function arenaSail(){ if(ARENA.sail||ARENA.locked) return; const go=()=>{ arenaClose(); homeGo('island'); }; if(reduceMotion||!ARENA.boat){ go(); return; } ARENA.sail={t0:performance.now(),k0:.45,go}; }
-function arenaFromIsle(){ ARENA.from='isle'; arenaOpen().then(ok=>{ if(!ok) ARENA.from=''; }); }
+function arenaSail(){ if(ARENA.sail||ARENA.locked) return; const go=()=>{ arenaClose(); homeGo('island'); }; if(reduceMotion||!ARENA.boat){ go(); return; } ARENA.sail={t0:performance.now(),k0:AR_MOOR,go}; }
+function arenaFromIsle(){ const M=ISL3.mania, go=()=>{ ARENA.from='isle'; arenaOpen().then(ok=>{ if(!ok) ARENA.from=''; }); };
+  if(!M||!M.boat||reduceMotion){ go(); return; } if(M.sailing) return; M.sailing=true;   // the boat runs down the lane to the arena first, as it does on the way over
+  const t0=performance.now(), step=now=>{ const u=Math.min(1,(now-t0)/1500), k=M.k0+(M.k1-M.k0)*u*u*(3-2*u); M.boat.position.set(M.x*k,-1.25,M.z*k); if(u<1&&ISL3.mania===M&&tab==='island') requestAnimationFrame(step); else { M.sailing=false; if(ISL3.mania===M) M.boat.position.set(M.x*M.k0,-1.25,M.z*M.k0); if(tab==='island') go(); } }; requestAnimationFrame(step); }
 // The arena as Bloppitopia's map shows it: a small island with the stage, the seats in the friends' colours and the arch
 function arenaMini3(){ const g=new THREE.Group(), bx=(w,h,d,c,x,y,z,ry)=>{ const m=mesh3(new THREE.BoxGeometry(w,h,d),m3(c),x,y,z); if(ry) m.rotation.y=ry; g.add(m); return m; }, cy=(r,h,c,y)=>g.add(mesh3(new THREE.CylinderGeometry(r,r,h,28),m3(c),0,y,0));
   g.add(islandBody3(blob3(0,0,3.4,3.1,26),0,0,3.1,true)); cy(2.55,.06,'#FBF3DC',TOP3+.03); cy(.8,.2,'#D62F2A',TOP3+.14); cy(.64,.08,'#FFFFFF',TOP3+.28); bx(.3,.3,.3,'#F4BC22',0,TOP3+.47,0);

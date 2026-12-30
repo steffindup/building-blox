@@ -115,6 +115,17 @@ Bermuda), so time is short and decisions are his.
   puts them back when it lands), the haze stands back with the camera, and the two name tags are placed after the
   controls have turned the camera (placed before, the first frame put them where the last view looked). An upright phone
   sees the two places from above, one over the other.
+  **Sizes and boats (Steff, 30 Dec 2026: from the arena "Bloppitopia feels too small", on the map "Bloppitmania feels
+  squeezed in but the size is better", and the boat belongs "on the side of the current play"):** from the arena,
+  Bloppitopia is drawn larger and further off (`AR_WS` 4.6, `AR_WZ` 305) and the view's camera stands on Bloppitopia's
+  side, so it is the nearer, bigger place. On the map the arena island keeps its size but stands out in open water past
+  the gap between Blitz Bay and Brickyard Cove, with a longer lane of buoys, and the whole-map view makes room for it
+  (`isl3Fit` moves `CAM_T3` and stands further back while `MANIA_ISLE` is on; "Bloppitmania" is also one of the map's
+  views). The boat waits at the end of the lane you are on: the arena's jetty in the arena (`AR_MOOR`), Home Island's end
+  on the map, and it runs down the lane both ways before the other place opens (`arenaSail`, `arenaFromIsle`). On a phone
+  the arena island's label still covers most of the small island. **A text check that passes here can fail on GitHub**
+  (30 Dec 2026): with the real fonts the arena's card was taller, and an open tip card covered its dev rows on a small
+  phone; they are hidden while a tip is open (`.arena:has(.ar-tip:not([hidden])) .ar-dev`).
   **Coming soon in the game (24 Dec 2026):** the
   home page has a "Bloppitmania 2027 · Coming soon" tile (`#hmMania`) that opens a card (`maniaOpen`): what it is, the
   dates, "Grown-ups: find out more" (bloppit.com/mania) and a small **Dev login** behind the grown-ups gate. The key is
