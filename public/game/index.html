@@ -1094,6 +1094,14 @@ body.bz-jump #view-blitz{visibility:hidden}
 .ar-tip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 32px));max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:#142022;border-radius:20px;padding:18px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.18);line-height:1.35}.ar-tip[hidden]{display:none}
 .ar-tip h3{font-family:'Lilita One',sans-serif;font-weight:400;font-size:23px;margin:0;color:#142022}.ar-who{font-size:13px;font-weight:800;margin:0 0 2px}.ar-tip img{max-height:150px;max-width:100%;margin:8px auto;display:block;image-rendering:pixelated}.ar-tip p{font-size:15px;margin:6px 0;color:#142022}
 .ar-tip button{display:block;width:100%;margin-top:10px}.ar-tip .ghost{background:#EEF1F3;color:#142022;border:0;border-radius:999px;padding:11px}.ar-tip .linkish{color:#0369BD}
+.arena [hidden]{display:none!important}
+.ar-tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);padding:6px 14px 7px;border-radius:14px;background:#142022;color:#fff;text-align:center;white-space:nowrap;line-height:1.25;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.ar-tag.under{transform:translate(-50%,0)}.ar-tag b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:17px}.ar-tag small{display:block;font-size:12px;font-weight:700}
+.ar-tag-b{background:#D62F2A}.ar-tag-b.lock{background:#5B6B7A}
+.ar-lock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));width:min(430px,calc(100vw - 24px));background:rgba(30,45,54,.94);color:#fff;border-radius:16px;padding:12px 16px;text-align:center;line-height:1.3}
+.ar-lock b{display:block;font-family:'Lilita One',sans-serif;font-weight:400;font-size:17px}.ar-lock span{display:block;font-size:13px;margin-top:2px}
+.ar-lock button{margin-top:9px;border:0;border-radius:999px;background:#3a4a54;color:#fff;padding:8px 16px;font:inherit;font-size:13px;font-weight:700;line-height:1.25}
+.arena.lockv .ar-views{bottom:calc(150px + env(safe-area-inset-bottom))}.ar-dev .ar-wide{width:auto;border-radius:999px;padding:0 12px;font-size:13px;font-family:inherit;font-weight:700}
 .ar-crate{width:110px;height:110px;margin:10px auto;border-radius:12px;display:grid;place-items:center;font-family:'Lilita One',sans-serif;font-size:64px;color:#fff;border-top:15px solid #142022;border-bottom:15px solid #142022}
 #maniaList .mb-arena{border-color:#F4BC22;background:color-mix(in srgb,#F4BC22 16%,var(--page))}
 #maniaList{display:grid;gap:8px;max-height:min(56vh,420px);overflow:auto}#maniaList .mb{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--page);color:var(--ink);font:inherit;cursor:pointer;line-height:1.3}#maniaList .mb small{grid-column:2;opacity:.75;font-size:12px}#maniaList .mb .wk{grid-row:1 / span 2;align-self:center;font-weight:800;font-size:12px;white-space:nowrap}#maniaList .mb-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:12px}
@@ -2804,10 +2812,15 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
   <div class="arena-box" id="arenaBox"></div>
   <button class="ar-pill ar-back" id="arBack" type="button">‹ Back</button>
   <div class="ar-card"><b id="arWeek"></b><span class="ar-sub">Bloppitmania arena · a preview, nothing is saved</span><div class="ar-seg" id="arSeg"></div>
-    <div class="ar-dev">Dev: the week shown <button id="arWkPrev" type="button" aria-label="The week before">‹</button><button id="arWkNext" type="button" aria-label="The week after">›</button></div></div>
+    <div class="ar-dev">Dev: the week shown <button id="arWkPrev" type="button" aria-label="The week before">‹</button><button id="arWkNext" type="button" aria-label="The week after">›</button></div>
+    <div class="ar-dev">Dev: Bloppitopia is <button class="ar-wide" id="arLockDev" type="button">connected</button></div></div>
   <button class="ar-pill ar-score" id="arScore" type="button">Scoreboard</button>
   <div class="ar-pill ar-views"><button id="arPrev" type="button" aria-label="The view before">‹</button><div><span id="arView"></span><div class="ar-dots" id="arDots"></div></div><button id="arNext" type="button" aria-label="The next view">›</button></div>
   <button class="ar-pill ar-play" id="arPlay" type="button">Play<small id="arPlaySub"></small></button>
+  <div class="ar-tag ar-tag-a" id="arTagA" hidden><b>Bloppitmania 2027</b><small>You are here</small></div>
+  <div class="ar-tag ar-tag-b" id="arTagB" hidden><b>Bloppitopia</b><small id="arTagBSub"></small></div>
+  <button class="ar-pill ar-play" id="arSail" type="button" hidden>Sail to Bloppitopia</button>
+  <div class="ar-lock" id="arLock" hidden><b>Bloppitopia is not part of the competition</b><span>It’s Bloppit’s own world of islands, waiting in the mist.</span><button id="arLockMore" type="button">Grown-ups: find out more</button></div>
   <div class="ar-tip" id="arTip" role="dialog" aria-label="About this build" hidden></div>
 </div>
 <dialog class="windlg mathdlg" id="gateDlg" aria-labelledby="gateTitle">
@@ -10456,6 +10469,7 @@ function islandBody3(P,cx,cz,seed,sand){
   g.position.set(cx,0,cz); return g;
 }
 const TOP3=.36;   // height of the grass
+var MANIA_ISLE=false;   // the Bloppitmania arena shows as an island on the map once the dev login has loaded the builds (29 Dec 2026)
 function tree3(x,z,s,seed){ s=s||1; const g=new THREE.Group(); g.add(cyl3(.1*s,.15*s,.7*s,5,'#7A4E2E',0,0,0));
   const c=mesh3(new THREE.IcosahedronGeometry(.55*s,0),m3(seed%3?'#4FB33A':'#3E9E36'),0,1.05*s,0); c.scale.set(1,1.15,1); c.rotation.y=seed; g.add(c);
   if(seed%2){ const c2=mesh3(new THREE.IcosahedronGeometry(.38*s,0),m3('#5CC046'),.32*s,.75*s,.15*s); g.add(c2); }
@@ -12030,6 +12044,10 @@ function isl3BuildBloppitopia(o,W,add){
   // lufu: a light glimpsed over Moonstone Isle until the mystery is solved, then at home beside your otter
   if(lufuHome(o)){ /* lufu is home in its own world now (Chapter 2): see lufuBuild */ }
   else if(isleCount('moonstone',o)>0||mysteryOpen()){ const I=ISLES.moonstone, lg=new THREE.Group(), gl=mesh3(new THREE.SphereGeometry(.16,10,8),glow3('#E9DFFF'),0,TOP3+2,0); gl.castShadow=false; gl.userData.fly=3; lg.add(gl); lg.position.set(I.x,0,I.z); W.add(lg); }
+  // the Bloppitmania arena, small across the water, with a lane of buoys from Home Island (dev login only for now)
+  if(MANIA_ISLE){ const [mx,mz]=isl3TallNow()?[-12.5,11.6]:[-11.5,14], L=Math.hypot(mx,mz), mg=arenaMini3(); mg.position.set(mx,0,mz); mg.rotation.y=Math.atan2(-mx,-mz); W.add(mg);
+    const C=['#D62F2A','#F4BC22','#0369BD','#FFFFFF'], k0=(HOME_R+1.2)/L, k1=(L-4.6)/L; for(let i=0;i<6;i++){ const k=k0+(k1-k0)*i/5; for(const sd of [-1,1]){ const b=mesh3(new THREE.BoxGeometry(.4,.3,.4),m3(C[(i+(sd>0?2:0))%4]),mx*k-mz/L*sd*.6,-1.3,mz*k+mx/L*sd*.6); W.add(b); } }
+    ISL3.labels.push({id:'mania',name:'Bloppitmania',sub:'Sail to the arena',x:mx,z:mz,y:3,act:()=>arenaFromIsle()}); }
   const box=ISL3.box, tall=ISL3.tallBuild=!!(box&&box.clientWidth&&CAM_TALL(box.clientWidth/(box.clientHeight||box.clientWidth)));   // clouds sit behind the world, whichever way it's seen
   for(let i=0;i<5;i++){ const c=cloud3(), a=-24+i*12, b=-18+((i*7)%11); if(tall) c.position.set(b-6,10+(i%2)*2,a); else c.position.set(a,10+(i%2)*2,b); c.userData.cloud=i; c.userData.ax=tall?'z':'x'; W.add(c); }
   if(!ISL3.stars){ const g=new THREE.BufferGeometry(), p=[]; for(let i=0;i<260;i++){ const a=Math.random()*Math.PI*2, e=.15+Math.random()*1.2; p.push(Math.cos(a)*90*Math.cos(e),40+Math.sin(e)*60,Math.sin(a)*90*Math.cos(e)-30); }
@@ -14177,7 +14195,7 @@ async function maniaFetch(k){
   const j=await r.json(); return Array.isArray(j.builds)?j.builds:[];
 }
 function maniaLoad(list){   // each build becomes a hidden model for this visit only
-  maniaBuilds=list.filter(b=>b&&b.name&&Array.isArray(b.rows));
+  maniaBuilds=list.filter(b=>b&&b.name&&Array.isArray(b.rows)); MANIA_ISLE=maniaBuilds.length>0; ISL3.sig='';
   for(const b of maniaBuilds){
     const e='.'.repeat(b.rows[0].length+2), rows=[e,...b.rows.map(r=>'.'+r+'.'),e];   // one empty stud all round, so the game sees the background
     const ws={size:b.rows.length,shape:'flat',...(b.ws||{})}; delete ws.mirror;   // the Weekly path builds it plain; Pippa's style comes from the level path (maniaPlay)
@@ -14196,8 +14214,8 @@ function maniaListDraw(){
     +(maniaBuilds.length?'<button class="mb mb-arena" id="maniaArena" type="button"><span class="wk">New</span><b>Open the arena</b><small>The stage, the row of builds, the seats and your team</small></button>':'')
     +'<div class="mb-foot"><button class="linkish" id="maniaOut" type="button">Log out</button><button class="primary sm" id="maniaClose" type="button">Done</button></div>';
   box.querySelectorAll('.mb[data-i]').forEach(x=>x.onclick=()=>maniaPlay(+x.dataset.i).catch(e=>console.warn(e)));
-  { const ab=document.getElementById('maniaArena'); if(ab) ab.onclick=()=>arenaOpen().catch(e=>console.warn(e)); }
-  document.getElementById('maniaOut').onclick=()=>{ maniaKeySet(''); maniaBuilds=null; maniaShow('info'); };
+  { const ab=document.getElementById('maniaArena'); if(ab) ab.onclick=()=>{ ARENA.from=''; arenaOpen().catch(e=>console.warn(e)); }; }
+  document.getElementById('maniaOut').onclick=()=>{ maniaKeySet(''); maniaBuilds=null; MANIA_ISLE=false; ISL3.sig=''; maniaShow('info'); };
   document.getElementById('maniaClose').onclick=()=>document.getElementById('maniaDlg').close();
 }
 function maniaShow(which){
@@ -14263,7 +14281,8 @@ async function maniaPlay(i,plain){
 const ARENA={on:false,cur:0,view:0,insts:[],picks:[]};
 const AR_FR=[['bloppit',0xD62F2A,'Bloppit'],['tiny',0x4B9F4A,'Tiny'],['nora',0x0A3463,'Nora'],['pippa',0xF2CD37,'Pippa'],['swoop',0x0055BF,'Swoop'],['bibi',0xFE8A18,'Bibi']];
 const arWho=i=>i<6?i:0, arCol=i=>i<6?AR_FR[i][1]:i===8?0x7B4BB7:0xF4BC22, arWeek=i=>i<6?'Week '+(i+1):'Final '+(i-5);
-const AR_VIEWS=[['The arena',[0,46,98],[0,3,8]],['The stage',[15,9,31],[0,6,3]],['The builds',[0,20,34],[0,5,-14]],['Your team',[-24,7,38],[-6,3,16]],['The scoreboard',[0,16,6],[0,17,-40]]];
+const AR_VIEWS=[['The arena',[0,46,98],[0,3,8]],['The stage',[15,9,31],[0,6,3]],['The builds',[0,20,34],[0,5,-14]],['Your team',[-24,7,38],[-6,3,16]],['The scoreboard',[0,16,6],[0,17,-40]],['Bloppitopia',[-250,135,20],[10,0,118]]];
+const AR_WORLD=5, AR_WS=3.1, AR_WZ=225;   // the last view: zoomed out, with Bloppitopia across the water (its size and distance here)
 function arenaLabel(txt,w,h,o){ o=o||{}; const cv=document.createElement('canvas'); cv.width=o.px||512; cv.height=Math.round(cv.width*h/w); const g=cv.getContext('2d');
   if(o.bg){ g.fillStyle=o.bg; g.fillRect(0,0,cv.width,cv.height); } const lines=[].concat(txt);
   lines.forEach((t,i)=>{ const big=i===0&&lines.length>1; g.font=`${Math.round(cv.height/(lines.length+.6)*(big?1:.8))}px "Lilita One","Nunito",sans-serif`; g.fillStyle=(o.cols&&o.cols[i])||o.fg||'#142022'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,cv.width/2,cv.height*(i+.6)/(lines.length+.2),cv.width*.96); });
@@ -14282,13 +14301,20 @@ function arenaInit(){
   const fogC=new THREE.Color('#BFE6F7').convertSRGBToLinear(); r.setClearColor(fogC);
   const sc=new THREE.Scene(); sc.fog=new THREE.Fog(fogC,190,460); sc.add(new THREE.HemisphereLight(0xffffff,0x6aa8c8,.68));
   const sun=new THREE.DirectionalLight(0xffffff,.92); sun.position.set(-55,100,65); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); { const c=sun.shadow.camera; c.left=-85; c.right=85; c.top=85; c.bottom=-85; c.near=10; c.far=300; } sun.shadow.bias=-.0007; sc.add(sun);
-  const cam=new THREE.PerspectiveCamera(36,1,.5,900), ctl=new THREE.OrbitControls(cam,r.domElement);
+  const cam=new THREE.PerspectiveCamera(36,1,.5,3200), ctl=new THREE.OrbitControls(cam,r.domElement);
   ctl.enablePan=false; ctl.enableDamping=true; ctl.dampingFactor=.12; ctl.minDistance=14; ctl.maxDistance=150; ctl.maxPolarAngle=1.45; ctl.minAzimuthAngle=-2.2; ctl.maxAzimuthAngle=2.2;   // most of the way round, never behind the seats
   Object.assign(ARENA,{r,sc,cam,ctl,box});
   // a tap (not a drag) on a plinth, a crate or the stage opens its card
   let down=null; r.domElement.addEventListener('pointerdown',e=>{ down=[e.clientX,e.clientY]; });
   r.domElement.addEventListener('pointerup',e=>{ if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>8) return; const q=r.domElement.getBoundingClientRect(), v=new THREE.Vector2(((e.clientX-q.left)/q.width)*2-1,-((e.clientY-q.top)/q.height)*2+1), rc=new THREE.Raycaster(); rc.setFromCamera(v,cam);
     const hit=rc.intersectObjects(ARENA.picks,true)[0]; if(!hit) return; let o=hit.object; while(o&&o.userData.pick==null) o=o.parent; if(o) arenaTip(o.userData.pick); });
+  // zooming out past the widest view carries on to Bloppitopia, and zooming in from there comes back (wheel or pinch)
+  const edge=out=>{ if(ARENA.fly||ARENA.sail) return; const d=cam.position.distanceTo(ctl.target); if(out&&ARENA.view!==AR_WORLD&&d>=ctl.maxDistance-1) arenaFly(AR_WORLD); else if(!out&&ARENA.view===AR_WORLD&&d<=ctl.minDistance+1) arenaFly(0); };
+  r.domElement.addEventListener('wheel',e=>edge(e.deltaY>0),{passive:true});
+  { const pts=new Map(); let gap0=0; const gap=()=>{ const [a,b]=[...pts.values()]; return Math.hypot(a[0]-b[0],a[1]-b[1]); }, off=e=>{ pts.delete(e.pointerId); gap0=0; };
+    r.domElement.addEventListener('pointerdown',e=>{ pts.set(e.pointerId,[e.clientX,e.clientY]); gap0=pts.size===2?gap():0; });
+    r.domElement.addEventListener('pointermove',e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,[e.clientX,e.clientY]); if(pts.size!==2||!gap0) return; const g=gap(); if(g<gap0-40){ gap0=g; edge(true); } else if(g>gap0+40){ gap0=g; edge(false); } });
+    r.domElement.addEventListener('pointerup',off); r.domElement.addEventListener('pointercancel',off); }
   addEventListener('resize',()=>{ if(ARENA.on) arenaSize(); });
   return true; }
 function arenaSize(){ const b=ARENA.box, w=b.clientWidth||innerWidth, h=b.clientHeight||innerHeight; ARENA.r.setSize(w,h); ARENA.cam.aspect=w/h; ARENA.cam.fov=w<h?52:36; ARENA.cam.updateProjectionMatrix(); }
@@ -14297,7 +14323,7 @@ async function arenaBuild(){
   const W=new THREE.Group(), A=new THREE.Group(); A.position.y=.36; W.add(A); ARENA.world=W; ARENA.insts=[]; ARENA.picks=[]; sc.add(W); const token=ARENA.token=(ARENA.token||0)+1;
   const hex=c=>'#'+c.toString(16).padStart(6,'0'), add=(geo,c,x,y,z,par)=>{ const m=new THREE.Mesh(geo,typeof c==='number'?m3(hex(c)):c); m.position.set(x,y,z); m.castShadow=m.receiveShadow=true; (par||A).add(m); return m; };
   // Bloppitopia's own sea, island, trees and clouds
-  { const sea=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshStandardMaterial({color:new THREE.Color('#22B4EE').convertSRGBToLinear(),roughness:.5})); sea.rotation.x=-Math.PI/2; sea.position.y=-1.9; sea.receiveShadow=true; W.add(sea);
+  { const sea=new THREE.Mesh(new THREE.PlaneGeometry(5200,5200),new THREE.MeshStandardMaterial({color:new THREE.Color('#22B4EE').convertSRGBToLinear(),roughness:.5})); sea.rotation.x=-Math.PI/2; sea.position.y=-1.9; sea.receiveShadow=true; W.add(sea);
     W.add(islandBody3(blob3(0,2,60,3.1,72),0,2,3.1,true));
     for(let i=0;i<26;i++){ const a=i/26*Math.PI*2; if(Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<.34) continue; const r=53+(i%3)*1.6; W.add(tree3(Math.sin(a)*r,2+Math.cos(a)*r,3.6+(i%4)*.5,i+1)); }
     [[-70,46,-70,8],[-20,58,-110,10],[55,50,-90,9],[95,44,-30,7],[-105,40,-10,7],[30,62,-140,11]].forEach(([x,y,z,s])=>{ const c=cloud3(); c.position.set(x,y,z); c.scale.setScalar(s); c.traverse(m=>{ if(m.isMesh) m.material.fog=false; }); W.add(c); }); }
@@ -14343,7 +14369,7 @@ async function arenaBuild(){
   // the team platforms
   const plat={}; for(const sgn of [-1,1]){ const o=new THREE.Group(); o.position.set(sgn*13.5,.2,25); o.rotation.y=sgn*.62; A.add(o); plat[sgn]=o; add(new THREE.BoxGeometry(13,.7,5.6),0xF4BC22,0,.35,0,o); add(new THREE.BoxGeometry(13.5,.3,6.1),0xFFFFFF,0,.15,0,o);
     if(sgn<0){ const t=arenaLabel('Your team',6.4,.62,{px:1024}); t.position.set(0,.36,2.82); o.add(t); } }
-  ARENA.r.shadowMap.needsUpdate=true; ARENA.dirty=true;
+  ARENA.r.shadowMap.needsUpdate=true; ARENA.dirty=true; ARENA.wg=null; ARENA.boat=null; arenaWorldAdd(W,token);
   // Bloppit, his friends and the team's pups arrive as their models load
   const spots={bloppit:[-6.6,1.3,8.6,.5],tiny:[-15,.2,13,.7],nora:[-19,.2,2,.9],pippa:[15,.2,13,-.7],swoop:[19,.2,2,-.9],bibi:[13,.2,-6,-.5]}; if(cur<6&&cur>0) spots[AR_FR[cur][0]]=[6.6,1.3,8.6,-.5];
   if(cur>5) ['tiny','nora','bloppit','pippa','swoop','bibi'].forEach((id,k)=>{ const a=(k-2.5)*.42; spots[id]=[Math.sin(a)*7.6,1.3,6+Math.cos(a)*7.2+((k===2||k===3)?1.2:0),a*.6]; });
@@ -14353,16 +14379,62 @@ async function arenaBuild(){
     try{ await ch3Get('pup0'); await ch3Model('pup0'); if(ARENA.token!==token) return; const o=worldStore(), WEAR=[accWear(o),{head:['beanie',1]},{neck:['bowtie',2]},{head:['straw',0]},{face:['glasses',0]},{head:['sailor',0]},{neck:['scarf',4]},{neck:['bowtie',0]},{head:['beanie',3]},{}];
       for(let k=0;k<10;k++){ const i=ch3Make('pup0'), sgn=k<5?-1:1, j=(k%5)-2; try{ i.P.dress(k?(k*3+1)%PUP_COLORS.length:pupColorOf(o),WEAR[k]); }catch(e){} put(i,plat[sgn],j*2.5,.7,(j%2?-.9:.7),Math.PI+sgn*.5+j*.06,1.55); } }catch(e){} }
 }
-function arenaFly(v,ms){ const tall=ARENA.cam.aspect<1, V=v===0&&tall?['',[0,70,118],[0,5,2]]:AR_VIEWS[v], c=ARENA.cam, t=ARENA.ctl; ARENA.view=v;   /* an upright phone stands further back, so the whole arena fits */ ARENA.fly={t0:performance.now(),ms:ms==null?900:ms,p0:c.position.clone(),q0:t.target.clone(),p1:new THREE.Vector3(...V[1]),q1:new THREE.Vector3(...V[2])}; arenaHud(); }
+function arenaLimits(){ const t=ARENA.ctl, w=ARENA.view===AR_WORLD; t.minDistance=w?150:14; t.maxDistance=w?760:150; }
+function arenaFly(v,ms){ const tall=ARENA.cam.aspect<1, V=v===0&&tall?['',[0,70,118],[0,5,2]]:v===AR_WORLD&&tall?['',[0,650,200],[0,0,84]]:AR_VIEWS[v], c=ARENA.cam, t=ARENA.ctl; ARENA.view=v;   /* an upright phone stands further back, so the whole arena fits; for Bloppitopia it looks down from above, the two places one above the other */ t.minDistance=1; t.maxDistance=4000;   /* a flight is free of the view's zoom limits; they come back when it lands */ ARENA.fly={t0:performance.now(),ms:ms==null?900:ms,p0:c.position.clone(),q0:t.target.clone(),p1:new THREE.Vector3(...V[1]),q1:new THREE.Vector3(...V[2])}; arenaHud(); }
 function arenaFrame(now){ ARENA.raf=0; if(!ARENA.on) return; const dt=Math.min(.05,(now-(ARENA.last||now))/1000); ARENA.last=now;
-  if(ARENA.fly){ const f=ARENA.fly, u=f.ms?Math.min(1,(now-f.t0)/f.ms):1, e=u*u*(3-2*u); ARENA.cam.position.lerpVectors(f.p0,f.p1,e); ARENA.ctl.target.lerpVectors(f.q0,f.q1,e); if(u>=1) ARENA.fly=null; }
-  ARENA.ctl.update(); if(!reduceMotion) ARENA.insts.forEach(i=>{ try{ i.ctl.update(dt); }catch(e){} }); ARENA.r.render(ARENA.sc,ARENA.cam); ARENA.raf=requestAnimationFrame(arenaFrame); }
+  if(ARENA.fly){ const f=ARENA.fly, u=f.ms?Math.min(1,(now-f.t0)/f.ms):1, e=u*u*(3-2*u); ARENA.cam.position.lerpVectors(f.p0,f.p1,e); ARENA.ctl.target.lerpVectors(f.q0,f.q1,e); if(u>=1){ ARENA.fly=null; arenaLimits(); } }
+  if(ARENA.sail){ const S=ARENA.sail, u=Math.min(1,(now-S.t0)/1700), k=S.k0+(1-S.k0)*u*u*(3-2*u), [bx,bz]=arenaLane(k); if(ARENA.boat){ ARENA.boat.position.set(bx,-1.6,bz); const [nx,nz]=arenaLane(Math.min(1,k+.02)); ARENA.boat.rotation.y=Math.atan2(nx-bx,nz-bz)-Math.PI/2; } if(u>=1){ ARENA.sail=null; S.go(); return; } }
+  { const d=ARENA.cam.position.distanceTo(ARENA.ctl.target), f=ARENA.sc.fog; f.near=Math.max(190,d*1.7); f.far=Math.max(460,d*4.8); }   // the haze stands back as the camera does, so Bloppitopia is clear from far out
+  ARENA.ctl.update(); if(ARENA.view===AR_WORLD&&!ARENA.fly) arenaTags();   /* after the controls have turned the camera, or the first frame put the tags where the last view looked */
+  if(!reduceMotion) ARENA.insts.forEach(i=>{ try{ i.ctl.update(dt); }catch(e){} }); ARENA.r.render(ARENA.sc,ARENA.cam); ARENA.raf=requestAnimationFrame(arenaFrame); }
 function arenaHud(){ const B=maniaBuilds||[], cur=ARENA.cur, b=B[cur]; if(!b) return;
   document.getElementById('arWeek').textContent=(cur>5?'The final · build '+(cur-5)+' of 3':'Week '+(cur+1)+' of 6')+' · '+(cur>5?(cur===8?'Bloppit':'Everyone'):AR_FR[arWho(cur)][2]+'’s week');
   document.getElementById('arSeg').innerHTML=B.map((x,i)=>`<i class="${i<cur?'d':i===cur?'c':''}"></i>`).join('');
   document.getElementById('arView').textContent=AR_VIEWS[ARENA.view][0]; document.getElementById('arDots').innerHTML=AR_VIEWS.map((x,i)=>`<i class="${i===ARENA.view?'o':''}"></i>`).join('');
-  document.getElementById('arPlaySub').textContent='This week: '+(b.style||'a build')+' (a preview)'; }
-function arenaTip(i){ const B=maniaBuilds||[], b=B[i], cur=ARENA.cur, tip=document.getElementById('arTip'); if(!b) return;
+  document.getElementById('arPlaySub').textContent='This week: '+(b.style||'a build')+' (a preview)';
+  const w=ARENA.view===AR_WORLD, lock=!!ARENA.locked, o=worldStore(), n=islandsOpen(o).length, $a=id=>document.getElementById(id);
+  $a('arPlay').hidden=w; $a('arSail').hidden=!w||lock; $a('arLock').hidden=!w||!lock; $a('arTagA').hidden=$a('arTagB').hidden=!w; if(!w) ARENA.tagged=false; else if(!ARENA.tagged) $a('arTagA').style.visibility=$a('arTagB').style.visibility='hidden';   /* not shown until the next frame has put them over their places */ $a('arena').classList.toggle('lockv',w&&lock);
+  $a('arTagB').classList.toggle('lock',lock); $a('arTagBSub').textContent=lock?'Bloppit’s own world · in the mist':n?`Your world · ${n} of ${ISLE_TOTAL} islands`:'Your world'; $a('arLockDev').textContent=lock?'locked':'connected'; }
+// The two name tags of the Bloppitopia view follow their places as the camera moves
+function arenaTags(){ const c=ARENA.cam, b=ARENA.box, w=b.clientWidth, h=b.clientHeight, tall=c.aspect<1, v=new THREE.Vector3(); c.updateMatrixWorld();
+  const put=(id,x,y,z,under)=>{ const el=document.getElementById(id); v.set(x,y,z).project(c); el.style.left=Math.round(Math.max(90,Math.min(w-90,(v.x+1)/2*w)))+'px'; el.style.top=Math.round((1-v.y)/2*h)+'px'; el.classList.toggle('under',!!under); el.style.visibility=v.z<1?'':'hidden'; };
+  if(tall){ put('arTagA',0,0,40,true); put('arTagB',0,0,AR_WZ-66); } else { put('arTagA',0,32,0); put('arTagB',0,30,AR_WZ); } ARENA.tagged=true; }
+// Bloppitopia across the water from the arena (Steff, 29 Dec 2026): the player's own world, as far as it is built, with a lane
+// of brick buoys and a boat from the jetty when it is theirs to sail to; grey under mist when it isn't (a competition code only).
+// Built from Bloppitopia's own makers but with no friends, models, decorations or labels, and nothing of ISL3 is touched.
+function arenaLane(k){ const z1=AR_WZ-HOME_R*AR_WS-14; return [-16*Math.sin(k*Math.PI),84+k*(z1-84)]; }
+function arenaWorldAdd(W,token){ setTimeout(()=>{ if(ARENA.token!==token||!ARENA.on||ARENA.world!==W) return;
+  if(ARENA.wg){ W.remove(ARENA.wg); ARENA.picks=ARENA.picks.filter(p=>p!==ARENA.wg); } ARENA.boat=null;
+  const lock=!!ARENA.locked, o=worldStore(), G=new THREE.Group(), B=new THREE.Group(); ARENA.wg=G; G.userData.pick='world'; B.scale.setScalar(AR_WS); B.rotation.y=Math.PI; B.position.set(0,-1.9+1.9*AR_WS-.9,AR_WZ); G.add(B);
+  try{ B.add(islandBody3(HOMEP,0,0,1.3,true)); homeBuild(o,B);
+    for(const id of Object.keys(ISLES)){ const I=ISLES[id], c=lock||I.mystery?0:isleCount(id,o), P=blob3(0,0,I.r,I.seed,26), g=new THREE.Group(); g.add(islandBody3(P,0,0,I.seed,!!I.sand)); g.position.set(I.x,0,I.z);
+      if(c>0){ isleBase(id,g,c); const gl=isleGlow3(id,I.r); if(gl) g.add(gl); const ctx={creations:Object.entries(o.builds||{}).filter(([k,b])=>k.startsWith('p:')&&!b.pre).sort((a,b)=>(b[1].t||0)-(a[1].t||0)).map(([k])=>k)};
+        PIECES[id].forEach(p=>{ if(c<p.at) return; const pg=new THREE.Group(); try{ p.make(pg,c,ctx); }catch(e){} g.add(pg); });
+        B.add(bridge3(edge3(HOMEP,0,0,I.x,I.z),edge3(blob3(I.x,I.z,I.r,I.seed,26),I.x,I.z,0,0),id==='brainpeak')); }
+      else if(I.mystery){ g.traverse(x=>{ if(x.isMesh) x.material=m3('#3B4466'); }); g.add(mysteryVeil3(I.r,false)); g.scale.setScalar(MYST_S); }   // Moonstone Isle keeps its mist from here, always
+      else { g.traverse(x=>{ if(x.isMesh) x.material=m3('#C9D3DC'); }); g.add(mist3(I.r)); }
+      B.add(g); }
+  }catch(e){ console.warn('arena world',e); }
+  if(lock){ const grey=m3('#C9D3DC'), keep=new Set(); B.traverse(x=>{ if(x.userData.misty) x.traverse(y=>keep.add(y)); });
+    B.traverse(x=>{ if(x.isSprite||x.isPoints) x.visible=false; else if(x.isMesh){ const m=x.material; if(m&&!Array.isArray(m)&&(m.transparent||m.blending===THREE.AdditiveBlending)){ if(!x.userData.mist) x.visible=false; } else x.material=grey; } });
+    const hm=mist3(HOME_R); hm.position.set(0,hm.position.y,0); B.add(hm); }
+  else { const C=[0xD62F2A,0xF4BC22,0x0369BD,0xFFFFFF];
+    for(let i=0;i<15;i++){ const [x,z]=arenaLane(i/14); for(const sd of [-1,1]){ const mt=m3('#'+C[(i+(sd>0?2:0))%4].toString(16).padStart(6,'0')), y=Math.sin(i)*.15; const b=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.5,2.6),mt); b.position.set(x+sd*7,-1.5+y,z); G.add(b);
+        const st=new THREE.Mesh(new THREE.CylinderGeometry(.75,.75,.4,12),mt); st.position.set(x+sd*7,-.6+y,z); G.add(st); } }
+    const bt=boat3('#D62F2A',5.5), [bx,bz]=arenaLane(.45); bt.position.set(bx,-1.6,bz); bt.rotation.y=Math.PI/2-.15; G.add(bt); ARENA.boat=bt; }
+  W.add(G); ARENA.picks.push(G); ARENA.r.shadowMap.needsUpdate=true;   /* or the boat's shadow stays on the water after the lane has gone */ arenaHud(); },80); }
+// Sail to Bloppitopia: the boat runs down the lane, then the island map opens; from there the arena's label sails back
+function arenaSail(){ if(ARENA.sail||ARENA.locked) return; const go=()=>{ arenaClose(); homeGo('island'); }; if(reduceMotion||!ARENA.boat){ go(); return; } ARENA.sail={t0:performance.now(),k0:.45,go}; }
+function arenaFromIsle(){ ARENA.from='isle'; arenaOpen().then(ok=>{ if(!ok) ARENA.from=''; }); }
+// The arena as Bloppitopia's map shows it: a small island with the stage, the seats in the friends' colours and the arch
+function arenaMini3(){ const g=new THREE.Group(), bx=(w,h,d,c,x,y,z,ry)=>{ const m=mesh3(new THREE.BoxGeometry(w,h,d),m3(c),x,y,z); if(ry) m.rotation.y=ry; g.add(m); return m; }, cy=(r,h,c,y)=>g.add(mesh3(new THREE.CylinderGeometry(r,r,h,28),m3(c),0,y,0));
+  g.add(islandBody3(blob3(0,0,3.4,3.1,26),0,0,3.1,true)); cy(2.55,.06,'#FBF3DC',TOP3+.03); cy(.8,.2,'#D62F2A',TOP3+.14); cy(.64,.08,'#FFFFFF',TOP3+.28); bx(.3,.3,.3,'#F4BC22',0,TOP3+.47,0);
+  AR_FR.forEach((f,k)=>{ const a=Math.PI+(k-2.5)*.44, c='#'+f[1].toString(16).padStart(6,'0'); bx(.78,.3,.4,c,Math.sin(a)*1.75,TOP3+.18,Math.cos(a)*1.75,a); bx(.78,.55,.3,c,Math.sin(a)*2.1,TOP3+.3,Math.cos(a)*2.1,a); });
+  for(const x of [-.62,.62]) bx(.24,1.15,.24,'#D62F2A',x,TOP3+.58,2.2); bx(1.6,.28,.28,'#F4BC22',0,TOP3+1.28,2.2);
+  for(let i=0;i<4;i++){ const a=.9+i*1.5, x=Math.sin(a)*2.7, z=Math.cos(a)*2.7; bx(.05,1.1,.05,'#6C6E68',x,TOP3+.55,z); bx(.34,.2,.03,['#D62F2A','#FFFFFF','#0369BD','#F4BC22'][i],x+.19,TOP3+.98,z); }
+  return g; }
+function arenaTip(i){ if(i==='world'){ if(ARENA.view!==AR_WORLD) arenaFly(AR_WORLD); return; }   // a tap on Bloppitopia flies out to it
+  const B=maniaBuilds||[], b=B[i], cur=ARENA.cur, tip=document.getElementById('arTip'); if(!b) return;
   const who=i<6?AR_FR[i][2]:i===8?'Bloppit':'Everyone', col='#'+arCol(i).toString(16).padStart(6,'0'), day=new Date(b.week+'T12:00:00Z').toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
   let pic=''; if(i<=cur){ const smp=SAMPLES.find(x=>x.mania&&x.name===b.name); try{ pic=smp?smp.make()[0][1].toDataURL('image/png'):''; }catch(e){} }
   tip.innerHTML=`<p class="ar-who" style="color:${col}">${escapeHTML(arWeek(i)+' · '+who)}</p>`+(i<=cur
@@ -14375,14 +14447,17 @@ async function arenaOpen(){
   document.getElementById('maniaDlg').close(); el.hidden=false; document.body.classList.add('arena-on'); ARENA.on=true; document.getElementById('arTip').hidden=true;
   ARENA.cur=Math.max(0,Math.min(maniaBuilds.length-1,ARENA.cur)); arenaSize(); arenaFly(0,0); arenaHud(); if(!ARENA.raf) ARENA.raf=requestAnimationFrame(arenaFrame);
   await arenaBuild(); return true; }
-function arenaClose(){ ARENA.on=false; if(ARENA.raf){ cancelAnimationFrame(ARENA.raf); ARENA.raf=0; } document.getElementById('arena').hidden=true; document.body.classList.remove('arena-on'); }
+function arenaClose(){ ARENA.on=false; ARENA.sail=null; if(ARENA.raf){ cancelAnimationFrame(ARENA.raf); ARENA.raf=0; } document.getElementById('arena').hidden=true; document.body.classList.remove('arena-on'); }
 function arenaStep(d){ const n=(maniaBuilds||[]).length; if(!n) return; ARENA.cur=((ARENA.cur+d)%n+n)%n; document.getElementById('arTip').hidden=true; arenaHud(); arenaBuild(); }
-document.getElementById('arBack').onclick=()=>{ arenaClose(); maniaOpen(); maniaShow('dev'); };
+document.getElementById('arBack').onclick=()=>{ arenaClose(); if(ARENA.from==='isle'){ ARENA.from=''; return; }   /* sailed over from Bloppitopia: back to its map */ maniaOpen(); maniaShow('dev'); };
+document.getElementById('arSail').onclick=()=>arenaSail();
+document.getElementById('arLockDev').onclick=()=>{ ARENA.locked=!ARENA.locked; arenaHud(); if(ARENA.world) arenaWorldAdd(ARENA.world,ARENA.token); };
+document.getElementById('arLockMore').onclick=async()=>{ if(await gate.ask('This opens bloppit.com.',true)) window.open(APP?'https://bloppit.com/':'/','_blank'); };
 document.getElementById('arPrev').onclick=()=>arenaFly((ARENA.view+AR_VIEWS.length-1)%AR_VIEWS.length); document.getElementById('arNext').onclick=()=>arenaFly((ARENA.view+1)%AR_VIEWS.length);
 document.getElementById('arWkPrev').onclick=()=>arenaStep(-1); document.getElementById('arWkNext').onclick=()=>arenaStep(1);
 document.getElementById('arScore').onclick=()=>arenaFly(4); document.getElementById('arPlay').onclick=()=>{ const i=ARENA.cur; arenaClose(); maniaPlay(i).catch(e=>console.warn(e)); };
 addEventListener('keydown',e=>{ if(ARENA.on&&e.key==='Escape'&&!document.querySelector('dialog[open]')){ if(!document.getElementById('arTip').hidden) document.getElementById('arTip').hidden=true; else document.getElementById('arBack').click(); } });
-window.bloppitArena={open:arenaOpen,close:arenaClose,state:()=>({on:ARENA.on,cur:ARENA.cur,view:ARENA.view,picks:ARENA.picks.length,friends:ARENA.insts.length,meshes:(()=>{ let n=0; ARENA.world&&ARENA.world.traverse(m=>{ if(m.isMesh) n++; }); return n; })()}),tip:arenaTip,step:arenaStep,fly:arenaFly};   // for tests
+window.bloppitArena={open:arenaOpen,close:arenaClose,sail:arenaSail,lock:v=>{ ARENA.locked=!!v; arenaHud(); if(ARENA.world) arenaWorldAdd(ARENA.world,ARENA.token); },state:()=>({on:ARENA.on,cur:ARENA.cur,view:ARENA.view,locked:!!ARENA.locked,world:!!(ARENA.wg&&ARENA.wg.parent),boat:!!ARENA.boat,picks:ARENA.picks.length,friends:ARENA.insts.length,meshes:(()=>{ let n=0; ARENA.world&&ARENA.world.traverse(m=>{ if(m.isMesh) n++; }); return n; })()}),tip:arenaTip,step:arenaStep,fly:arenaFly};   // for tests
 document.getElementById('hmMania').addEventListener('click',maniaOpen);
 window.bloppitMania={load:maniaLoad,play:maniaPlay,open:maniaOpen,list:()=>maniaShow('dev')};   // for tests
 function homeRoute(){

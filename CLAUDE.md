@@ -98,6 +98,23 @@ Bermuda), so time is short and decisions are his.
   (who may enter, what the boards show, live or frozen scores, "Build it for fun" for a missed week): Project doc
   `claude/bloppitmania-arena-2026-12-29.md`. Not built: real scores and teams, a missed week, the pups' real outfits for
   the other nine, sound, and a way in for players. The text check treats the open arena like a dialog (`tests/clipscan.js`).
+  **Bloppitopia across the water (Steff, 29 Dec 2026: "zoom option to Bloppitopia, where it shows Bloppitmania as one of the
+  islands, and then show Bloppitopia either as locked or connected"; he approved the mock and the buoys):** the arena has
+  a sixth view, "Bloppitopia" (`AR_WORLD`), also reached by zooming out past the widest view (wheel or pinch; zooming in
+  from there comes back). `arenaWorldAdd` draws the player's own Bloppitopia in front of the jetty from Bloppitopia's own
+  makers (`homeBuild`, `isleBase`, `PIECES`, `bridge3`) with no friends, models, decorations or labels, and touches nothing
+  of `ISL3`; Moonstone Isle always keeps its mist there. **Connected:** full colour, a lane of red, yellow, blue and white
+  brick buoys with a boat (`arenaLane`), and "Sail to Bloppitopia" (`arenaSail`: the boat runs down the lane, then the
+  island map opens). **Locked** (a competition code only): grey under mist, no lane or boat, and a plain line,
+  "Bloppitopia is not part of the competition", with "Grown-ups: find out more" behind the grown-ups gate on the website
+  too. **No price and no Buy button in the arena, ever** (nothing competition-linked is sold; these are students playing
+  through school). The unlock is not built, so a dev control on the arena's card switches connected and locked
+  (`ARENA.locked`). On Bloppitopia's map the arena is a small island (`arenaMini3`, shown only when the dev login has
+  loaded the builds: `MANIA_ISLE`) with buoys from Home Island and a red label, "Bloppitmania · Sail to the arena"
+  (`arenaFromIsle`); Back in the arena then returns to the map. A flight is free of the view's zoom limits (`arenaLimits`
+  puts them back when it lands), the haze stands back with the camera, and the two name tags are placed after the
+  controls have turned the camera (placed before, the first frame put them where the last view looked). An upright phone
+  sees the two places from above, one over the other.
   **Coming soon in the game (24 Dec 2026):** the
   home page has a "Bloppitmania 2027 · Coming soon" tile (`#hmMania`) that opens a card (`maniaOpen`): what it is, the
   dates, "Grown-ups: find out more" (bloppit.com/mania) and a small **Dev login** behind the grown-ups gate. The key is
