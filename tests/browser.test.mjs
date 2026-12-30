@@ -3102,7 +3102,7 @@ test('Bloppitmania arena: it opens from the dev list, shows the stage, the row a
   await t.page.waitForFunction(() => !!window.bloppitMania && !!window.bloppitArena);
   const rows = ['RRRRRR', 'RBBBBR', 'RBYYBR', 'RBYYBR', 'RBBBBR', 'RRRRRR'], cols = { R: '#D62F2A', B: '#0369BD', Y: '#F4BC22' };
   const mk = (week, name, style, riddle) => ({ week, name, who: 'Bloppit', style, stage: 'regional', bg: '#9BD3F0', ws: { maxColors: 4 }, rows, cols, ...(riddle ? { riddle } : {}) });
-  const keys = () => t.page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k).length])));
+  const keys = () => t.page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k === 'bloppit-island-v1' ? 'picture' : localStorage.getItem(k).length])));   // the home page's picture of the island is drawn again once the dev login puts the arena on the map, so its size may change: it is a picture, not a record
   const before = await keys();
   assert.equal(await t.page.evaluate(() => window.bloppitArena.open()), false, 'no arena without builds from the server');
   await t.page.evaluate(b => { window.bloppitMania.load(b); window.bloppitMania.open(); window.bloppitMania.list(); }, [mk('2027-03-01', 'Arena test one', 'Plain build'), mk('2027-03-08', 'Arena test two', 'Plain build', 'It is red all round'), mk('2027-03-15', 'Arena test three', 'Plain build')]);
