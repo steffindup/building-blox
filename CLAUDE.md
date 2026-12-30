@@ -122,8 +122,9 @@ Bermuda), so time is short and decisions are his.
   the gap between Blitz Bay and Brickyard Cove, with a longer lane of buoys, and the whole-map view makes room for it
   (`isl3Fit` moves `CAM_T3` and stands further back while `MANIA_ISLE` is on; "Bloppitmania" is also one of the map's
   views). The boat waits at the end of the lane you are on: the arena's jetty in the arena (`AR_MOOR`), Home Island's end
-  on the map, and it runs down the lane both ways before the other place opens (`arenaSail`, `arenaFromIsle`). On a phone
-  the arena island's label still covers most of the small island. **A text check that passes here can fail on GitHub**
+  on the map, and it runs down the lane both ways before the other place opens (`arenaSail`, `arenaFromIsle`). The arena
+  island's label is a small caption on the water in front of it (`slim`, `.is3-slim`; below it on screen), so the
+  small island shows whole: a full-size label, centred on it like the other islands', covered most of it on a phone. **A text check that passes here can fail on GitHub**
   (30 Dec 2026): with the real fonts the arena's card was taller, and an open tip card covered its dev rows on a small
   phone; they are hidden while a tip is open (`.arena:has(.ar-tip:not([hidden])) .ar-dev`).
   **Coming soon in the game (24 Dec 2026):** the
