@@ -47,9 +47,15 @@
 .splash{position:fixed;inset:0;z-index:100;background:#0369BD;color:#fff;display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;font-family:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;cursor:pointer;-webkit-user-select:none;user-select:none;animation:sp-fail .3s ease 5s forwards}
 .splash .sp-head{display:block;position:relative}
 /* Bloppit winks once: 9 frames in one strip, stepped at the drawing's own timing */
-.splash .sp-face{display:block;width:150px;height:150px;border-radius:34px;background:#0369BD url(/art/bloppit-wink.jpg) 0 0/900% 100% no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:sp-pop .5s cubic-bezier(.3,1.6,.5,1) both,sp-wink 1.04s step-end .5s both}
-.splash .sp-word{font-size:52px;line-height:1;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,0,0,.18);animation:sp-up .4s ease .15s both}
-.splash .sp-tag{display:flex;gap:8px;margin-top:10px}
+.splash .sp-face{display:block;width:150px;height:150px;border-radius:34px;background:#0369BD url(/art/bloppit-wink.jpg) 0 0/900% 100% no-repeat;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:sp-wink 1.04s step-end .5s both}
+.splash .sp-word{font-size:52px;line-height:1;letter-spacing:.01em;text-shadow:0 4px 0 rgba(0,0,0,.18)}
+.splash .sp-tag{display:flex;gap:8px;margin-top:10px;grid-row:3;grid-column:1}
+.splash .sp-load{grid-row:3;grid-column:1;align-self:center;margin-top:10px;font-family:"Nunito",system-ui,sans-serif;font-weight:800;font-size:17px;line-height:1.3;letter-spacing:.02em;opacity:0;transition:opacity .2s ease}   /* "Loading" stands where the bricks will land while the game starts up; Bloppit and his name are already there (Steff, 30 Dec 2026) */
+.splash.wait .sp-load{opacity:.9}
+.splash .sp-load i{display:inline-block;font-style:normal;animation:sp-dot 1s ease-in-out infinite both}   /* only opacity moves: the graphics card does that even while the page is busy */
+.splash .sp-load i:nth-child(2){animation-delay:.18s}
+.splash .sp-load i:nth-child(3){animation-delay:.36s}
+@keyframes sp-dot{0%,70%,100%{opacity:.25}35%{opacity:1}}
 .splash .sp-tag span{font-family:"Nunito",system-ui,sans-serif;font-weight:800;font-size:17px;padding:6px 11px 8px;border-radius:9px;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);animation:sp-snap .32s both}   /* the three bricks snap on one by one: each drops in, squashes as it lands and springs back (Steff, 27 Dec 2026) */
 .splash .sp-tag span:nth-child(1){background:#F4BC22;color:#142022;animation-delay:1s}
 .splash .sp-tag span:nth-child(2){background:#fff;color:#0369BD;animation-delay:1.45s}
@@ -58,11 +64,9 @@
 .splash .sp-for path{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-write .42s ease-in-out .5s forwards}
 .splash .sp-for path+path{animation-duration:.65s;animation-delay:1s}
 @keyframes sp-write{to{stroke-dashoffset:0}}
-.splash.wait *{animation-play-state:paused!important}   /* nothing moves until the game behind it has started up, so the wink, the handwriting and the bricks always play together (30 Dec 2026) */
+.splash.wait :not(.sp-load i){animation-play-state:paused!important}   /* nothing moves until the game behind it has started up, so the wink, the handwriting and the bricks always play together (30 Dec 2026) */
 .splash.out{opacity:0;transition:opacity .3s ease;pointer-events:none}
-@keyframes sp-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes sp-snap{0%{transform:translateY(-34px);opacity:0;animation-timing-function:cubic-bezier(.6,0,.9,.4)}15%{opacity:1}62%{transform:translateY(0) scale(1.1,.78);opacity:1;animation-timing-function:ease-out}82%{transform:translateY(-3px) scale(.97,1.05)}100%{transform:none;opacity:1}}
-@keyframes sp-up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
 @keyframes sp-wink{0.00%{background-position:0.0% 0}17.31%{background-position:12.5% 0}24.04%{background-position:25.0% 0}31.73%{background-position:37.5% 0}41.35%{background-position:50.0% 0}52.88%{background-position:62.5% 0}62.50%{background-position:75.0% 0}70.19%{background-position:87.5% 0}78.85%{background-position:100.0% 0}100%{background-position:0 0}}
 @keyframes sp-fail{to{opacity:0;visibility:hidden}}
 @keyframes sp-blink{0%,100%{transform:none}50%{transform:scaleY(.1)}}
@@ -104,6 +108,7 @@
 <div class="splash wait" id="splash" aria-hidden="true">
   <span class="sp-head"><i class="sp-face"></i></span>
   <div class="sp-word">Bloppit</div>
+  <div class="sp-load">Loading<i>.</i><i>.</i><i>.</i></div>
   <div class="sp-tag" aria-label="World of Bricks"><span>World</span><span>of</span><span>Bricks</span></div>
   <svg class="sp-for" viewBox="0 0 380 150" role="img" aria-label="for Elmar"><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M10 90 C 30 70, 52 40, 50 22 C 48 8, 34 10, 34 30 L 34 118 C 34 132, 22 130, 24 118 C 26 104, 46 94, 60 88 C 66 70, 92 66, 92 82 C 92 96, 70 98, 68 86 C 66 76, 82 70, 94 74 C 96 70, 98 64, 100 62 L 101 90 C 103 74, 110 64, 122 67"/><path pathLength="1" d="M 196 38 C 186 26, 160 28, 162 46 C 164 58, 182 60, 186 60 C 166 60, 156 72, 162 84 C 168 98, 196 94, 206 82 C 216 66, 232 40, 226 24 C 220 10, 206 28, 210 60 C 212 80, 214 92, 226 90 C 234 88, 238 72, 238 64 C 240 80, 240 88, 240 90 C 242 70, 262 60, 262 76 L 262 90 C 264 70, 286 60, 286 76 C 286 86, 288 92, 296 90 C 302 88, 314 64, 300 64 C 286 64, 282 90, 298 90 C 308 90, 316 70, 316 64 C 314 80, 314 90, 324 90 C 328 84, 330 68, 332 62 L 333 90 C 335 74, 342 64, 354 67"/></g></svg>
 </div>

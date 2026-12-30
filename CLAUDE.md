@@ -444,7 +444,9 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   screen's first seconds (starting the game, then drawing the Library's pictures, the home page's 3D Bloppitopia, a save
   and the 3D friends), and while it is busy it can't draw the wink or the handwriting; only the bricks moved, because the
   graphics card moves those. It was already so on 27 Dec; the longer launch screen made it show. Now the launch screen
-  arrives standing still (`.splash.wait`), the main script's last block calls `bloppitSplashGo` (the start time
+  arrives standing still (`.splash.wait`) with Bloppit and his name already there and "Loading..." where the bricks will
+  land (`.sp-load`; Steff chose this over plain blue; its dots pulse by opacity only, which the graphics card does while the
+  page is busy; Bloppit no longer pops in), the main script's last block calls `bloppitSplashGo` (the start time
   `BLOPPIT_SPLASH`, the voice and every timer count from there; after 1.5 s it starts anyway), and the heavy drawing
   waits until the last brick has landed (`splashLater`, `splashWait`: the home picture at 2.3 s, the Library after the
   launch screen has gone, the save and `ch3Warm` likewise; a tap on the launch screen runs them at once). **Put no heavy
