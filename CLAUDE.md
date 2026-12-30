@@ -439,6 +439,16 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   the sound is on and already awake: on the website a browser keeps sound asleep until the first tap, so the clicks are
   mostly heard in the app (not checked on a real iPhone from the sandbox). With reduced motion it is still 0.5 s with
   everything shown and no clicks.
+  **It starts when the game has started up (Steff, 30 Dec 2026: "only a blue box, then the three letters dropping, then a
+  quick fill of the blue box with Bloppit, a millisecond of for Elmar, then the game"):** the page was busy for the launch
+  screen's first seconds (starting the game, then drawing the Library's pictures, the home page's 3D Bloppitopia, a save
+  and the 3D friends), and while it is busy it can't draw the wink or the handwriting; only the bricks moved, because the
+  graphics card moves those. It was already so on 27 Dec; the longer launch screen made it show. Now the launch screen
+  arrives standing still (`.splash.wait`), the main script's last block calls `bloppitSplashGo` (the start time
+  `BLOPPIT_SPLASH`, the voice and every timer count from there; after 1.5 s it starts anyway), and the heavy drawing
+  waits until the last brick has landed (`splashLater`, `splashWait`: the home picture at 2.3 s, the Library after the
+  launch screen has gone, the save and `ch3Warm` likewise; a tap on the launch screen runs them at once). **Put no heavy
+  work in the first 2.3 s after start-up**; `.mania/splash-check.mjs` lists what kept the page busy.
 - **About us** is Steff's own text: light edits only.
 - **Bloppit is made for Steff's youngest son** (Steff, 30 Nov 2026: he is making a separate game for his older son). Public
   text says "a dad for his youngest son" (front page, About us, press release headline and quote), never "two boys", and

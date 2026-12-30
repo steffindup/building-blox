@@ -58,6 +58,7 @@
 .splash .sp-for path{stroke-dasharray:1;stroke-dashoffset:1;animation:sp-write .42s ease-in-out .5s forwards}
 .splash .sp-for path+path{animation-duration:.65s;animation-delay:1s}
 @keyframes sp-write{to{stroke-dashoffset:0}}
+.splash.wait *{animation-play-state:paused!important}   /* nothing moves until the game behind it has started up, so the wink, the handwriting and the bricks always play together (30 Dec 2026) */
 .splash.out{opacity:0;transition:opacity .3s ease;pointer-events:none}
 @keyframes sp-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
 @keyframes sp-snap{0%{transform:translateY(-34px);opacity:0;animation-timing-function:cubic-bezier(.6,0,.9,.4)}15%{opacity:1}62%{transform:translateY(0) scale(1.1,.78);opacity:1;animation-timing-function:ease-out}82%{transform:translateY(-3px) scale(.97,1.05)}100%{transform:none;opacity:1}}
@@ -100,7 +101,7 @@
 <symbol id="ic-watch" viewBox="0 0 120 120"><rect x="49" y="8" width="22" height="13" rx="4" fill="#fff"/><rect x="55" y="19" width="10" height="9" fill="#fff"/><circle cx="60" cy="68" r="42" fill="#fff"/><path d="M60 68 V40" stroke="#1B1410" stroke-width="8" stroke-linecap="round"/><path d="M60 68 L80 79" stroke="#D2352B" stroke-width="7" stroke-linecap="round"/><circle cx="60" cy="68" r="6" fill="#1B1410"/></symbol>
 <symbol id="ic-stack" viewBox="0 0 120 120"><rect x="14" y="68" width="92" height="38" rx="7" fill="#fff"/><rect x="21" y="60" width="16" height="10" rx="3" fill="#fff"/><rect x="52" y="60" width="16" height="10" rx="3" fill="#fff"/><rect x="83" y="60" width="16" height="10" rx="3" fill="#fff"/><rect x="30" y="20" width="60" height="32" rx="7" fill="#F4BC22"/><rect x="37" y="12" width="16" height="10" rx="3" fill="#F4BC22"/><rect x="67" y="12" width="16" height="10" rx="3" fill="#F4BC22"/></symbol>
 </defs></svg>
-<div class="splash" id="splash" aria-hidden="true">
+<div class="splash wait" id="splash" aria-hidden="true">
   <span class="sp-head"><i class="sp-face"></i></span>
   <div class="sp-word">Bloppit</div>
   <div class="sp-tag" aria-label="World of Bricks"><span>World</span><span>of</span><span>Bricks</span></div>
@@ -123,14 +124,18 @@ window.bloppitAudioType('ambient');
   var show=!seen&&nav!=='back_forward';
   if(!show||/[?&](room|ch|code)=/.test(location.search)||(location.hash&&location.hash!=='#home')){ s.remove(); return; }
   try{ sessionStorage.setItem('bloppit-splash','1'); }catch(x){}
-  window.BLOPPIT_SPLASH=Date.now();
   // The trademark sound: Elmar saying "Bloppit" (only him from 30 Nov 2026; before, both boys), timed so "-pit!" lands as Bloppit's eye shuts.
   // The app plays it straight away; a browser may block sound before the first tap, then a tap on the launch screen plays it.
   // Off when the game's sound is switched off.
   var snd=null, played=false;
   try{ if(localStorage.getItem('bloppit-sound')!=='off'){ snd=new Audio((window.BLOPPIT_APP?'':'/')+'sound/bloppit.m4a?v=3'); snd.preload='auto'; } }catch(x){}
   function say(){ if(!snd||played) return; played=true; try{ var p=snd.play(); if(p&&p.catch) p.catch(function(){ played=false; }); }catch(x){ played=false; } }
-  if(snd) setTimeout(say,220);
+  // The launch screen starts playing when the game says it has started up (bloppitSplashGo, at the end of the main script):
+  // while the game starts, the page can't draw the wink or the handwriting, and only the bricks moved. If the game is
+  // still arriving after 1.5 s it starts anyway.
+  var gone=false;
+  window.bloppitSplashGo=function(){ if(gone) return; gone=true; window.BLOPPIT_SPLASH=Date.now(); s.classList.remove('wait'); if(snd) setTimeout(say,220); };
+  setTimeout(window.bloppitSplashGo,1500);
   window.bloppitWinkSound=function(){ return { src:snd&&snd.src, played:played }; };   // test hook
   s.onclick=function(){ say(); s.classList.add('out'); setTimeout(function(){ s.remove(); },320); };
 })();
@@ -3038,6 +3043,16 @@ const ageButtons=a=>AGES.map(n=>`<button type="button" data-age="${n}" aria-pres
 const $ = s => document.querySelector(s);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The launch screen needs the page free while it plays: Bloppit's wink and the handwriting are drawn by the page itself,
+// and stood still while the game drew the Library's pictures and the home page's Bloppitopia at start-up (the three
+// bricks dropped on time, being moved by the graphics card, so Steff saw an empty blue box, the bricks, then everything
+// at once; 30 Dec 2026). Heavy drawing that nobody can see yet waits until the last brick has landed (2.3 s), or
+// until a tap sends the launch screen away.
+const SPLASH_LATE={};
+function splashWait(){ const sp=document.getElementById('splash'), t0=window.BLOPPIT_SPLASH; if(!sp||sp.classList.contains('out')||reduceMotion) return 0; return t0&&!sp.classList.contains('wait')?Math.max(0,2300-(Date.now()-t0)):2300; }   // not started yet: the full wait, set again when it starts
+function splashLater(key,fn,extra){ const w=splashWait(); if(w<=0) return false; if(!SPLASH_LATE[key]) SPLASH_LATE[key]={fn,extra:extra||0,t:setTimeout(()=>splashRun(key),w+(extra||0))}; return true; }   // extra: for what only another page needs, after the launch screen has gone
+function splashRun(key){ const j=SPLASH_LATE[key]; if(!j) return; clearTimeout(j.t); SPLASH_LATE[key]=null; try{ j.fn(); }catch(e){ console.warn(e); } }
+{ const sp=document.getElementById('splash'); if(sp) sp.addEventListener('click',()=>setTimeout(()=>Object.keys(SPLASH_LATE).forEach(splashRun),0)); }
 /* ---------- Winter Wonderland (Steff, 11 Dec 2026): on by itself from 1 December to 6 January ---------- */
 // ?winter=1 / ?winter=0 to preview; a grown-up can switch it off on this device (Grown-ups corner, bloppit-winter-off)
 function winterOn(){ try{ const q=new URLSearchParams(location.search).get('winter'); if(q==='1') return true; if(q==='0') return false;
@@ -4168,7 +4183,7 @@ function renderPhotos(){
   });
   $('#photoCount').textContent=photos.length?`${photos.length} photo${photos.length>1?'s':''}`:'';
   refreshHint();
-  if(typeof renderSamples==='function') renderSamples();
+  if(typeof renderSamples==='function'&&!splashLater('samples',()=>renderSamples(),1400)) renderSamples();
 }
 function refreshHint(){
   const front=photos.find(p=>p.view==='front')||photos[0];
@@ -9541,7 +9556,7 @@ let saveOn=false, saveTimer=null, restoring=false, pendingSave=null;
 function storeGet(){ try{ const t=localStorage.getItem(pkey(SAVE_KEY)); return t?JSON.parse(t):null; }catch(e){ return null; } }
 function storeSet(o){ if(leavingPlayer) return false; try{ localStorage.setItem(pkey(SAVE_KEY),JSON.stringify(o)); return true; }catch(e){ return false; } }
 function storeClear(){ if(leavingPlayer) return; try{ localStorage.removeItem(pkey(SAVE_KEY)); }catch(e){} }
-function saveSoon(){ if(!saveOn||restoring||mp) return; clearTimeout(saveTimer); saveTimer=setTimeout(saveNow,400); }
+function saveSoon(){ if(!saveOn||restoring||mp) return; clearTimeout(saveTimer); saveTimer=setTimeout(saveNow,400+splashWait()); }   /* not while the launch screen plays: the save draws every picture again */
 function snapshot(){
   if(!model) return null;
   const B=model.bricks, idx=new Map(B.map((b,i)=>[b,i]));
@@ -9986,6 +10001,7 @@ $('#iiWeekly').onclick=()=>{ islandIntroDone('weekly'); setTab('daily'); };
 $('#iiX').onclick=()=>islandIntroDone('close');
 $('#iiLook').onclick=()=>{ islandIntroDone('look'); try{ $('#isWorld').scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'center'}); }catch(e){} };
 function renderHomeWorld(){
+  if(splashLater('homeWorld',()=>renderHomeWorld())) return;   // its 3D picture is drawn once the launch screen has played
   const el=$('#hmWorld'), o=worldStore(), n=worldCount(o);
   // From the moment the otter has arrived (before any build), the menu leads back to the island: it's the only way there
   if((!n&&!o.arrived)||preSail(o)){ el.hidden=true; return; }   // not sailed yet: "Start here" has this place, and nothing here counts as found
@@ -14149,7 +14165,7 @@ window.bloppitQP=()=>qpCur&&{where:qpCur.where,d:qpCur.d,i:qpCur.pick&&qpCur.pic
 document.querySelectorAll('#view-home [data-go]').forEach(b=>b.addEventListener('click',()=>playAsk(b.dataset.go)));
 window.bloppitQuickPlay=()=>quickPlay;   // for tests
 window.bloppitHome=()=>setTab('home');
-setTimeout(()=>{ try{ ch3Warm(); }catch(e){} },1200);
+setTimeout(()=>{ try{ ch3Warm(); }catch(e){} },Math.max(1200,splashWait()+400));   // not in the middle of the launch screen (30 Dec 2026)
 new MutationObserver(()=>buddy3()).observe($('#buddy'),{attributes:true,attributeFilter:['class','hidden']});
 // for tests and review: a character as a picture, in a chosen clip and moment (who, frame 'full'|'bust', px, {ci, wear, clip, t})
 window.bloppitLids=async(dt,secs,clip,noBlink)=>{ await ch3Get('bloppit'); await ch3Model('bloppit'); const i=ch3Make('bloppit'), c=i.ctl; if(clip) c.play(clip); if(noBlink) c.nextBlink=1e9; const out=[];   // for tests: lid weights after running at a frame rate
@@ -14483,6 +14499,7 @@ function homeRoute(){
 }
 { // Launch screen: show it for about 3.2 s (1.9 s until 27 Dec 2026), long enough for the three bricks to snap on, then fade to the menu (tap to skip)
   const sp=document.getElementById('splash');
+  if(sp&&window.bloppitSplashGo){ window.bloppitSplashGo(); Object.keys(SPLASH_LATE).forEach(k=>{ const j=SPLASH_LATE[k]; if(j){ clearTimeout(j.t); j.t=setTimeout(()=>splashRun(k),splashWait()+j.extra); } }); }   // the game has started up: the launch screen plays from now, and the heavy drawing waits for it
   // a small click as each of the three bricks lands (their drop ends about 0.2 s after it starts: 1.2, 1.65, 2.1 s)
   window.bloppitSplashClicks=[];   // test hook: which bricks clicked
   if(sp&&window.BLOPPIT_SPLASH&&!reduceMotion) [1200,1650,2100].forEach((at,i)=>{ const d=at-(Date.now()-window.BLOPPIT_SPLASH); if(d<0){ window.bloppitSplashClicks.push([i,null]); return; }   // the game loaded after that brick had landed: no late click

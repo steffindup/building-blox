@@ -2034,6 +2034,18 @@ test('launch screen: the three bricks are timed one after the other', { skip: sk
   assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('#splash .sp-tag span')].map(e => parseFloat(getComputedStyle(e).animationDelay))), [1, 1.45, 1.9]);
   await ctx.close();
 });
+test('launch screen: it waits for the game to start up, then plays with the page free: the Library and the home picture are drawn after it (30 Dec 2026)', { skip: skip(), timeout: 120000 }, async () => {
+  const ctx = await browser.newContext(); await ctx.addInitScript(() => localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })));
+  const page = await ctx.newPage(); const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.route('**/*', r => { const u = r.request().url(), f = ['three.min.js', 'OrbitControls.js', 'BufferGeometryUtils.js'].find(k => u.endsWith(k)); if (f && !u.includes('/vendor/')) return r.fulfill({ status: 302, headers: { location: BASE.replace(/\/game\/.*$/, '') + '/vendor/' + f } }); if (!u.startsWith('http://localhost')) return r.fulfill({ status: 200, body: '', contentType: 'text/plain' }); return r.continue(); });
+  const res = await page.goto(BASE + '?lite3d=1&films=0&winter=0', { waitUntil: 'commit' });
+  assert.match(await res.text(), /<div class="splash wait" id="splash"/, 'the page arrives with the launch screen standing still');
+  await page.waitForFunction(() => window.BLOPPIT_SPLASH && document.getElementById('splash') && !document.getElementById('splash').classList.contains('wait'), null, { timeout: 30000 });
+  const at = await page.evaluate(() => ({ since: Date.now() - window.BLOPPIT_SPLASH, samples: document.getElementById('samples').children.length, running: [...document.querySelectorAll('#splash .sp-face, #splash .sp-for path')].every(e => getComputedStyle(e).animationPlayState.split(', ').every(x => x === 'running')) }));
+  if (at.since < 1500) { assert.equal(at.samples, 0, 'the Library is not drawn while the launch screen plays'); assert.equal(at.running, true, 'the wink and the handwriting are playing'); }
+  await page.waitForFunction(() => document.getElementById('samples').children.length > 10 && !document.getElementById('hmWorld').hidden && !document.getElementById('splash'), null, { timeout: 60000 });   // both arrive once it has played, and the launch screen goes
+  assert.deepEqual(errors, []); await ctx.close();
+});
 test('launch screen: "Bloppit" is said as Bloppit winks, and not when the sound is off', { skip: skip() }, async () => {
   for (const off of [false, true]) {
     const ctx = await browser.newContext(); const page = await ctx.newPage();
