@@ -189,7 +189,7 @@ Bloppitopia comes to life!
 
 ## App Review notes
 
-This is the text in App Store Connect: corrected on 18 Nov 2026 (current card names, the special pieces line) and pasted there by Steff the same day, on 1.1.5 while it was waiting for review. The notes carry over from one version to the next by themselves (seen with 1.1.5), so change them here and there together. 4,000 characters at most. Paste as is: one paragraph per topic, no line breaks inside a paragraph.
+This is the text in App Store Connect (the Bloppitmania paragraph was added here on 31 Dec 2026 for 1.1.20 and must be pasted into App Store Connect too): corrected on 18 Nov 2026 (current card names, the special pieces line) and pasted there by Steff the same day, on 1.1.5 while it was waiting for review. The notes carry over from one version to the next by themselves (seen with 1.1.5), so change them here and there together. 4,000 characters at most. Paste as is: one paragraph per topic, no line breaks inside a paragraph.
 
 Bloppit is a brick-building puzzle game for families and anyone who loves bricks. No account or login is needed.
 
@@ -203,11 +203,13 @@ Bibi's Weekly Bloppit: tap Bibi's Weekly Bloppit on the menu. Each week's puzzle
 
 Rewards: Stars and Galaxy Blocks are earned only, by finishing builds. There are no in-app purchases, ads or loot boxes. Some puzzles end on a special piece (a clock face, a turkey's tail, a rocket's flame). The clock piece on the Big Ben model shows the device's own clock, which is never sent.
 
+Bloppitmania 2027: a "Coming soon" card on the home page describes a planned free schools competition and links to bloppit.com/mania behind the grown-ups gate. Nothing runs or is sold yet. Its Dev login (same gate) needs the developer's key and is for testing only.
+
 Progress (scores, finished models, stars, outfits, the otter's name as a number from a fixed list) is saved under an anonymous progress code minted by our server. A name the player types for the otter stays on the device, with one exception from 1.1.4: when a parent makes a link code in the Grown-ups corner, the player's name and the typed otter name travel with that code to the parent's other device. Our server keeps them with the code only, never with the progress, and deletes them when the code is used or with the expired code (72 hours). Grown-ups corner (behind the parental gate) shows the link code and the Family Link QR, and can delete the record.
 
 Usage counts: the app adds one to a daily count for a few events (a build started or finished, the arrival seen) with the country from the request and whether it was the app or the website. There is no identifier for the player or the device, and nothing is shared with anyone.
 
-Rooms (Team Build, live races): friends join with a 5-letter code and the host lets them in. Players appear under generated labels ("Brave Otter 214"); typed names are never shown to other players or sent to a room. Pass the Puzzle: one friend builds half a model, the other finishes it from a code. Crews (Together page): a shared lighthouse goal for an approved group; the maker lets each member in; the board only takes fixed phrases and stickers under generated names; report on every post; parents can remove a player from any crew in the Grown-ups corner.
+Rooms (Team Build, live races): friends join with a 5-letter code and the host lets them in. Players appear under generated labels ("Brave Otter 214"); typed names are never shown or sent. Pass the Puzzle: friends take turns building one model from a code. Crews: an approved group builds a shared picture; the maker lets each member in; the board takes only fixed phrases and stickers; every post can be reported; parents can remove a player in the Grown-ups corner.
 
 There is no chat and no voice: players in a room only place bricks. Links out of the app and sharing an invite are behind a parental gate (type a number written in words as digits).
 
