@@ -3154,7 +3154,7 @@ test('Bloppitmania: a preview plays in its week\'s style (Nora\'s maths, Pippa\'
   const rows = ['RRRRRR', 'RBBBBR', 'RBYYBR', 'RBYYBR', 'RBBBBR', 'RRRRRR'], cols = { R: '#D62F2A', B: '#0369BD', Y: '#F4BC22' };
   const mk = (week, name, style) => ({ week, name, style, stage: 'regional', bg: '#9BD3F0', ws: { maxColors: 4, ...(style === 'Mirror' ? { mirror: true } : style === 'Blitz race' ? { even: true } : {}) }, rows, cols });
   await t.page.evaluate(b => window.bloppitMania.load(b), [mk('2027-03-15', 'Mania maths test', 'Maths'), mk('2027-03-22', 'Mania mirror test', 'Mirror'), mk('2027-03-29', 'Mania race test', 'Blitz race')]);
-  const keys = () => t.page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, localStorage.getItem(k).length])));
+  const keys = () => t.page.evaluate(() => JSON.stringify(Object.keys(localStorage).sort().map(k => [k, k === 'bloppit-island-v1' ? 'picture' : localStorage.getItem(k).length])));   // as in the arena test: the home page's picture of the island may be drawn again, so its size is not a record
   const before = await keys();
   // Nora's week: maths opens the pages, the build finishes, no level is won
   await t.page.evaluate(() => window.bloppitMania.play(0));
