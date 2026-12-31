@@ -127,6 +127,14 @@ Bermuda), so time is short and decisions are his.
   small island shows whole: a full-size label, centred on it like the other islands', covered most of it on a phone. **A text check that passes here can fail on GitHub**
   (30 Dec 2026): with the real fonts the arena's card was taller, and an open tip card covered its dev rows on a small
   phone; they are hidden while a tip is open (`.arena:has(.ar-tip:not([hidden])) .ar-dev`).
+  **The film on the page (31 Dec 2026):** bloppit.com/mania shows a 56-second film under the heading
+  (`public/mania/bloppitmania-2027.mp4`, 1280x720, about 11 MB, with its poster `.jpg`; `preload="none"`, so it loads only
+  on play). It is one unbroken 60-second take made by ChatGPT with Runway (Seedance 2.6, pup's-eye view: the arena, the
+  walk to the gate, Bloppit cuts the ribbon and hands over his red brick), cut to 56 s, with the launch music and three
+  sets of words Steff approved: "The arena is ready.", "Now it's your turn.", and an end card "Bloppitmania 2027 / The
+  free online brick-building competition for schools / bloppit.com/mania". The full-HD original, the longer cut with the
+  friends' close-ups and how they were made: Project doc `claude/bloppitmania-film-brief-2026-12-30.md`. The film shows
+  no build (the stage is under a cloth, crates closed).
   **Coming soon in the game (24 Dec 2026):** the
   home page has a "Bloppitmania 2027 · Coming soon" tile (`#hmMania`) that opens a card (`maniaOpen`): what it is, the
   dates, "Grown-ups: find out more" (bloppit.com/mania) and a small **Dev login** behind the grown-ups gate. The key is
