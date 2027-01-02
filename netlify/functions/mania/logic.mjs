@@ -6,6 +6,7 @@
 //   mania/interest  -> { regs: { id: { name, email, school, state, src, at, mailed } } }
 //   mania/approvals -> { list: [ approval records kept 3 years after the team lead's details are deleted ] }
 //   mania/meta      -> { cancelledAt?, prizesDoneAt? }  (set by Steff through the admin actions)
+//   mania/unsub     -> { list: { email: { at, how } } }  people who asked not to be emailed; kept for good, never cleaned up
 // The public can read only the counts (total teams, teams per state). The full lists need MANIA_KEY in x-admin.
 //
 // School sign-off (the 18 Dec 2026 privacy review): a team sign-up names a school official. The official gets an email
@@ -147,6 +148,13 @@ export async function handle(method, query, body, store, opts = {}) {
       const b = await store.get('mania/builds');
       return { status: 200, body: { builds: b ? b.data.builds : [], savedAt: b ? b.data.savedAt : null } };
     }
+    if (query.unsub) {
+      // The permanent "do not email" list, for Steff to take out of any list before a send.
+      if (!opts.adminKey || opts.key !== opts.adminKey) return { status: 403, body: { error: 'Not allowed.' } };
+      const u = await store.get('mania/unsub');
+      const list = u ? u.data.list : {};
+      return { status: 200, body: { count: Object.keys(list).length, list } };
+    }
     if (query.list) {
       if (!opts.adminKey || opts.key !== opts.adminKey) return { status: 403, body: { error: 'Not allowed.' } };
       const t = await store.get('mania/teams'), i = await store.get('mania/interest');
@@ -166,6 +174,8 @@ export async function handle(method, query, body, store, opts = {}) {
     return { status: 200, body: { phase: ph, open: OPEN_AT, close: CLOSE_AT, min: MIN_TEAMS, ...c } };
   }
   if (method !== 'POST') return { status: 405, body: { error: 'Method not allowed' } };
+  // A mail program's own Unsubscribe button posts here with no JSON (RFC 8058, "List-Unsubscribe-Post").
+  if (query.u) return unsubscribe(store, query.u, now, 'button');
   if (body && body.action) return action(body, store, now, opts);
   if (ph === 'closed') return { status: 409, body: { error: 'Sign-up for Bloppitmania 2027 has closed.' } };
   const kind = ph === 'interest' ? 'interest' : 'signup';
@@ -202,6 +212,27 @@ function summary(r) {
 // Charter schools count too: all three states treat them as public schools; their own board signs instead of a district.
 export function needsDistrict(r) { return (r.type === 'public' || r.type === 'charter') && STATE_EXTRA.has(r.state); }
 export const signer = (r) => (r.type === 'charter' ? 'your charter school’s board' : 'your district');
+
+// Unsubscribe (2 Jan 2027): anyone can ask that an address is never emailed about Bloppitmania again. No link code is
+// needed, because the only thing it can do is stop email. The address is kept for good, since that is the only way to
+// keep the promise; nothing else is kept with it. A sign-up's own confirmation emails still go (the person asked).
+export const UNSUB_MAX = 200000;
+export async function unsubscribe(store, raw, now, how) {
+  const email = String(raw == null ? '' : raw).trim().toLowerCase().slice(0, 256);
+  if (!EMAIL.test(email)) return { status: 400, body: { error: 'Please give the email address to unsubscribe.' } };
+  const out = await edit(store, 'mania/unsub', (d) => {
+    if (d.list[email]) return { skip: true };
+    if (Object.keys(d.list).length >= UNSUB_MAX) return { skip: true, full: true };
+    d.list[email] = { at: now, how };
+  }, { list: {} });
+  if (out.busy) return { status: 503, body: { error: 'Busy: please try again in a moment.' } };
+  if (out.full) return { status: 503, body: { error: 'Please email hello@bloppit.com and we will take you off the list.' } };
+  return { status: 200, body: { ok: true } };
+}
+export async function unsubscribed(store, email) {
+  const u = await store.get('mania/unsub');
+  return !!(u && u.data.list[String(email || '').trim().toLowerCase()]);
+}
 
 // Read-change-write one blob with an etag check, retrying when two changes meet.
 async function edit(store, key, fn, empty) {
@@ -252,6 +283,7 @@ export function cleanBuilds(list) {
 async function action(b, store, now, opts) {
   const a = String(b.action);
   if (ADMIN_ACTIONS.has(a) && (!opts.adminKey || opts.key !== opts.adminKey)) return { status: 403, body: { error: 'Not allowed.' } };
+  if (a === 'unsub') return b.hp ? { status: 200, body: { ok: true } } : unsubscribe(store, b.email, now, 'page');
   if (a === 'approve') {
     // The school official approves the entry and accepts the school agreement (their link is their proof).
     if (b.agree !== true) return { status: 400, body: { error: 'Please tick the box to approve and accept the agreement.' } };

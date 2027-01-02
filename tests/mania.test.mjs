@@ -1,7 +1,7 @@
 // Bloppitmania sign-up logic, no network: node --test tests/mania.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle, entryId, phase, cleanup, OPEN_AT, CLOSE_AT, INTEREST_DELETE_AT, APPROVAL_DELETE_AT } from '../netlify/functions/mania/logic.mjs';
+import { handle, entryId, phase, cleanup, unsubscribed, OPEN_AT, CLOSE_AT, INTEREST_DELETE_AT, APPROVAL_DELETE_AT } from '../netlify/functions/mania/logic.mjs';
 
 function mem() {
   const m = new Map(); let n = 0;
@@ -228,4 +228,29 @@ test('mania: the builds are kept on the server and only the admin key reads or w
   r = await handle('POST', {}, { action: 'builds-put', builds: [{ ...b, riddle: '  It is yellow and never late  ' + 'x'.repeat(200) }] }, s, K); assert.equal(r.status, 200);
   r = await handle('GET', { builds: '1' }, null, s, K); assert.ok(r.body.builds[0].riddle.startsWith('It is yellow and never late')); assert.ok(r.body.builds[0].riddle.length <= 90);   // a riddle line travels with a build, trimmed
   r = await handle('GET', {}, null, s, {}); assert.equal(r.body.builds, undefined);   // the public counts never carry them
+});
+
+test('mania: anyone can unsubscribe an address; the list is kept for good and only the admin key reads it', async () => {
+  const s = mem();
+  let r = await handle('POST', {}, { action: 'unsub', email: ' Ms.Rivera@Lincoln.k12.il.us ' }, s, { now: open });
+  assert.equal(r.status, 200); assert.equal(r.body.ok, true); assert.equal(r.mail, undefined, 'no email about an unsubscribe');
+  r = await handle('POST', {}, { action: 'unsub', email: 'ms.rivera@lincoln.k12.il.us' }, s, { now: open + 5 });
+  assert.equal(r.status, 200, 'a second time is fine');
+  assert.equal((await handle('POST', {}, { action: 'unsub', email: 'nope' }, s, { now: open })).status, 400);
+  assert.equal((await handle('POST', {}, { action: 'unsub', email: 'bot@x.com', hp: 'x' }, s, { now: open })).body.ok, true);
+  // a mail program's own Unsubscribe button: no JSON, the address in the link
+  assert.equal((await handle('POST', { u: 'lee@school.org' }, null, s, { now: open + 9 })).status, 200);
+  assert.equal((await handle('GET', { unsub: '1' }, null, s, { now: open, key: 'x', adminKey: 'k' })).status, 403);
+  const l = await handle('GET', { unsub: '1' }, null, s, { now: open, key: 'k', adminKey: 'k' });
+  assert.equal(l.body.count, 2);
+  assert.deepEqual(Object.keys(l.body.list).sort(), ['lee@school.org', 'ms.rivera@lincoln.k12.il.us']);
+  assert.deepEqual(l.body.list['ms.rivera@lincoln.k12.il.us'], { at: open, how: 'page' });
+  assert.equal(l.body.list['lee@school.org'].how, 'button');
+  assert.equal(await unsubscribed(s, 'MS.Rivera@lincoln.k12.il.us'), true); assert.equal(await unsubscribed(s, 'other@school.org'), false);
+  // the retention clean-up never touches it, even years later
+  await cleanup(s, APPROVAL_DELETE_AT + 1);
+  assert.equal((await handle('GET', { unsub: '1' }, null, s, { now: open, key: 'k', adminKey: 'k' })).body.count, 2);
+  // unsubscribing never blocks a person's own sign-up or its confirmation
+  r = await handle('POST', {}, team({ email: 'ms.rivera@lincoln.k12.il.us' }), s, { now: open + 20 });
+  assert.equal(r.status, 200); assert.ok(r.mail && r.mail.length);
 });

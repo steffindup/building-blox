@@ -135,6 +135,19 @@ Bermuda), so time is short and decisions are his.
   free online brick-building competition for schools / bloppit.com/mania". The full-HD original, the longer cut with the
   friends' close-ups and how they were made: Project doc `claude/bloppitmania-film-brief-2026-12-30.md`. The film shows
   no build (the stage is under a cloth, crates closed).
+  **Unsubscribe (2 Jan 2027, for the January outreach):** `bloppit.com/mania/unsubscribe/` (noindex) takes an email
+  address and adds it to a permanent "do not email" list on the server (`mania/unsub`, action `unsub`, no key needed: all
+  it can do is stop email). An email's link can carry the address after the `#` (`#e=name%40school.org`), which fills the
+  box and is never sent to a server; a mail program's own Unsubscribe button can post to `/api/mania?u=address`. Steff
+  reads the list on the admin page ("Do not email", a CSV download; `GET /api/mania?unsub=1` with the key) and takes those
+  addresses out of any list before every send. The daily clean-up never deletes it, and it never blocks a person's own
+  sign-up or its confirmation emails. The privacy policy says so. **Who sends what:** Amazon SES and Resend both forbid
+  cold email, so SES sends only the sign-up's own emails; the invitations to teachers who have not asked (if Steff sends
+  them) go through a cold-email service on a separate domain, which Steff buys, loads and sends himself. Claude does not
+  send that bulk email or collect or prepare its address list. The association route (one note each to CSTA, state school
+  library associations, education press and parent-teacher outlets, asking them to share it) is Gmail drafts for Steff
+  to send: 15 drafted on 2 Jan 2027, each link tagged `?src=` (csta, lib-xx, press-xx, pto-today, pta). The blank source
+  register for any teacher list is the Claude Sheet "Bloppitmania outreach: source register".
   **Coming soon in the game (24 Dec 2026):** the
   home page has a "Bloppitmania 2027 · Coming soon" tile (`#hmMania`) that opens a card (`maniaOpen`): what it is, the
   dates, "Grown-ups: find out more" (bloppit.com/mania) and a small **Dev login** behind the grown-ups gate. The key is

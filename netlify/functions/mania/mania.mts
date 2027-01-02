@@ -34,7 +34,8 @@ export default async (req: Request) => {
   const query: Record<string, string> = Object.fromEntries(url.searchParams);
   let body: any = null;
   if (req.method === "POST") {
-    try { body = await req.json(); } catch { return Response.json({ error: "Bad request" }, { status: 400 }); }
+    // A mail program's Unsubscribe button posts a form, not JSON: ?u=address carries what is needed.
+    try { body = await req.json(); } catch { if (!query.u) return Response.json({ error: "Bad request" }, { status: 400 }); }
   }
   try {
     const { status, body: out, mail } = await handle(req.method, query, body, adapter(), {
