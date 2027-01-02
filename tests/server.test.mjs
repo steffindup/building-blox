@@ -1,7 +1,7 @@
 // Server logic, no network: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { merge, cleanData, seaMigrate, handle as pup } from '../netlify/functions/pup/logic.mjs';
+import { merge, cleanData, seaMigrate, grantUnlock, handle as pup } from '../netlify/functions/pup/logic.mjs';
 import { weekOf } from '../netlify/functions/challenge/logic.mjs';
 import { handle as room } from '../netlify/functions/room/logic.mjs';
 import { store, mem } from './devserver.mjs';
@@ -421,4 +421,19 @@ test('pup: world merge keeps the larger Galaxy Blocks from re-builds (14 Dec 202
   assert.equal(w.builds['m:Duck:12'].g, 10); assert.equal(w.builds['m:Duck:12'].l, 0);
   const v = merge({ world: { builds: { 'm:Duck:12': { n: 12, l: 0, t: 1, c: 3, g: 3 } } } }, cleanData({ world: { builds: { 'm:Duck:12': { n: 12, l: 1, t: 2, c: 4, g: 9 } } } })).world;
   assert.equal(v.builds['m:Duck:12'].g, 9);
+});
+
+test('pup: the unlock sits with the player on the server, only the server sets it, and a save cannot', async () => {
+  mem.clear();
+  const c = await pup('POST', {}, { action: 'create', data: { world: { xp: 1, builds: {}, log: [], decor: [] } } }, store);
+  const id = c.body.pup;
+  let s = await pup('POST', { pid: id }, { action: 'save', data: { world: { xp: 2, builds: {}, log: [], decor: [] }, ent: 1 }, ent: 1 }, store);
+  assert.equal(s.status, 200); assert.equal(s.body.ent, undefined, 'a device cannot unlock itself'); assert.ok(s.body.created > 0, 'the day the server first saw the player');
+  assert.equal(s.body.data.ent, undefined);
+  assert.equal((await pup('POST', { pid: id }, { action: 'unlock' }, store)).body.ent, undefined);
+  assert.deepEqual(await grantUnlock(store, id, 'test', 5), { ok: true });
+  assert.deepEqual(await grantUnlock(store, id, 'test', 6), { ok: true, already: true });
+  assert.equal((await grantUnlock(store, 'nobody-here', 'test')).ok, false);
+  s = await pup('POST', { pid: id }, { action: 'save', data: { world: { xp: 3, builds: {}, log: [], decor: [] } } }, store);
+  assert.equal(s.body.ent, 1, 'a save keeps it'); assert.equal((await pup('GET', { pid: id }, null, store)).body.ent, 1);
 });

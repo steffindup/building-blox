@@ -59,6 +59,9 @@ async function clipWalk(viewport, touch) {
   const close = () => t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
   await step('home', () => window.bloppitHome());
   for (const tb of ['quick', 'island', 'game', 'brain', 'sea', 'blitz', 'cove', 'mp']) { await step('tab ' + tb, (tb) => document.getElementById('tab-' + tb).click(), tb === 'island' ? 3500 : 1500, tb); await close(); }   // the island's labels settle once the 3D view has its size   // a tab can open its own card; a child closes it before the next tap
+  await step('the unlock: a locked part', () => { window.bloppitPay.set('locked'); window.bloppitPay.open('island'); }); await close();
+  await step('the unlock: the grown-ups card', () => { window.bloppitPay.open('', true); }); await close();
+  await step('the unlock: the locked home page', () => { window.bloppitHome(); }); await t.page.evaluate(() => window.bloppitPay.set('trial')); await step('the unlock: the free week on the home page', () => { window.bloppitHome(); }); await t.page.evaluate(() => window.bloppitPay.set(''));
   await step('Bloppitmania coming soon', () => { window.bloppitHome(); document.getElementById('hmMania').click(); }); await close();
   await step('Bloppitmania dev list', () => { window.bloppitMania.load([{ week: '2027-03-01', name: 'A long Bloppitmania build name to wrap', who: 'Everyone', style: 'Build it clean', stage: 'final', bg: '#BFE3F5', ws: {}, rows: ['.R.', 'RRR', 'YYY'], cols: { R: '#C91A09', Y: '#F2CD37' } }]); window.bloppitMania.open(); window.bloppitMania.list(); }); await close();
   await step('Bloppitmania arena', () => { window.bloppitArena.open(); }, 2500); await step('Bloppitmania arena card', () => { window.bloppitArena.tip(0); }); await t.page.evaluate(() => { document.getElementById('arTip').hidden = true; });
@@ -3187,4 +3190,62 @@ test('Bloppitmania: a preview plays in its week\'s style (Nora\'s maths, Pippa\'
   await t.page.evaluate(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
   await t.page.waitForTimeout(2500);
   assert.equal(await keys(), before, 'a preview leaves nothing behind on the device');
+});
+
+test('the unlock: off for players; in the free week everything is open; after it Bibi stays free and the rest shows a card, with the price only behind the grown-ups gate', async () => {
+  const seed = { fn: () => localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })) };
+  // off (what players have today): no strip, no locks, Bloppitopia opens
+  let t = await open('?nosplash=1&welcome=0&island3d=0', { viewport: { width: 390, height: 800 }, init: seed });
+  assert.equal(await t.page.evaluate(() => window.bloppitPay.state().s), 'off');
+  assert.equal(await t.page.evaluate(() => document.getElementById('hmPay').hidden), true);
+  assert.equal(await t.page.evaluate(() => document.querySelectorAll('.pay-lock').length), 0);
+  await t.page.evaluate(() => document.getElementById('tab-island').click()); assert.equal(await t.view(), 'view-island');
+  assert.ok(await t.page.evaluate(() => +localStorage.getItem('bloppit-t0') > 0), 'the first play is stamped before the switch-on');
+  await t.ctx.close();
+  // the free week
+  t = await open('?nosplash=1&welcome=0&island3d=0&paywall=trial', { viewport: { width: 390, height: 800 }, init: seed });
+  assert.match(await t.text('#hmPay'), /Free week: 5 days left\. Everything is open\./);
+  assert.equal(await t.page.evaluate(() => document.querySelectorAll('.pay-lock').length), 0);
+  await t.page.evaluate(() => document.getElementById('tab-game').click()); assert.equal(await t.view(), 'view-game');
+  await t.ctx.close();
+  // locked
+  t = await open('?nosplash=1&welcome=0&island3d=0&paywall=locked', { viewport: { width: 390, height: 800 }, init: seed });
+  assert.match(await t.text('#hmPay'), /Your free week is over\. Bibi’s Weekly and Build Anything are still free\./);
+  const locked = await t.page.evaluate(() => [...document.querySelectorAll('#view-home .pay-lock')].map((b) => b.id || b.dataset.go).sort());
+  assert.deepEqual(locked, ['brain', 'cpu', 'crew', 'flip', 'hmQuick', 'hmWorld', 'otter'].sort());
+  const shut = async (what, fn, title) => { await t.page.evaluate(fn); await t.page.waitForFunction(() => document.getElementById('payDlg').open);
+    assert.match(await t.text('#payTitle'), title, what); assert.equal(await t.view(), 'view-home', what + ': you stay where you are');
+    assert.ok(!/4\.99/.test(await t.page.evaluate(() => document.getElementById('payKid').textContent)), 'no price on the child’s card');
+    assert.equal(await t.page.evaluate(() => document.getElementById('payAdult').hidden), true);
+    await t.page.evaluate(() => document.getElementById('payOk').click()); await t.page.waitForFunction(() => !document.getElementById('payDlg').open);
+    await t.page.waitForTimeout(350); };   // a card closed by its own button steps the browser's history back; let that land before the next card opens
+  await shut('Bloppitopia tab', () => document.getElementById('tab-island').click(), /Bloppitopia is locked/);
+  await shut('Tiny’s tile', () => document.querySelector('#view-home [data-go="otter"]').click(), /Tiny’s Frog Trail is locked/);
+  await shut('Nora’s tab', () => document.getElementById('tab-brain').click(), /Nora’s Brain Trail is locked/);
+  await shut('Blitz tab', () => document.getElementById('tab-blitz').click(), /Blitz with Swoop is locked/);
+  await shut('Quick Play', () => document.getElementById('hmQuick').click(), /Quick Play is locked/);
+  await shut('Your Crews', () => document.querySelector('#view-home [data-go="crew"]').click(), /Your Crews is locked/);
+  // free for good: the Weekly, Build Anything, and Play with Friends with the Rocket only
+  await t.page.evaluate(() => document.querySelector('#view-home [data-go="daily"]').click()); assert.equal(await t.view(), 'view-daily');
+  await t.page.evaluate(() => { window.bloppitHome(); document.getElementById('tab-cove').click(); }); assert.equal(await t.view(), 'view-create');
+  await t.page.evaluate(() => { window.bloppitHome(); document.getElementById('tab-mp').click(); }); assert.equal(await t.view(), 'view-mp');
+  await t.page.waitForFunction(() => document.querySelectorAll('#mpModel option').length === 1);
+  assert.deepEqual(await t.page.evaluate(() => [...document.querySelectorAll('#mpModel option')].map((o) => o.textContent.replace(/ \(.*/, ''))), ['Rocket']);
+  // the price is behind the grown-ups gate, on the website too
+  await t.page.evaluate(() => { window.bloppitHome(); document.getElementById('hmPayGo').click(); });
+  await t.page.waitForFunction(() => document.getElementById('gateDlg').open);
+  assert.equal(await t.page.evaluate(() => document.getElementById('payDlg').open), false);
+  const words = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  const num = (await t.text('#gateNum')).replace(/ and /g, ' ').split(/[ -]/).reduce((a, w) => (w === 'hundred' ? a * 100 : a + (words[w] || 0)), 0);
+  await t.page.fill('#gateIn', String(num)); await t.page.evaluate(() => document.getElementById('gateGo').click());
+  await t.page.waitForFunction(() => document.getElementById('payDlg').open && !document.getElementById('payAdult').hidden);
+  assert.match(await t.text('#payAdult'), /\$4\.99, once\. No subscription and no ads\.[\s\S]*Free for good[\s\S]*Rocket puzzle[\s\S]*The free week is over/);
+  assert.equal(await t.page.evaluate(() => document.getElementById('payBuy').disabled), true, 'nothing can be bought yet');
+  // the dev switch unlocks for this tab
+  await t.page.evaluate(() => document.getElementById('payDevUnlock').click());
+  assert.equal(await t.page.evaluate(() => window.bloppitPay.state().s), 'unlocked');
+  assert.equal(await t.page.evaluate(() => document.querySelectorAll('.pay-lock').length), 0);
+  await t.page.evaluate(() => document.getElementById('tab-island').click()); assert.equal(await t.view(), 'view-island');
+  assert.deepEqual(t.errors, []);
+  await t.ctx.close();
 });

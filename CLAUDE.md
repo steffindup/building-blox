@@ -170,7 +170,28 @@ Bermuda), so time is short and decisions are his.
   Anything) and one puzzle in Play with Friends; Quick Play, Crews, the rest of Play with Friends and the rest of the
   game (Bloppitopia, Chapter 1) are locked until the unlock. The free Play with Friends puzzle is one fixed puzzle that never
   changes: the library model "Rocket" (Space theme; Steff, 18 Dec 2026; not the Moon rocket Weekly, whose special piece is untested in games with friends); when one friend has unlocked, they can pick any puzzle and a friend who hasn't
-  joins free. Bloppitmania codes open only the competition. Not built yet.
+  joins free. Bloppitmania codes open only the competition.
+  **Stage 1 built, switched off (2 Jan 2027; Steff: "Weeklies also remain unlocked", and he wants it in before teachers
+  are mailed):** the game side is in the game's code under "The unlock". `payCfg().start` is the switch-on time and is
+  `null`, so players see nothing (`payState()` is `off`). Settings live in the function `payCfg()`, not constants: the
+  home page can draw before that line runs (a constant there broke start-up). States: `off`, `keep` (played before the
+  switch-on: keeps everything), `trial` (7 days from the device's first play, `bloppit-t0`, stamped from now on and kept
+  when players are removed, so a new player is no new week; or from the server's `created` for a linked player, `t0s`),
+  `locked`, `unlocked` (`ent` on the player, set only by the server: `grantUnlock` in `pup/logic.mjs`, which no action
+  from a device reaches). Locked after the week: Bloppitopia, the three Trails, Blitz (Swoop and Race a Friend), Quick
+  Play, Your Crews, and every Team Build puzzle but the Rocket (`payGuard` in `setTab`, `playAsk`, `quickRandom`;
+  `mpModelOptions` and `mpMake` keep a locked player's room to the Rocket). Free for good: the Weekly page, Build
+  Anything with its Library (past Weeklies are there), Join a Game. A game with friends under way is never interrupted.
+  A locked part shows a card with no price ("Bloppitopia is locked ... A grown-up can unlock the whole game"); the price
+  ("$4.99, once. No subscription and no ads.") is only behind the grown-ups gate, on the website too. The home page shows
+  a small strip in the free week and after it, and a padlock on locked tiles. **Nothing can be bought yet:** the Buy
+  button is disabled ("Buying opens soon"). Try it with `?paywall=trial|last|locked|unlocked|keep|off` (kept for the tab)
+  or `window.bloppitPay.set(...)`; the grown-ups card then has "Dev: unlock this player". Tests: a browser test ("the
+  unlock: ..."), a server test, and steps in the cut-off text walk. **Not done:** Apple's purchase in the app and its
+  server check, Paddle on the website, Restore purchase, the website's lock waiting for Paddle, a half-built locked game
+  resumed from "Continue building", share links and challenge codes that open a locked game, crew news dots for a locked
+  player, and the store listing's price wording and privacy answers. Steff's first: create the $4.99 purchase in App
+  Store Connect; Paddle for Bloppit LLC.
   **Chapter 2 will be its own app** (its own price); the pup should carry over through the player
   ID, and Chapter 1's last card will link to it.
 - **Bloppit LLC:** Wyoming, formed 7 Nov 2026 through Northwest Registered Agent (mailing address "30 N Gould St #71088, Sheridan, WY 82801", written "#71088" with no space, as Northwest asked; Full Identity mail service: mail is scanned, 15 pieces included then $3 each, no PS Form 1583 needed; whether it meets CAN-SPAM is for the lawyer; confirmed 18 Dec 2026); operating agreement signed by Stephanus du Preez, sole member, 8 Nov 2026. EIN applied for

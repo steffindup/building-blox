@@ -1087,6 +1087,9 @@ body.bz-jump #view-blitz{visibility:hidden}
 .mathdlg{text-align:left;width:min(480px,calc(100vw - 24px))}
 /* the card's paragraphs stand apart, and the buttons clear of the last one (Steff, 28 Dec 2026: they ran together) */
 #maniaInfo .note,#maniaDev .note{margin:0 0 12px;line-height:1.45}#maniaInfo .note b{color:var(--ink)}#maniaInfo .win-btns{margin-top:20px}
+.hm-pay{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 0;padding:8px 14px;border-radius:14px;border:1px dashed var(--line);font-size:14px;line-height:1.35;color:var(--ink)}.hm-pay[hidden]{display:none}.hm-pay b{font-weight:800}.hm-pay .linkish{font-size:13px;padding:4px 0;color:var(--ink)}
+.pay-lock{position:relative}.pay-lock::after{content:"";position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:#142022 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 10V7.5a4 4 0 0 1 8 0V10' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='5.5' y='10' width='13' height='9.5' rx='2.2' fill='%23fff'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.85);pointer-events:none;z-index:2}
+#payDlg .note{margin:0 0 12px;line-height:1.45}#payDlg .note b{color:var(--ink)}#payDlg .win-btns{margin-top:18px}#payKid[hidden],#payAdult[hidden]{display:none}
 .mania-dev{margin:14px 0 0;text-align:center}.linkish{border:0;background:none;color:var(--muted,#5A6468);font:inherit;font-size:12px;line-height:1.3;text-decoration:underline;cursor:pointer;padding:6px 10px}
 /* Bloppitmania arena (29 Dec 2026): a full-screen 3D place with its own controls. Fixed dark cards with fixed white words, so it reads the same in dark mode */
 .arena{position:fixed;inset:0;z-index:40;background:#BFE6F7}.arena[hidden]{display:none}body.arena-on{overflow:hidden}
@@ -2162,6 +2165,7 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
     <img src="/art/bloppit-avatar.png" alt="" width="256" height="256">
     <div class="hm-bubble"><h2 id="hmHi">Hi there!</h2><p>What shall we build today?</p></div>
   </div>
+  <div class="hm-pay" id="hmPay" hidden><span id="hmPayT"></span><button class="linkish" id="hmPayGo" type="button">Grown-ups: unlock Bloppit</button></div>
   <button class="hm-how hm-quick" id="hmQuick" type="button"><span class="pl" aria-hidden="true">⚡</span><span><b>Quick Play</b><small>A random puzzle, right now</small></span></button>
   <button class="hm-world" id="hmWorld" data-go="island" type="button" hidden></button>
   <button class="hm-daily" data-go="daily" type="button"><img id="hmDailyImg" alt=""><span class="hd-txt"><span class="tag">Bibi’s Weekly Bloppit</span><b id="hmDailyT">This week’s puzzle</b><span id="hmDailyS">The same puzzle for everyone</span></span><span class="hd-pills"><span>🔥 <b id="hdStreak">0</b> week streak</span><span><b id="hdTotal">0</b> built</span></span></button>
@@ -2834,6 +2838,22 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
   <div class="ar-lock" id="arLock" hidden><b>Bloppitopia is not part of the competition</b><span>It’s Bloppit’s own world of islands, waiting in the mist.</span><button id="arLockMore" type="button">Grown-ups: find out more</button></div>
   <div class="ar-tip" id="arTip" role="dialog" aria-label="About this build" hidden></div>
 </div>
+<dialog class="windlg mathdlg" id="payDlg" aria-labelledby="payTitle">
+  <div class="mq-head"><div><div class="tag" id="payTag">Locked</div><h2 id="payTitle">This part is locked</h2></div></div>
+  <div id="payKid">
+    <p class="note" id="payWhy"></p>
+    <p class="note">Bibi’s Weekly Bloppit and Build Anything are always free to play.</p>
+    <div class="win-btns"><button class="ghost" id="payGrown" type="button">Grown-ups: unlock Bloppit</button><button class="primary sm" id="payOk" type="button">OK</button></div>
+  </div>
+  <div id="payAdult" hidden>
+    <p class="note"><b id="payPrice">$4.99, once.</b> No subscription and no ads.</p>
+    <p class="note">It opens all of Chapter 1 for this player: Bloppitopia and its islands, the Trails, Blitz with Swoop, Quick Play, every puzzle with friends, and Crews.</p>
+    <p class="note">Free for good, with or without it: Bibi’s Weekly Bloppit, Build Anything, and the Rocket puzzle in Play with Friends.</p>
+    <p class="note" id="payTrialNote"></p>
+    <div class="win-btns"><button class="ghost" id="payBack" type="button">Back</button><button class="primary sm" id="payBuy" type="button" disabled>Buying opens soon</button></div>
+    <p class="mania-dev" id="payDevRow" hidden><button class="linkish" id="payDevUnlock" type="button">Dev: unlock this player</button></p>
+  </div>
+</dialog>
 <dialog class="windlg mathdlg" id="gateDlg" aria-labelledby="gateTitle">
   <div class="mq-head"><div><div class="tag">Ask a grown-up</div><h2 id="gateTitle">For grown-ups</h2></div></div>
   <p class="note" id="gateWhy">This opens something outside Bloppit.</p>
@@ -4373,7 +4393,8 @@ function syncSub(t){
 // A finished race against Swoop (or a finished timed build) is over: going anywhere else leaves it. It used to hold on,
 // so "Play Pippa's puzzle" (or any Trail) landed on the race page asking you to leave a race that had already ended.
 function mpDoneLeave(){ if(mp&&mp.cpu&&mp.state&&mp.state.finished){ mpLeave(); return true; } return false; }
-function setTab(t,sub){ if(t!=='island'&&typeof ISL3!=='undefined') ISL3.thenChapter=null; if(t==='island'&&typeof quickPlaySet==='function') quickPlaySet(false); if(t!=='build'&&t!==mpHomeTab0()) mpDoneLeave(); if(t==='build') document.body.classList.remove('bz-jump');
+function setTab(t,sub){ if(typeof payGuard==='function'&&payGuard(payTabArea(t,sub))){ let cur; try{ cur=tab; }catch(e){} if(cur) return; t='home'; sub=undefined; }   // a locked part: its card shows and you stay where you are
+  if(t!=='island'&&typeof ISL3!=='undefined') ISL3.thenChapter=null; if(t==='island'&&typeof quickPlaySet==='function') quickPlaySet(false); if(t!=='build'&&t!==mpHomeTab0()) mpDoneLeave(); if(t==='build') document.body.classList.remove('bz-jump');
   if(t!=='island'&&ISL3&&ISL3.on) isl3Hide();
   if(typeof islandTipHide==='function'){ islandTipHide(); const h=document.getElementById('isHover'); if(h) h.hidden=true; }
   if(t!=='build'&&reveal) endReveal(true);
@@ -8088,6 +8109,7 @@ async function pupSyncNow(){
     } else {
       let j; try{ j=await pupApi('POST',{action:'save',data:local},me.pup); }
       catch(e){ if(e.status===404){ const c=await pupApi('POST',{action:'create',data:local}); me.pup=c.pup; playersSave(); return; } throw e; }
+      if(j.created||j.ent){ if(j.created) me.t0s=j.created; if(j.ent) me.ent=1; playersSave(); }
       if(j.data&&players.cur===id){ pupApply(id,j.data); }
     }
   }catch(e){ /* offline or busy: the local copy stands and the next finish tries again */ }
@@ -8515,7 +8537,8 @@ function mpModelOptions(id='#mpModel'){
     // Blitz: a few ready-made races, easy to hard
     sel_.innerHTML=mine+['Easy','Medium','Hard',...(grandPrixOpen()?['Grand Prix']:[])].map(d=>`<optgroup label="${d==='Grand Prix'?'🏆 Grand Prix':d}">`+BLITZ_PICKS.map((L,i)=>L.diff!==d?'':
       `<option value="p${i}">${L.name} (${levelCount(L)} bricks)</option>`).join('')+'</optgroup>').join('');
-  } else sel_.innerHTML=mine+['Small','Medium','Big'].map(d=>`<optgroup label="${d}">`+TOGETHER_PICKS.map((L,i)=>L.diff!==d?'':
+  } else if(id==='#mpModel'&&payLocked()){ const i=+payRocket().slice(1), L=TOGETHER_PICKS[i]; sel_.innerHTML=`<optgroup label="The free puzzle"><option value="t${i}">${L.name} (${levelCount(L)} bricks)</option></optgroup>`; return; }
+  else sel_.innerHTML=mine+['Small','Medium','Big'].map(d=>`<optgroup label="${d}">`+TOGETHER_PICKS.map((L,i)=>L.diff!==d?'':
       `<option value="t${i}">${L.name} (${levelCount(L)} bricks)</option>`).join('')+'</optgroup>').join('');
   if(id==='#crewPassModel'){   // the whole Library, by theme, under the ready-made ones
     const by=new Map(); SAMPLES.forEach((s,i)=>{ if(!libPickable(s)||TOGETHER_PICKS.some(L=>L.name===s.name)) return; const th=LIB_THEMES.includes(s.theme)?s.theme:'More'; if(!by.has(th)) by.set(th,[]); by.get(th).push([i,s.name]); });
@@ -8618,6 +8641,7 @@ function mpUseModel(choice){
   return choice!=='cur'?pickOf(choice).name:model.name;
 }
 async function mpMake(mode,name,choice){
+  if(payLocked()) choice=payRocket();   // a locked player's own room is always the Rocket (free for good)
   const title=mpUseModel(choice);
   const perTurn=mode==='blitz'?3:+document.querySelector('input[name=perTurn]:checked').value;
   const level=/^\d+$/.test(choice)?+choice:(game?game.lvl:null);
@@ -14046,11 +14070,76 @@ function homeContinue(){
   { const w=worldStore(); if(!game&&!mp&&!pendingSave&&preSail(w)) return {t:pupName(w)||w.pupAsked?'Start here: sail to Bloppitopia':'Start here: meet your otter',s:'A little boat is on its way to Home Island.',p:-1,first:true,go:()=>{ track('welcome_from_menu'); setTab('island'); }}; }
   return null;
 }
+/* ---------- The unlock (2 Jan 2027, Steff): 7 days free, then $4.99 once ----------
+   Switched OFF for players: payCfg().start is the switch-on time (ms), and stays null until Steff says so. Nothing is sold yet:
+   the Buy button is not wired (Apple's purchase in the app and Paddle on the website come next).
+   Free for good: Bibi (every Weekly, Build Anything with its Library), joining a friend's game, and Team Build with the
+   Rocket. Locked after the free week: Bloppitopia, the Trails, Blitz, Quick Play, Race a Friend, Crews, other Team Build
+   puzzles. Anyone who played before the switch-on keeps everything. A game with friends already under way is never
+   interrupted, and nothing here touches Bloppitmania (its arena never shows a price).
+   The free week counts from the device's first play (kept when players are removed, so a new player is no new week) or
+   from the day the server first saw a linked player, whichever is earlier.
+   Try it: ?paywall=trial | last | locked | unlocked | keep | off (remembered for the tab). */
+/* One place for the settings. A function, not constants: the home page can draw (from the routing above) before this
+   line has run, and a constant would not exist yet. `start` is the switch-on time in ms; null = off for players. */
+function payCfg(){ return payCfg.c||(payCfg.c={start:null,days:7,price:'$4.99',t0:'bloppit-t0',dev:'bloppit-paywall',names:{island:'Bloppitopia',otter:'Tiny’s Frog Trail',brain:'Nora’s Brain Trail',sea:'Pippa’s Mirror Puzzles',flip:'Pippa’s Mirror Puzzles',game:'The Trails',cpu:'Blitz with Swoop',friend:'Race a Friend',crew:'Your Crews',quickplay:'Quick Play'}}); }
+function payDev(){ try{ const q=new URLSearchParams(location.search).get('paywall'); if(q&&/^(trial|last|locked|unlocked|keep|off)$/.test(q)&&!payDev.read){ payDev.read=1; sessionStorage.setItem(payCfg().dev,q); } return sessionStorage.getItem(payCfg().dev)||''; }catch(e){ return ''; } }
+/* The device's first play. Stamped from now on, before the switch-on too, so everyone who plays before it counts as an
+   existing player; a device with builds but no stamp after the switch-on played before this code existed. */
+function payFirst(){ let t=0; try{ t=+localStorage.getItem(payCfg().t0)||0; }catch(e){}
+  if(!t){ let old=false; try{ const w=worldStore(); old=!!(w&&(w.arrived||Object.keys(w.builds||{}).length)); }catch(e){}
+    t=old&&payCfg().start&&Date.now()>=payCfg().start?1:Date.now(); try{ localStorage.setItem(payCfg().t0,String(t)); }catch(e){} }
+  try{ const me=curPlayer(); if(me&&me.t0s&&me.t0s<t) t=me.t0s; }catch(e){}
+  return t; }
+function payState(){ const dev=payDev(), t0=payFirst();
+  if(dev==='off') return {s:'off'}; if(dev==='keep') return {s:'keep'}; if(dev==='unlocked') return {s:'unlocked'};
+  if(dev==='locked') return {s:'locked',left:0}; if(dev==='trial') return {s:'trial',left:5}; if(dev==='last') return {s:'trial',left:1};
+  if(!payCfg().start||Date.now()<payCfg().start) return {s:'off'};
+  let me=null; try{ me=curPlayer(); }catch(e){}
+  if(me&&me.ent) return {s:'unlocked'};
+  if(t0<payCfg().start) return {s:'keep'};
+  const left=Math.ceil((t0+payCfg().days*864e5-Date.now())/864e5);
+  return left>0?{s:'trial',left:Math.min(payCfg().days,left)}:{s:'locked',left:0}; }
+function payLocked(){ return payState().s==='locked'; }
+function payInGame(){ try{ return !!(mp||mpw); }catch(e){ return false; } }   // a game with friends under way is never interrupted
+/* Which locked part a page belongs to ('' = free). */
+function payTabArea(t,sub){ if(payInGame()) return '';
+  if(t==='island') return 'island';
+  if(t==='game'){ const s=sub||subOf.game; return payCfg().names[s]?s:'game'; }
+  if(t==='blitz') return (sub||subOf.blitz)==='friend'?'friend':'cpu';
+  if(t==='mp'&&(sub||subOf.mp)==='crews') return 'crew';
+  return ''; }
+function payWhereArea(w){ return w==='quick'||w==='daily'||w==='mp'||w==='home'?'':w==='crew'?'crew':payCfg().names[w]?w:''; }
+/* True when the way is shut: it shows the card and the caller goes nowhere. */
+function payGuard(area){ if(!area||!payLocked()) return false; payOpen(area); return true; }
+function payRocket(){ return 't'+Math.max(0,TOGETHER_PICKS.findIndex(L=>L.name==='Rocket')); }
+function payShow(v){ $('#payKid').hidden=v!=='kid'; $('#payAdult').hidden=v!=='adult'; $('#payTag').textContent=v==='adult'?'For grown-ups':'Locked'; }
+function payOpen(area,adult){ const d=$('#payDlg'), st=payState(), nm=payCfg().names[area]||'';
+  $('#payTitle').textContent=adult?'Unlock all of Bloppit':nm?`${nm} is locked`:'This part is locked';
+  $('#payWhy').textContent='Your free week of Bloppit is over. A grown-up can unlock the whole game.';
+  $('#payPrice').textContent=`${payCfg().price}, once.`;
+  $('#payTrialNote').textContent=st.s==='trial'?`Everything is open for ${st.left} more ${st.left===1?'day':'days'} of the free week.`:st.s==='locked'?'The free week is over for this player.':'';
+  $('#payTrialNote').hidden=!$('#payTrialNote').textContent;
+  $('#payDevRow').hidden=!payDev();
+  payShow(adult?'adult':'kid'); if(!d.open) d.showModal(); track(adult?'pay_card':'pay_locked:'+(area||'x')); }
+async function payAdult(){ if(!await gate.ask('Unlocking Bloppit is for grown-ups.',true)) return; payOpen('',true); }
+function payHome(){ const st=payState(), on=st.s==='trial'||st.s==='locked', el=$('#hmPay'); if(!el) return;
+  el.hidden=!on;
+  if(on) $('#hmPayT').innerHTML=st.s==='trial'?`<b>Free week:</b> ${st.left} ${st.left===1?'day':'days'} left. Everything is open.`:'<b>Your free week is over.</b> Bibi’s Weekly and Build Anything are still free.';
+  const lock=st.s==='locked';
+  document.querySelectorAll('#view-home [data-go]').forEach(b=>{ const a=b.dataset.go==='island'?'island':payWhereArea(b.dataset.go); b.classList.toggle('pay-lock',lock&&!!a); });
+  $('#hmQuick').classList.toggle('pay-lock',lock); }
+function payInit(){ $('#payOk').onclick=()=>$('#payDlg').close(); $('#payBack').onclick=()=>$('#payDlg').close();
+  $('#payGrown').onclick=()=>{ $('#payDlg').close(); payAdult(); }; $('#hmPayGo').onclick=()=>payAdult();
+  $('#payDevUnlock').onclick=()=>{ try{ sessionStorage.setItem(payCfg().dev,'unlocked'); }catch(e){} $('#payDlg').close(); renderHome(); };
+  window.bloppitPay={state:payState,open:payOpen,set:m=>{ try{ m?sessionStorage.setItem(payCfg().dev,m):sessionStorage.removeItem(payCfg().dev); }catch(e){} payDev.read=1; if(tab==='home') renderHome(); }}; }
+payInit();
 var homeCont;  // var, no initializer: the menu can open (from the routing above) before this line runs, and must keep what it set
 function renderHome(){
   const p=curPlayer(), named=p.name&&!/^Player \d+$/.test(p.name.trim());
   $('#hmHi').innerHTML=named?`Hi <button class="hm-who" id="hmWho" type="button">${escapeHTML(p.name.trim())}</button>!`:'Hi there!';
   const w=$('#hmWho'); if(w) w.onclick=()=>$('#whoBtn').click();
+  payHome();
   homeCont=homeContinue(); $('#hmCont').hidden=!homeCont;
   { const c=$('#hmCont'), q=$('#hmQuick'), h=$('#hmHow'), w=homeCont&&homeCont.first?q:h; if(c.nextElementSibling!==w) w.parentNode.insertBefore(c,w); }   // first visit: "Start here" leads, above Quick play
   renderHomeWorld(); renderFilmsTile(); setTimeout(()=>{ try{ crewNewsCheck(); chNewsCheck(); }catch(e){} },0);   // after start-up: the crew code below is ready by then
@@ -14139,9 +14228,10 @@ function qpStart(where,P){ if(!P) return; quickPlaySet(true); track(`quick_play:
 // Quick play on the menu (Steff, 5 Nov 2026): one of the five Solo games at random, opened with the same choice
 // (Play on the island, or Just Play); "Play a different game" draws another one.
 const QP_SOLO=['quick','otter','brain','flip','cpu'];   // flip = Pippa's tile (her Flipper Beach puzzles)
-function quickRandom(avoid){ const pool=QP_SOLO.filter(w=>w!==avoid), w=pool[Math.floor(Math.random()*pool.length)];
+function quickRandom(avoid){ if(payGuard('quickplay')) return; const pool=QP_SOLO.filter(w=>w!==avoid), w=pool[Math.floor(Math.random()*pool.length)];
   track('menu_quick_play:'+w); const d=$('#qpDlg'); if(d.open) d.close(); playAsk(w,{random:true}); }
-function playAsk(where,opt){ const T=QP_TILES[where]; if(!T||mp){ homeGo(where); return; }
+function playAsk(where,opt){ if(!mp&&payGuard(opt&&opt.random?'quickplay':payWhereArea(where))) return;
+  const T=QP_TILES[where]; if(!T||mp){ homeGo(where); return; }
   $('#qpOther').hidden=!(opt&&opt.random); $('#qpOther').onclick=()=>quickRandom(where);
   let iname=''; try{ iname=ISLES[T.isle].name; }catch(e){}
   $('#qpT').textContent=T.t; $('#qpImg').src=`/art/head-${T.who}.png`; $('#qpIsleT').textContent=`🏝️ Play on ${iname||'Bloppitopia'}`;

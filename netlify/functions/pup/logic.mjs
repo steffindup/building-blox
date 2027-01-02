@@ -155,6 +155,21 @@ async function readPup(store, id) {
 }
 
 // Messages a grown-up reads say "player", never "pup": the pup is the otter (Steff, 15 Nov 2026).
+// The unlock (2 Jan 2027): it sits with the player's record, so every linked device gets it. Only the server sets it,
+// once a purchase has been checked (Apple in the app, Paddle on the website; neither is wired yet). No action a device
+// can send reaches this, and a save never carries `ent` (it lives beside `data`, not in it).
+export async function grantUnlock(store, id, how, now = Date.now()) {
+  for (let i = 0; i < 5; i++) {
+    const r = await readPup(store, cleanId(id));
+    if (!r) return { ok: false, why: 'no player' };
+    if (r.data.ent) return { ok: true, already: true };
+    const rec = { ...r.data, ent: { at: now, how: String(how || '').slice(0, 20) } };
+    const { modified } = await store.set(pupKey(rec.id), rec, { onlyIfMatch: r.etag });
+    if (modified) return { ok: true };
+  }
+  return { ok: false, why: 'busy' };
+}
+
 export async function handle(method, query, body, store) {
   if (method === 'GET') {
     if (query.ping) return { status: 200, body: { ok: true } };
@@ -162,7 +177,7 @@ export async function handle(method, query, body, store) {
     if (!id) return { status: 401, body: { error: 'No player.' } };
     const r = await readPup(store, id);
     if (!r) return { status: 404, body: { error: 'That player wasn’t found on Bloppit’s server. It may have been deleted.' } };
-    return { status: 200, body: { data: r.data.data || {}, updated: r.data.updated, ver: r.data.ver || 0 } };
+    return { status: 200, body: { data: r.data.data || {}, updated: r.data.updated, ver: r.data.ver || 0, created: r.data.created, ...(r.data.ent ? { ent: 1 } : {}) } };
   }
   if (method !== 'POST') return { status: 405, body: { error: 'Method not allowed' } };
   const a = body && body.action;
@@ -241,7 +256,7 @@ export async function handle(method, query, body, store) {
       const data = merge(r.data.data, incoming);
       const rec = { ...r.data, updated: now, ver: (r.data.ver || 0) + 1, data };
       const { modified } = await store.set(pupKey(id), rec, { onlyIfMatch: r.etag });
-      if (modified) return { status: 200, body: { data, ver: rec.ver } };
+      if (modified) return { status: 200, body: { data, ver: rec.ver, created: rec.created, ...(rec.ent ? { ent: 1 } : {}) } };
     }
     return { status: 409, body: { error: 'Busy. Please try again.' } };
   }
