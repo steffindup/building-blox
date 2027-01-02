@@ -1,7 +1,7 @@
 // Server logic, no network: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { merge, cleanData, seaMigrate, grantUnlock, handle as pup } from '../netlify/functions/pup/logic.mjs';
+import { merge, cleanData, seaMigrate, grantUnlock, revokeUnlock, payRefPup, handle as pup } from '../netlify/functions/pup/logic.mjs';
 import { weekOf } from '../netlify/functions/challenge/logic.mjs';
 import { handle as room } from '../netlify/functions/room/logic.mjs';
 import { store, mem } from './devserver.mjs';
@@ -436,4 +436,54 @@ test('pup: the unlock sits with the player on the server, only the server sets i
   assert.equal((await grantUnlock(store, 'nobody-here', 'test')).ok, false);
   s = await pup('POST', { pid: id }, { action: 'save', data: { world: { xp: 3, builds: {}, log: [], decor: [] } } }, store);
   assert.equal(s.body.ent, 1, 'a save keeps it'); assert.equal((await pup('GET', { pid: id }, null, store)).body.ent, 1);
+});
+
+import { createHmac as hmacFor } from 'node:crypto';
+import { verifyPaddle, paddleHook } from '../netlify/functions/pay/logic.mjs';
+test('pay: only a message with Paddle\'s signature unlocks a player; the checkout carries a reference, never the player\'s id; a refund locks again', async () => {
+  mem.clear();
+  const env = { secret: 'pdl_ntfset_test', price: 'pri_unlock' }, T = 1_800_000_000_000;
+  const sign = (raw, ts = T / 1000, secret = env.secret) => `ts=${ts};h1=${hmacFor('sha256', secret).update(`${ts}:${raw}`).digest('hex')}`;
+  const c = await pup('POST', {}, { action: 'create', data: { world: { xp: 1, builds: {}, log: [], decor: [] } } }, store);
+  const id = c.body.pup;
+  const ref = (await pup('POST', { pid: id }, { action: 'payref' }, store)).body.ref;
+  assert.match(ref, /^[a-z0-9]{16}$/); assert.notEqual(ref, id); assert.ok(!id.includes(ref));
+  assert.equal(await payRefPup(store, ref), id); assert.equal(await payRefPup(store, 'x'.repeat(16)), null);
+  assert.equal((await pup('POST', { pid: 'a'.repeat(24) }, { action: 'payref' }, store)).status, 404);
+  const done = (over = {}) => JSON.stringify({ event_type: 'transaction.completed', data: { id: 'txn_01hv8wptq8987qeep44cyrewp9', status: 'completed', custom_data: { ref }, items: [{ price: { id: 'pri_unlock' }, quantity: 1 }], ...over } });
+  // the signature
+  let raw = done();
+  assert.equal(verifyPaddle(raw, sign(raw), env.secret, T), true);
+  assert.equal(verifyPaddle(raw + ' ', sign(raw), env.secret, T), false, 'a changed body');
+  assert.equal(verifyPaddle(raw, sign(raw, T / 1000, 'other'), env.secret, T), false, 'another secret');
+  assert.equal(verifyPaddle(raw, sign(raw, T / 1000 - 3600), env.secret, T), false, 'an old message');
+  assert.equal(verifyPaddle(raw, `ts=${T / 1000};h1=00;h1=${sign(raw).split('h1=')[1]}`, env.secret, T), true, 'two signatures while a secret rotates');
+  assert.equal(verifyPaddle(raw, '', env.secret, T), false); assert.equal(verifyPaddle(raw, sign(raw), '', T), false);
+  // not set up, unsigned, someone else's product
+  assert.equal((await paddleHook(raw, sign(raw), store, { secret: '', price: '' }, T)).status, 503);
+  assert.equal((await paddleHook(raw, 'ts=1;h1=abc', store, env, T)).status, 401);
+  assert.equal((await pup('GET', { pid: id }, null, store)).body.ent, undefined);
+  let other = done({ items: [{ price: { id: 'pri_something_else' } }] });
+  assert.equal((await paddleHook(other, sign(other), store, env, T)).body.ignored, true);
+  assert.equal((await pup('GET', { pid: id }, null, store)).body.ent, undefined);
+  // the real one unlocks, once
+  let r = await paddleHook(raw, sign(raw), store, env, T);
+  assert.equal(r.status, 200); assert.equal(r.body.unlocked, true);
+  assert.equal((await pup('GET', { pid: id }, null, store)).body.ent, 1);
+  assert.equal((await paddleHook(raw, sign(raw), store, env, T)).body.already, true, 'Paddle may send it twice');
+  assert.equal((await pup('POST', { pid: id }, { action: 'payref' }, store)).body.ent, 1, 'no second checkout for an unlocked player');
+  // a purchase with no player is kept for Steff, and Paddle is told we have it
+  const lost = done({ id: 'txn_01hv8wptq8987qeep44cyrewp8', custom_data: { ref: 'zzzzzzzzzzzzzzzz' } });
+  r = await paddleHook(lost, sign(lost), store, env, T); assert.equal(r.status, 200); assert.equal(r.body.lost, true);
+  assert.ok(mem.has('pay/lost/txn_01hv8wptq8987qeep44cyrewp8'));
+  // a part refund changes nothing; a full one locks again
+  const adj = (o) => JSON.stringify({ event_type: 'adjustment.updated', data: { id: 'adj_1', action: 'refund', status: 'approved', transaction_id: 'txn_01hv8wptq8987qeep44cyrewp9', ...o } });
+  let a = adj({ type: 'partial' }); assert.equal((await paddleHook(a, sign(a), store, env, T)).body.ignored, true);
+  a = adj({ status: 'pending_approval' }); assert.equal((await paddleHook(a, sign(a), store, env, T)).body.ignored, true);
+  assert.equal((await pup('GET', { pid: id }, null, store)).body.ent, 1);
+  a = adj({ type: 'full' }); assert.equal((await paddleHook(a, sign(a), store, env, T)).body.locked, true);
+  assert.equal((await pup('GET', { pid: id }, null, store)).body.ent, undefined);
+  // an unlock given another way is not taken by a Paddle refund
+  await grantUnlock(store, id, 'apple:1'); assert.equal((await revokeUnlock(store, id, 'paddle:txn_x')).ok, false);
+  assert.equal((await pup('GET', { pid: id }, null, store)).body.ent, 1);
 });

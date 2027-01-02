@@ -7,7 +7,7 @@ import { getStore } from "@netlify/blobs";
 
 const ROOM_TTL_MS = 3 * 86400_000; // keep in step with ROOM_TTL_MS in ../room/logic.mjs
 import { CHALLENGE_TTL_MS, WEEKLY_KEEP_WEEKS, weekOf } from "../challenge/logic.mjs";
-import { PUP_TTL_MS } from "../pup/logic.mjs";
+import { PUP_TTL_MS, PAYREF_TTL_MS } from "../pup/logic.mjs";
 import { EVENT_KEEP_DAYS } from "../event/logic.mjs";
 import { GROUP_TTL_MS } from "../group/logic.mjs";
 import { cleanup as maniaCleanup } from "../mania/logic.mjs";
@@ -61,8 +61,16 @@ export default async () => {
   const { blobs: pups } = await store.list({ prefix: "pup/" });
   let livePups = 0;
   for (const { key } of pups) {
-    const p = (await store.get(key, { type: "json" })) as { updated?: number } | null;
+    const p = (await store.get(key, { type: "json" })) as { updated?: number; ent?: unknown } | null;
+    if (p && p.ent) { livePups++; continue; }   // a paid unlock is never lost to the one-year clean-up (privacy policy)
     if (p && typeof p.updated === "number" && now - p.updated <= PUP_TTL_MS) { livePups++; continue; }
+    await store.delete(key); deleted++;
+  }
+  // Purchase references older than 30 days (a checkout that was never finished, or one long since dealt with)
+  const { blobs: refs } = await store.list({ prefix: "payref/" });
+  for (const { key } of refs) {
+    const r = (await store.get(key, { type: "json" })) as { at?: number } | null;
+    if (r && typeof r.at === "number" && now - r.at <= PAYREF_TTL_MS) continue;
     await store.delete(key); deleted++;
   }
   const { blobs: xfers } = await store.list({ prefix: "xfer/" });

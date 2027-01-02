@@ -1089,7 +1089,7 @@ body.bz-jump #view-blitz{visibility:hidden}
 #maniaInfo .note,#maniaDev .note{margin:0 0 12px;line-height:1.45}#maniaInfo .note b{color:var(--ink)}#maniaInfo .win-btns{margin-top:20px}
 .hm-pay{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:2px 0 0;padding:8px 14px;border-radius:14px;border:1px dashed var(--line);font-size:14px;line-height:1.35;color:var(--ink)}.hm-pay[hidden]{display:none}.hm-pay b{font-weight:800}.hm-pay .linkish{font-size:13px;padding:4px 0;color:var(--ink)}
 .pay-lock{position:relative}.pay-lock::after{content:"";position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:#142022 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 10V7.5a4 4 0 0 1 8 0V10' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3Crect x='5.5' y='10' width='13' height='9.5' rx='2.2' fill='%23fff'/%3E%3C/svg%3E") center/18px no-repeat;box-shadow:0 0 0 2px rgba(255,255,255,.85);pointer-events:none;z-index:2}
-#payDlg .note{margin:0 0 12px;line-height:1.45}#payDlg .note b{color:var(--ink)}#payDlg .win-btns{margin-top:18px}#payKid[hidden],#payAdult[hidden]{display:none}
+#payDlg .note{margin:0 0 12px;line-height:1.45}#payDlg .note b{color:var(--ink)}#payDlg .win-btns{margin-top:18px}#payKid[hidden],#payAdult[hidden],#payDone[hidden]{display:none}#payDlg .pay-small{font-size:13px;margin:14px 0 0;text-align:center}#payDlg .pay-small a{color:inherit}#payMsg{color:var(--c-red,#D62F2A);font-weight:700}
 .mania-dev{margin:14px 0 0;text-align:center}.linkish{border:0;background:none;color:var(--muted,#5A6468);font:inherit;font-size:12px;line-height:1.3;text-decoration:underline;cursor:pointer;padding:6px 10px}
 /* Bloppitmania arena (29 Dec 2026): a full-screen 3D place with its own controls. Fixed dark cards with fixed white words, so it reads the same in dark mode */
 .arena{position:fixed;inset:0;z-index:40;background:#BFE6F7}.arena[hidden]{display:none}body.arena-on{overflow:hidden}
@@ -2850,8 +2850,14 @@ body:not(.on-home) .brand .wob{display:none}   /* "World of Bricks" only on the 
     <p class="note">It opens all of Chapter 1 for this player: Bloppitopia and its islands, the Trails, Blitz with Swoop, Quick Play, every puzzle with friends, and Crews.</p>
     <p class="note">Free for good, with or without it: Bibi’s Weekly Bloppit, Build Anything, and the Rocket puzzle in Play with Friends.</p>
     <p class="note" id="payTrialNote"></p>
+    <p class="note" id="payMsg" role="alert" hidden></p>
     <div class="win-btns"><button class="ghost" id="payBack" type="button">Back</button><button class="primary sm" id="payBuy" type="button" disabled>Buying opens soon</button></div>
+    <p class="note pay-small" id="payLegal" hidden>Sold through Paddle, our payment partner. <a href="/terms/" target="_blank" rel="noopener">Terms</a> · <a href="/refunds/" target="_blank" rel="noopener">Refunds</a> · <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p>
     <p class="mania-dev" id="payDevRow" hidden><button class="linkish" id="payDevUnlock" type="button">Dev: unlock this player</button></p>
+  </div>
+  <div id="payDone" hidden>
+    <p class="note">Thank you! Everything in Bloppit is open for this player, on every device linked to it.</p>
+    <div class="win-btns"><button class="primary sm" id="payDoneOk" type="button">Let’s build</button></div>
   </div>
 </dialog>
 <dialog class="windlg mathdlg" id="gateDlg" aria-labelledby="gateTitle">
@@ -14082,7 +14088,7 @@ function homeContinue(){
    Try it: ?paywall=trial | last | locked | unlocked | keep | off (remembered for the tab). */
 /* One place for the settings. A function, not constants: the home page can draw (from the routing above) before this
    line has run, and a constant would not exist yet. `start` is the switch-on time in ms; null = off for players. */
-function payCfg(){ return payCfg.c||(payCfg.c={start:null,days:7,price:'$4.99',t0:'bloppit-t0',dev:'bloppit-paywall',names:{island:'Bloppitopia',otter:'Tiny’s Frog Trail',brain:'Nora’s Brain Trail',sea:'Pippa’s Mirror Puzzles',flip:'Pippa’s Mirror Puzzles',game:'The Trails',cpu:'Blitz with Swoop',friend:'Race a Friend',crew:'Your Crews',quickplay:'Quick Play'}}); }
+function payCfg(){ return payCfg.c||(payCfg.c={start:null,days:7,price:'$4.99',t0:'bloppit-t0',dev:'bloppit-paywall',paddle:{env:'',token:'',price:''},names:{island:'Bloppitopia',otter:'Tiny’s Frog Trail',brain:'Nora’s Brain Trail',sea:'Pippa’s Mirror Puzzles',flip:'Pippa’s Mirror Puzzles',game:'The Trails',cpu:'Blitz with Swoop',friend:'Race a Friend',crew:'Your Crews',quickplay:'Quick Play'}}); }
 function payDev(){ try{ const q=new URLSearchParams(location.search).get('paywall'); if(q&&/^(trial|last|locked|unlocked|keep|off)$/.test(q)&&!payDev.read){ payDev.read=1; sessionStorage.setItem(payCfg().dev,q); } return sessionStorage.getItem(payCfg().dev)||''; }catch(e){ return ''; } }
 /* The device's first play. Stamped from now on, before the switch-on too, so everyone who plays before it counts as an
    existing player; a device with builds but no stamp after the switch-on played before this code existed. */
@@ -14113,15 +14119,47 @@ function payWhereArea(w){ return w==='quick'||w==='daily'||w==='mp'||w==='home'?
 /* True when the way is shut: it shows the card and the caller goes nowhere. */
 function payGuard(area){ if(!area||!payLocked()) return false; payOpen(area); return true; }
 function payRocket(){ return 't'+Math.max(0,TOGETHER_PICKS.findIndex(L=>L.name==='Rocket')); }
-function payShow(v){ $('#payKid').hidden=v!=='kid'; $('#payAdult').hidden=v!=='adult'; $('#payTag').textContent=v==='adult'?'For grown-ups':'Locked'; }
+function payShow(v){ $('#payKid').hidden=v!=='kid'; $('#payAdult').hidden=v!=='adult'; $('#payDone').hidden=v!=='done'; $('#payTag').textContent=v==='kid'?'Locked':v==='done'?'Unlocked':'For grown-ups'; }
 function payOpen(area,adult){ const d=$('#payDlg'), st=payState(), nm=payCfg().names[area]||'';
   $('#payTitle').textContent=adult?'Unlock all of Bloppit':nm?`${nm} is locked`:'This part is locked';
   $('#payWhy').textContent='Your free week of Bloppit is over. A grown-up can unlock the whole game.';
   $('#payPrice').textContent=`${payCfg().price}, once.`;
   $('#payTrialNote').textContent=st.s==='trial'?`Everything is open for ${st.left} more ${st.left===1?'day':'days'} of the free week.`:st.s==='locked'?'The free week is over for this player.':'';
   $('#payTrialNote').hidden=!$('#payTrialNote').textContent;
-  $('#payDevRow').hidden=!payDev();
+  $('#payDevRow').hidden=!payDev(); $('#payMsg').hidden=true;
+  const buy=payCanBuy(); $('#payBuy').disabled=!buy; $('#payBuy').textContent=buy?`Unlock for ${payCfg().price}`:'Buying opens soon'; $('#payLegal').hidden=!buy;
   payShow(adult?'adult':'kid'); if(!d.open) d.showModal(); track(adult?'pay_card':'pay_locked:'+(area||'x')); }
+/* Buying on the website (2 Jan 2027): Paddle's checkout, opened only after the grown-ups gate and a press on Buy. Its
+   script is fetched at that moment and never before, so a child's visit loads nothing from a payment company. The
+   checkout is given a purchase reference from our server, not the player's id and nothing about the child. The unlock
+   itself comes from our server once Paddle has told it, signed, that the purchase completed (pay/logic.mjs); this page
+   only waits for that. Never in the app: Apple's own purchase belongs there.
+   Set up: payCfg().paddle = {env:'sandbox'|'live', token (the client-side token, public by design), price (pri_...)}.
+   To try the sandbox before that: bloppitPay.paddle({env:'sandbox',token:'test_...',price:'pri_...'}) (kept for the tab). */
+function payPaddle(){ let d=null; try{ d=JSON.parse(sessionStorage.getItem('bloppit-paddle')||'null'); }catch(e){} const c=payCfg().paddle; return d&&d.token&&d.price?d:c; }
+function payCanBuy(){ const c=payPaddle(); return !window.BLOPPIT_APP&&!!(c.token&&c.price); }
+function payScript(){ return payScript.p||(payScript.p=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='https://cdn.paddle.com/paddle/v2/paddle.js';
+  s.onload=()=>window.Paddle?ok(window.Paddle):no(new Error('The payment page didn’t load. Please try again.')); s.onerror=()=>{ payScript.p=null; s.remove(); no(new Error('Couldn’t reach the payment page. Check your internet connection.')); }; document.head.appendChild(s); })); }
+async function payBuy(){ const btn=$('#payBuy'), msg=$('#payMsg'); if(!payCanBuy()) return; msg.hidden=true; btn.disabled=true;
+  try{ const me=curPlayer(), id=players.cur, c=payPaddle();
+    if(!me.pup){ const n=await pupApi('POST',{action:'create',data:pupLocal(id)}); me.pup=n.pup; playersSave(); }   // a player who hasn't finished a build yet has no place on the server to hold the unlock
+    const r=await pupApi('POST',{action:'payref'},me.pup);
+    if(r.ent){ payGot(); return; }
+    const P=await payScript();
+    if(!payBuy.init){ if(c.env==='sandbox') P.Environment.set('sandbox'); P.Initialize({token:c.token,eventCallback:payEvent}); payBuy.init=1; }
+    $('#payDlg').close();   // an open card sits above everything, Paddle's checkout included
+    P.Checkout.open({items:[{priceId:c.price,quantity:1}],customData:{ref:r.ref},settings:{displayMode:'overlay'}}); track('pay_checkout');
+  }catch(e){ msg.textContent=(e&&e.message)||'Something went wrong. Please try again.'; msg.hidden=false; }
+  finally{ btn.disabled=!payCanBuy(); } }
+function payEvent(ev){ if(ev&&ev.name==='checkout.completed'&&!payWait.on) payWait(); }
+async function payWait(){ payWait.on=1; const me=curPlayer();   // our server hears from Paddle a moment after the buyer does
+  for(let i=0;i<45;i++){ try{ const j=await pupApi('GET',null,me.pup); if(j.ent){ payWait.on=0; payGot(); return; } }catch(e){} await new Promise(r=>setTimeout(r,2000)); }
+  payWait.on=0; payOpen('',true); $('#payMsg').textContent='Thank you. Your payment went through, and the unlock will show here within a few minutes. If it doesn’t, write to hello@bloppit.com.'; $('#payMsg').hidden=false; }
+function payGot(){ const me=curPlayer(); me.ent=1; playersSave(); track('pay_unlocked');
+  try{ if(payDev()) sessionStorage.setItem(payCfg().dev,'unlocked'); }catch(e){}
+  try{ if(window.Paddle) Paddle.Checkout.close(); }catch(e){}
+  try{ if(tab==='home') renderHome(); }catch(e){}
+  $('#payTitle').textContent='Bloppit is unlocked'; payShow('done'); const d=$('#payDlg'); if(!d.open) d.showModal(); }
 async function payAdult(){ if(!await gate.ask('Unlocking Bloppit is for grown-ups.',true)) return; payOpen('',true); }
 function payHome(){ const st=payState(), on=st.s==='trial'||st.s==='locked', el=$('#hmPay'); if(!el) return;
   el.hidden=!on;
@@ -14131,8 +14169,9 @@ function payHome(){ const st=payState(), on=st.s==='trial'||st.s==='locked', el=
   $('#hmQuick').classList.toggle('pay-lock',lock); }
 function payInit(){ $('#payOk').onclick=()=>$('#payDlg').close(); $('#payBack').onclick=()=>$('#payDlg').close();
   $('#payGrown').onclick=()=>{ $('#payDlg').close(); payAdult(); }; $('#hmPayGo').onclick=()=>payAdult();
+  $('#payBuy').onclick=()=>payBuy(); $('#payDoneOk').onclick=()=>$('#payDlg').close();
   $('#payDevUnlock').onclick=()=>{ try{ sessionStorage.setItem(payCfg().dev,'unlocked'); }catch(e){} $('#payDlg').close(); renderHome(); };
-  window.bloppitPay={state:payState,open:payOpen,set:m=>{ try{ m?sessionStorage.setItem(payCfg().dev,m):sessionStorage.removeItem(payCfg().dev); }catch(e){} payDev.read=1; if(tab==='home') renderHome(); }}; }
+  window.bloppitPay={state:payState,open:payOpen,got:payGot,paddle:c=>{ try{ c?sessionStorage.setItem('bloppit-paddle',JSON.stringify(c)):sessionStorage.removeItem('bloppit-paddle'); }catch(e){} },set:m=>{ try{ m?sessionStorage.setItem(payCfg().dev,m):sessionStorage.removeItem(payCfg().dev); }catch(e){} payDev.read=1; if(tab==='home') renderHome(); }}; }
 payInit();
 var homeCont;  // var, no initializer: the menu can open (from the routing above) before this line runs, and must keep what it set
 function renderHome(){

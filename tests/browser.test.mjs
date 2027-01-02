@@ -61,6 +61,7 @@ async function clipWalk(viewport, touch) {
   for (const tb of ['quick', 'island', 'game', 'brain', 'sea', 'blitz', 'cove', 'mp']) { await step('tab ' + tb, (tb) => document.getElementById('tab-' + tb).click(), tb === 'island' ? 3500 : 1500, tb); await close(); }   // the island's labels settle once the 3D view has its size   // a tab can open its own card; a child closes it before the next tap
   await step('the unlock: a locked part', () => { window.bloppitPay.set('locked'); window.bloppitPay.open('island'); }); await close();
   await step('the unlock: the grown-ups card', () => { window.bloppitPay.open('', true); }); await close();
+  await step('the unlock: ready to buy', () => { window.bloppitPay.paddle({ env: 'sandbox', token: 'test_x', price: 'pri_x' }); window.bloppitPay.open('', true); }); await close(); await step('the unlock: thank you', () => { window.bloppitPay.paddle(null); document.getElementById('payTitle').textContent = 'Bloppit is unlocked'; document.getElementById('payKid').hidden = true; document.getElementById('payAdult').hidden = true; document.getElementById('payDone').hidden = false; document.getElementById('payDlg').showModal(); }); await close();
   await step('the unlock: the locked home page', () => { window.bloppitHome(); }); await t.page.evaluate(() => window.bloppitPay.set('trial')); await step('the unlock: the free week on the home page', () => { window.bloppitHome(); }); await t.page.evaluate(() => window.bloppitPay.set(''));
   await step('Bloppitmania coming soon', () => { window.bloppitHome(); document.getElementById('hmMania').click(); }); await close();
   await step('Bloppitmania dev list', () => { window.bloppitMania.load([{ week: '2027-03-01', name: 'A long Bloppitmania build name to wrap', who: 'Everyone', style: 'Build it clean', stage: 'final', bg: '#BFE3F5', ws: {}, rows: ['.R.', 'RRR', 'YYY'], cols: { R: '#C91A09', Y: '#F2CD37' } }]); window.bloppitMania.open(); window.bloppitMania.list(); }); await close();
@@ -3244,6 +3245,48 @@ test('the unlock: off for players; in the free week everything is open; after it
   // the dev switch unlocks for this tab
   await t.page.evaluate(() => document.getElementById('payDevUnlock').click());
   assert.equal(await t.page.evaluate(() => window.bloppitPay.state().s), 'unlocked');
+  assert.equal(await t.page.evaluate(() => document.querySelectorAll('.pay-lock').length), 0);
+  await t.page.evaluate(() => document.getElementById('tab-island').click()); assert.equal(await t.view(), 'view-island');
+  assert.deepEqual(t.errors, []);
+  await t.ctx.close();
+});
+
+test('the unlock on the website: Buy opens Paddle\'s checkout only after the gate, with a reference and never the player\'s id; the unlock comes from the server once Paddle\'s signed message arrives', async () => {
+  const { createHmac } = await import('node:crypto');
+  const seed = { fn: () => localStorage.setItem('bloppit-world-v1', JSON.stringify({ arrived: 1, pupAsked: true, pupName: 2, builds: {}, log: [], decor: [] })) };
+  const t = await open('?nosplash=1&welcome=0&island3d=0&paywall=locked', { viewport: { width: 390, height: 800 }, init: seed });
+  // a stand-in for Paddle's script: it records what the page hands it, and says "completed" when the test asks
+  let asked = 0;
+  await t.page.route('https://cdn.paddle.com/**', (r) => { asked++; r.fulfill({ status: 200, contentType: 'text/javascript', body: 'window.Paddle={Environment:{set:function(e){window.__pdl.env=e}},Initialize:function(o){window.__pdl.init=o},Checkout:{open:function(o){window.__pdl.open=o},close:function(){window.__pdl.closed=1}}};window.__pdl={};' }); });
+  // not set up: nothing to buy, and Paddle is never fetched
+  await t.page.evaluate(() => window.bloppitPay.open('', true));
+  assert.equal(await t.text('#payBuy'), 'Buying opens soon'); assert.equal(await t.page.evaluate(() => document.getElementById('payBuy').disabled), true);
+  assert.equal(await t.page.evaluate(() => document.getElementById('payLegal').hidden), true);
+  await t.page.evaluate(() => document.getElementById('payDlg').close()); await t.page.waitForTimeout(350);
+  // set up (the sandbox, for this tab)
+  await t.page.evaluate(() => { window.bloppitPay.paddle({ env: 'sandbox', token: 'test_abc', price: 'pri_dev' }); window.bloppitPay.open('', true); });
+  assert.equal(await t.text('#payBuy'), 'Unlock for $4.99'); assert.match(await t.text('#payLegal'), /Sold through Paddle/);
+  assert.equal(asked, 0, 'nothing from Paddle until Buy is pressed'); assert.equal(await t.page.evaluate(() => !!window.Paddle), false);
+  await t.page.evaluate(() => document.getElementById('payBuy').click());
+  await t.page.waitForFunction(() => window.__pdl && window.__pdl.open);
+  const got = await t.page.evaluate(() => ({ env: window.__pdl.env, token: window.__pdl.init.token, open: window.__pdl.open, pup: JSON.parse(localStorage.getItem('bloppit-players-v1')).list[0].pup, card: document.getElementById('payDlg').open }));
+  assert.equal(got.env, 'sandbox'); assert.equal(got.token, 'test_abc'); assert.equal(got.card, false, 'our card is out of the checkout\'s way');
+  assert.deepEqual(got.open.items, [{ priceId: 'pri_dev', quantity: 1 }]); assert.deepEqual(Object.keys(got.open.customData), ['ref']);
+  assert.match(got.open.customData.ref, /^[a-z0-9]{16}$/); assert.ok(got.pup && got.pup.length === 24, 'a player with no build yet gets a place on the server for the unlock');
+  assert.ok(!JSON.stringify(got.open).includes(got.pup), 'the player\'s id is never given to Paddle');
+  // the buyer finishes; the page waits for the server, which still knows nothing
+  await t.page.evaluate(() => window.__pdl.init.eventCallback({ name: 'checkout.completed' }));
+  await t.page.waitForTimeout(2500);
+  assert.equal(await t.page.evaluate(() => window.bloppitPay.state().s), 'locked', 'the browser saying so unlocks nothing');
+  // Paddle's signed message reaches the server
+  const raw = JSON.stringify({ event_type: 'transaction.completed', data: { id: 'txn_01hv8wptq8987qeep44cyrewp7', custom_data: got.open.customData, items: [{ price: { id: 'pri_dev' } }] } });
+  const ts = Math.floor(Date.now() / 1000), sig = `ts=${ts};h1=${createHmac('sha256', 'pdl_ntfset_dev').update(`${ts}:${raw}`).digest('hex')}`;
+  const bad = await fetch('http://localhost:' + PORT + '/api/pay/paddle', { method: 'POST', body: raw, headers: { 'paddle-signature': 'ts=' + ts + ';h1=00' } }); assert.equal(bad.status, 401);
+  const ok = await fetch('http://localhost:' + PORT + '/api/pay/paddle', { method: 'POST', body: raw, headers: { 'paddle-signature': sig } }); assert.equal((await ok.json()).unlocked, true);
+  await t.page.waitForFunction(() => document.getElementById('payDlg').open && !document.getElementById('payDone').hidden, null, { timeout: 15000 });
+  assert.equal(await t.text('#payTitle'), 'Bloppit is unlocked'); assert.match(await t.text('#payDone'), /Thank you! Everything in Bloppit is open for this player/);
+  assert.equal(await t.page.evaluate(() => JSON.parse(localStorage.getItem('bloppit-players-v1')).list[0].ent), 1);
+  await t.page.evaluate(() => document.getElementById('payDoneOk').click()); await t.page.waitForTimeout(350);
   assert.equal(await t.page.evaluate(() => document.querySelectorAll('.pay-lock').length), 0);
   await t.page.evaluate(() => document.getElementById('tab-island').click()); assert.equal(await t.view(), 'view-island');
   assert.deepEqual(t.errors, []);

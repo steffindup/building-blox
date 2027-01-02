@@ -192,6 +192,26 @@ Bermuda), so time is short and decisions are his.
   resumed from "Continue building", share links and challenge codes that open a locked game, crew news dots for a locked
   player, and the store listing's price wording and privacy answers. Steff's first: create the $4.99 purchase in App
   Store Connect; Paddle for Bloppit LLC.
+  **Buying on the website, built and not set up (2 Jan 2027; Steff: start with his existing, personal Paddle account; the
+  LLC's own comes later and players are not affected, because the unlock is on our server):** the grown-ups card's Buy
+  button opens Paddle's overlay checkout (Paddle Billing, Paddle.js v2, fetched only when Buy is pressed, never in the
+  app). The checkout is given a purchase reference (`payref`, 16 characters, made by the `pup` server, deleted after 30
+  days), never the Player Unique ID and nothing about the child. Paddle's signed message to `/api/pay/paddle`
+  (`netlify/functions/pay`: `Paddle-Signature: ts=..;h1=..`, HMAC-SHA256 of `ts:raw body`) unlocks the player on
+  `transaction.completed` for our price, and an approved full refund or chargeback locks again (`pay/txn/<id>` remembers
+  which player; `pay/lost/<id>` keeps a paid purchase whose player was not found, for Steff). The page only waits for the
+  server (`payWait`); the browser saying "completed" unlocks nothing. A player with a paid unlock is not deleted by the
+  one-year clean-up. **To set up:** Netlify env vars `PADDLE_WEBHOOK_SECRET` and `PADDLE_PRICE_ID` (Steff types them;
+  never in chat or the repo), a Paddle notification destination to `https://bloppit.com/api/pay/paddle` for
+  `transaction.completed`, `adjustment.created` and `adjustment.updated`, bloppit.com approved under Paddle's website
+  approval, and the public client-side token and price ID in `payCfg().paddle` (`env` `sandbox` or `live`). Until then
+  the button says "Buying opens soon". Sandbox on the live site before that:
+  `bloppitPay.paddle({env:'sandbox',token:'test_...',price:'pri_...'})` in the browser console, with the sandbox secret
+  and price in Netlify. Not tried against Paddle itself yet: the tests use a stand-in for Paddle's script and sign their
+  own messages. **Pages drafted, waiting for Steff's yes:** `/terms/` and `/refunds/` (14 days, any reason; his call),
+  links in every footer, a "Buying the unlock" section in the privacy policy. They name Bloppit LLC as the maker while
+  the Paddle seller is Steff personally: his decision, and his lawyer's. Not done: Apple's purchase, Restore, a receipt
+  lookup for a player whose saved progress was deleted.
   **Chapter 2 will be its own app** (its own price); the pup should carry over through the player
   ID, and Chapter 1's last card will link to it.
 - **Bloppit LLC:** Wyoming, formed 7 Nov 2026 through Northwest Registered Agent (mailing address "30 N Gould St #71088, Sheridan, WY 82801", written "#71088" with no space, as Northwest asked; Full Identity mail service: mail is scanned, 15 pieces included then $3 each, no PS Form 1583 needed; whether it meets CAN-SPAM is for the lawyer; confirmed 18 Dec 2026); operating agreement signed by Stephanus du Preez, sole member, 8 Nov 2026. EIN applied for

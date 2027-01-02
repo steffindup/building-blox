@@ -163,11 +163,32 @@ export async function grantUnlock(store, id, how, now = Date.now()) {
     const r = await readPup(store, cleanId(id));
     if (!r) return { ok: false, why: 'no player' };
     if (r.data.ent) return { ok: true, already: true };
-    const rec = { ...r.data, ent: { at: now, how: String(how || '').slice(0, 20) } };
+    const rec = { ...r.data, ent: { at: now, how: String(how || '').slice(0, 60) } };
     const { modified } = await store.set(pupKey(rec.id), rec, { onlyIfMatch: r.etag });
     if (modified) return { ok: true };
   }
   return { ok: false, why: 'busy' };
+}
+// A refund takes the unlock away again, but only the one that purchase gave.
+export async function revokeUnlock(store, id, how) {
+  for (let i = 0; i < 5; i++) {
+    const r = await readPup(store, cleanId(id));
+    if (!r || !r.data.ent) return { ok: true, already: true };
+    if (how && r.data.ent.how !== how) return { ok: false, why: 'another purchase' };
+    const rec = { ...r.data }; delete rec.ent;
+    const { modified } = await store.set(pupKey(rec.id), rec, { onlyIfMatch: r.etag });
+    if (modified) return { ok: true };
+  }
+  return { ok: false, why: 'busy' };
+}
+// A purchase reference. The player's id is the key to their progress, so it is never sent to a payment company: the
+// checkout carries this short reference instead, and only this server can turn it back into a player.
+export const PAYREF_TTL_MS = 30 * 86400_000;
+const payRefKey = (ref) => `payref/${ref}`;
+export async function payRefPup(store, ref) {
+  if (!/^[a-z0-9]{16}$/.test(String(ref || ''))) return null;
+  const r = await store.get(payRefKey(ref));
+  return r ? r.data.pup : null;
 }
 
 export async function handle(method, query, body, store) {
@@ -262,6 +283,14 @@ export async function handle(method, query, body, store) {
   }
 
   // A single-use code to move this pup to another device.
+  if (a === 'payref') {
+    const r = await readPup(store, id);
+    if (!r) return { status: 404, body: { error: 'That player wasn’t found on Bloppit’s server.' } };
+    if (r.data.ent) return { status: 200, body: { ent: 1 } };
+    const ref = rand(16, ID_CHARS);
+    await store.set(payRefKey(ref), { pup: id, at: now }, {});
+    return { status: 200, body: { ref } };
+  }
   if (a === 'transfer') {
     const r = await readPup(store, id);
     if (!r) return { status: 404, body: { error: 'That player wasn’t found on Bloppit’s server.' } };

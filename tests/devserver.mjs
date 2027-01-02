@@ -25,6 +25,12 @@ const vendor = { '/vendor/three.min.js': 'three/build/three.min.js', '/vendor/Or
 export function start(port = +(process.env.PORT || 8788)) {
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/api/pay/paddle') {   // Paddle's signed messages, with a test secret and price (the real ones live in Netlify)
+      let t = ''; for await (const c of req) t += c;
+      const { paddleHook } = await import(ROOT + '/netlify/functions/pay/logic.mjs');
+      const r = await paddleHook(t, req.headers['paddle-signature'] || '', store, { secret: 'pdl_ntfset_dev', price: 'pri_dev' });
+      res.writeHead(r.status, { 'content-type': 'application/json' }); res.end(JSON.stringify(r.body)); return;
+    }
     if (mods[url.pathname]) {
       let body = null;
       if (req.method === 'POST') { let t = ''; for await (const c of req) t += c; try { body = JSON.parse(t); } catch { body = null; } }
