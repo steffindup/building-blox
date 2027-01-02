@@ -918,6 +918,10 @@ Internal island ids differ from their names: `otterwood` = Frog Forest (Tiny), `
   still points at a website file. On 18 Nov 2026 the new footer link to the Videos page (`/videos/`) matched its
   `/video` test and every app build failed at "Install and package the web app" until the test was made exact
   (`art/`, `video/`). A new website link in those pages can trip it: run `node scripts/build-www.mjs` in `mobile/`.
+- **The app build also refuses any `https://cdn.` or `https://fonts.` address in the game's file** (2 Jan 2027): the Buy
+  button's Paddle address stopped the TestFlight build at "Install and package the web app". `build-www.mjs` now removes
+  it from the app's copy (the app never buys through Paddle). That script can't run in the sandbox (`mobile/node_modules`
+  is missing), so after adding any outside address to the game, run its last check by hand and tell Steff it wasn't run.
 - **A push to `main` cancels a running TestFlight build, even a push that builds nothing** (19 Nov 2026: a notes-only
   commit pushed two minutes after the iPhone Duo fix cancelled its TestFlight build; `cancel_previous_builds`). Push
   notes with the work, or wait until the build has finished (`gh api …/commits/<sha>/check-runs`).

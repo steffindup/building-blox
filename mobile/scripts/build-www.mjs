@@ -91,6 +91,9 @@ swap('<body>\n', '<body>\n<script>window.BLOPPIT_APP=true;</script>\n');
 html = html.replace(/src="\/art\//g, 'src="art/');
 html = html.replace(/url\('\/art\//g, "url('art/");   // drawn icons that use the friends' faces (CSS)
 html = html.replace(/(src|poster)="\/video\//g, '$1="video/');
+// Buying on the website uses Paddle's checkout, fetched only when a grown-up presses Buy. The app never buys through
+// Paddle (payCanBuy), so its copy carries no address for it: the CDN check below then still means what it says.
+swap("s.src='https://cdn.paddle.com/paddle/v2/paddle.js';", "s.src='';");
 if (/https:\/\/(cdn|fonts)\./.test(html)) throw new Error('build-www: the app still loads something from a CDN');
 writeFileSync(join(www, 'index.html'), html);
 console.log(`build-www: wrote ${join('mobile', 'www')} (index.html ${(html.length / 1024).toFixed(0)} KB, three.js and ${fonts.length} fonts bundled)`);
